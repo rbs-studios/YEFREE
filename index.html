@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YEFREE · Mundo Social e Iglús</title>
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Mqtt.js para Multijugador Global Real -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cpBlue: '#0055a5',
+                        cpDarkBlue: '#003366',
+                        cpYellow: '#ffcc00',
+                        cpOrange: '#ff8800',
+                        cpSnow: '#eef8ff',
+                        cpIce: '#aee5ff'
+                    },
+                    fontFamily: {
+                        display: ['"Baloo 2"', 'sans-serif'],
+                        body: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        .font-display { font-family: 'Baloo 2', cursive; }
+        .cp-button {
+            background: linear-gradient(180deg, #ffea00 0%, #ff9900 100%);
+            border: 3px solid #663300;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 4px 0 #442200;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .cp-button:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 0 rgba(0,0,0,0.2), 0 2px 0 #442200;
+        }
+        .cp-button-green {
+            background: linear-gradient(180deg, #00e676 0%, #00a844 100%);
+            border: 3px solid #004d1a;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 4px 0 #003311;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .cp-button-green:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 0 rgba(0,0,0,0.2), 0 2px 0 #003311;
+        }
+        .cp-box {
+            background: linear-gradient(180deg, #0066cc 0%, #004488 100%);
+            border: 4px solid #002244;
+            box-shadow: inset 0 3px 0 rgba(255,255,255,0.3), 0 6px 12px rgba(0,0,0,0.5);
+        }
+        canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #0055a5; border-radius: 9999px; border: 2px solid #002244; }
+
+        .tutorial-pulse-target {
+            animation: pulse-glow 1.5s infinite;
+            border-radius: 1rem;
+            position: relative;
+            z-index: 10000 !important;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0.8); }
+            70% { box-shadow: 0 0 0 12px rgba(255, 204, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0); }
+        }
+        #tutorial-tooltip-box:not(.hidden) { animation: tutPop .5s cubic-bezier(.2,1.5,.4,1); }
+        @keyframes tutPop { 0% { bottom: -90px; opacity: 0; } 100% { bottom: 1rem; opacity: 1; } }
+        .inf-bob { animation: infBob 1.3s ease-in-out infinite; }
+        @keyframes infBob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+        .rainbow-text { background: linear-gradient(90deg,#ff3b3b,#ffcc00,#3bff6e,#00ccff,#a64bff,#ff3b3b); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; animation: rbw 3s linear infinite; }
+        @keyframes rbw { to { background-position: 300% 0; } }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between">
+
+    <!-- INTRODUCCIÓN SECUENCIAL -->
+    <div id="intro-video-overlay" class="fixed inset-0 bg-black z-[70] flex flex-col items-center justify-center">
+        <video id="intro-video" class="w-full h-full object-cover hidden" muted playsinline preload="auto">
+            <source id="intro-video-source" src="yefree-intro1.mp4" type="video/mp4">
+            Tu navegador no soporta la reproducción de video.
+        </video>
+
+        <audio id="intro-audio" preload="auto">
+            <source src="yefree-audio.mp3" type="audio/mp3">
+        </audio>
+        
+        <div id="play-sound-prompt" onclick="startIntroWithAudio()" class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-4 z-[72] p-4 text-center cursor-pointer">
+            <div>
+                <h3 class="font-display font-black text-3xl sm:text-4xl text-[#ffcc00] mb-2">🎬 YEFREE</h3>
+                <p class="text-sm text-cyan-200">Toca en cualquier parte para iniciar la intro</p>
+            </div>
+            <div class="cp-button text-[#442200] font-display font-black px-8 py-4 rounded-2xl text-lg shadow-2xl animate-bounce pointer-events-none">
+                🔊 TOCAR PARA JUGAR INTRO
+            </div>
+        </div>
+
+        <button onclick="skipIntroVideo(event)" class="absolute bottom-6 right-6 cp-button text-[#442200] font-display font-black px-4 sm:px-6 py-2 rounded-2xl text-xs sm:text-sm shadow-2xl z-[73]">Saltar Intro ⏭️</button>
+    </div>
+
+    <!-- FLECHA GUÍA FLOTANTE -->
+    <div id="tutorial-arrow" class="fixed z-[10002] text-3xl sm:text-4xl animate-bounce hidden drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)]">👇</div>
+
+    <!-- PANTALLA DE LOGIN / REGISTRO -->
+    <div id="auth-overlay" class="fixed inset-0 bg-[#001833]/95 backdrop-blur-lg z-50 flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 space-y-4 text-center shadow-2xl">
+            <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-[#ffcc00] text-[#442200] font-display font-black text-3xl sm:text-4xl rounded-3xl border-4 border-[#663300] shadow-lg mb-1">Y</div>
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-white tracking-wide">¡Bienvenido a YEFREE!</h2>
+            <p class="text-xs text-cyan-200">Ingresa tu usuario para conectarte al multijugador.</p>
+
+            <div class="space-y-3 text-left pt-1">
+                <div>
+                    <label class="text-xs font-bold text-cyan-200 block mb-1">Usuario o Correo:</label>
+                    <input id="auth-email" type="text" placeholder="Ej: Player123" class="w-full bg-[#002244] border-2 border-[#0066cc] rounded-2xl px-3 py-2 font-bold text-xs sm:text-sm text-white focus:outline-none focus:border-[#ffcc00]">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-cyan-200 block mb-1">Contraseña:</label>
+                    <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-[#002244] border-2 border-[#0066cc] rounded-2xl px-3 py-2 font-bold text-xs sm:text-sm text-white focus:outline-none focus:border-[#ffcc00]">
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-2">
+                <button onclick="handleLogin()" class="cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-sm sm:text-base">Entrar / Crear Cuenta</button>
+                <button onclick="continueAsGuest()" class="text-xs text-cyan-300 font-bold underline hover:text-white transition mt-1">🎮 Modo Invitado</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENÚ DE INICIO -->
+    <div id="main-home-menu" class="fixed inset-0 bg-[#001833] z-40 hidden flex flex-col p-4 sm:p-6 overflow-y-auto">
+        <div class="flex flex-wrap justify-between items-center bg-[#003366] p-3 sm:p-4 rounded-3xl border-4 border-[#002244] shadow-xl gap-3 mb-4 sm:mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#ffcc00] text-[#442200] font-display font-black text-2xl sm:text-3xl rounded-2xl flex items-center justify-center border-2 border-[#663300]">Y</div>
+                <div>
+                    <h1 class="font-display font-black text-lg sm:text-2xl text-white">YEFREE DASHBOARD</h1>
+                    <div class="flex items-center gap-2">
+                        <span id="multiplayer-status" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                        <p id="multiplayer-status-text" class="text-[10px] sm:text-xs text-cyan-200 font-semibold">Conectando servomecanismo en vivo...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div id="nav-coins-box" class="flex items-center gap-1.5 bg-[#002244] border-2 border-[#0066cc] px-3 py-1 rounded-2xl">
+                    <span class="text-xl">🪙</span>
+                    <span class="font-display font-black text-lg sm:text-xl text-[#ffcc00]" id="home-coin-counter">0</span>
+                </div>
+                <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-700 text-white font-display font-black px-3 py-1.5 rounded-xl text-xs">Salir</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 flex-1 items-stretch pb-4">
+            <div class="cp-box rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-between text-center shadow-2xl">
+                <div class="w-full">
+                    <span class="text-[10px] sm:text-xs font-bold text-cyan-200 uppercase tracking-widest block mb-1">Tu Perfil</span>
+                    <h2 id="home-profile-name" class="font-display font-black text-xl sm:text-2xl text-[#ffcc00]">Invitado</h2>
+                </div>
+
+                <div class="bg-[#002244] border-4 border-[#004488] rounded-2xl p-2 sm:p-4 my-3 flex items-center justify-center w-full min-h-[140px] sm:min-h-[180px]">
+                    <canvas id="homePreviewCanvas" width="140" height="140" class="block"></canvas>
+                </div>
+
+                <button id="nav-customizer-btn" onclick="openCustomizerModal()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-xs sm:text-sm">👕 Personalizar Avatar</button>
+            </div>
+
+            <div class="cp-box rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-4 shadow-2xl border-4 border-[#00f0ff]/40">
+                <div class="text-5xl sm:text-6xl animate-bounce">🤖</div>
+                <div>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-white">¡Mundo YEFREE!</h2>
+                    <p class="text-xs text-cyan-100 max-w-xs mt-1 font-medium">Explora las distintas salas, chatea y diviértete con otros jugadores.</p>
+                </div>
+                
+                <button id="nav-play-btn" onclick="startGameFromMenu()" class="w-full max-w-xs cp-button-green text-white font-display font-black py-3.5 sm:py-4 rounded-3xl text-xl sm:text-2xl tracking-wider transition transform hover:scale-105 shadow-2xl flex items-center justify-center gap-3">
+                    <span>▶ JUGAR</span>
+                </button>
+            </div>
+
+            <div class="cp-box rounded-3xl p-4 sm:p-6 flex flex-col justify-between shadow-2xl space-y-3">
+                <div>
+                    <h3 class="font-display font-black text-lg sm:text-xl text-[#ffcc00] mb-2">🚀 Acceso Rápido</h3>
+                    <div class="space-y-2">
+                        <button id="nav-codes-btn" onclick="openCodeModal()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
+                            <span class="text-xl sm:text-2xl">🎁</span>
+                            <div>
+                                <div class="font-display font-black text-white text-xs sm:text-sm">Canjear Códigos</div>
+                                <div class="text-[9px] sm:text-[10px] text-cyan-200">Usa códigos para ganar monedas</div>
+                            </div>
+                        </button>
+                        <button onclick="openIglooDirectoryModal()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
+                            <span class="text-xl sm:text-2xl">🏠</span>
+                            <div>
+                                <div class="font-display font-black text-white text-xs sm:text-sm">Visitar Iglús</div>
+                                <div class="text-[9px] sm:text-[10px] text-cyan-200">Explora iglús de la isla</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-2.5 bg-[#002244] rounded-2xl border-2 border-[#0066cc] text-center">
+                    <span class="text-[10px] font-bold text-cyan-200">💡 Tip:</span>
+                    <p class="text-[10px] sm:text-[11px] text-white mt-0.5">¡Camina sobre las monedas <Y> en la Plaza para ganar dinero gratis!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER PRINCIPAL DEL JUEGO -->
+    <header class="h-14 sm:h-16 bg-[#004488] border-b-4 border-[#002244] px-3 sm:px-4 flex items-center justify-between z-30 shadow-lg shrink-0">
+        <div class="flex items-center gap-2 sm:gap-4">
+            <div class="flex items-center gap-1.5 cursor-pointer" onclick="returnToHomeMenu()">
+                <span class="w-8 h-8 sm:w-10 sm:h-10 bg-[#ffcc00] text-[#442200] font-display font-black text-xl sm:text-2xl rounded-xl sm:rounded-2xl flex items-center justify-center border-2 border-[#663300]">Y</span>
+                <span class="font-display font-black text-lg sm:text-2xl tracking-wide text-white">YEFREE</span>
+            </div>
+            <nav class="hidden md:flex items-center gap-2 font-display font-extrabold text-sm">
+                <button onclick="returnToHomeMenu()" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏠 Menú</button>
+                <button onclick="switchRoom('plaza')" id="btn-mundo" class="px-3 py-1 rounded-xl cp-button text-[#442200]">🌍 Mundo</button>
+                <button onclick="switchTab('casa')" id="btn-casa" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏠 Mi Iglú</button>
+                <button onclick="openIglooDirectoryModal()" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🌀 Iglús</button>
+                <button onclick="mgOpen()" class="px-3 py-1 rounded-xl cp-button-green text-white">🎮 Juegos</button>
+                <a href="rbsgstore.html" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏪 Tienda</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="startInteractiveTutorial()" class="bg-[#00b0ff] text-white font-display font-black px-2.5 py-1 rounded-xl text-xs">❓ Guía</button>
+            <div class="flex items-center gap-1 bg-[#002244]/60 border-2 border-[#0066cc] px-2.5 py-1 rounded-xl">
+                <span class="text-base sm:text-xl">🪙</span>
+                <span class="font-display font-black text-sm sm:text-lg text-[#ffcc00]" id="coin-counter">0</span>
+            </div>
+            <button onclick="openProfileModal()" class="flex items-center gap-1 bg-[#ff8800] border-2 border-[#663300] px-2.5 py-1 rounded-xl font-display font-black text-white text-xs sm:text-sm">
+                <span>👤</span>
+                <span id="player-avatar-name" class="max-w-[70px] sm:max-w-[100px] truncate">Invitado</span>
+            </button>
+            <button onclick="handleLogout()" class="bg-red-600 text-white font-display font-black px-2 py-1 rounded-xl text-xs hidden sm:block">Salir</button>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-1 relative flex overflow-hidden">
+        <div id="view-mundo" class="absolute inset-0 flex flex-col md:flex-row">
+            <div class="flex-1 relative overflow-hidden bg-[#aee5ff]">
+                <canvas id="gameCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+
+                <div class="absolute top-2 left-2 right-2 flex justify-between items-center pointer-events-none">
+                    <div class="flex gap-1.5 pointer-events-auto">
+                        <div class="cp-box px-3 py-1 rounded-xl text-xs font-display font-extrabold text-white flex items-center gap-1.5">
+                            📍 <span id="current-room-name" class="text-[#ffcc00]">Plaza Nevada</span>
+                        </div>
+                        <button onclick="openMapModal()" class="cp-button px-3 py-1 rounded-xl text-xs font-display font-extrabold text-[#442200]">🗺️ Mapa</button>
+                        <button onclick="openCustomizerModal()" class="cp-button px-3 py-1 rounded-xl text-xs font-display font-extrabold text-[#442200] hidden sm:block">👕 Look</button>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-3 left-3 right-3 flex gap-2 lg:hidden pointer-events-auto z-20">
+                    <input id="mobile-chat-input" type="text" maxlength="120" placeholder="Escribe un mensaje..." class="flex-1 bg-[#002244]/90 border-2 border-[#0066cc] rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-[#ffcc00]">
+                    <button onclick="sendMobileChatMessage()" class="cp-button text-[#442200] font-display font-black px-4 py-2 rounded-xl text-xs">Enviar</button>
+                </div>
+            </div>
+
+            <aside class="w-80 bg-[#003366] border-l-4 border-[#002244] flex-col hidden lg:flex shadow-2xl">
+                <div class="p-3 bg-[#004488] border-b-2 border-[#002244] flex justify-between items-center">
+                    <h3 class="font-display font-black text-base text-white tracking-wide">💬 Chat Global</h3>
+                    <span class="text-[11px] bg-[#002244] px-2.5 py-0.5 rounded-full text-cyan-300 font-bold">En línea</span>
+                </div>
+                <div id="chat-messages" class="flex-1 p-3 overflow-y-auto space-y-2.5 text-sm bg-[#002b55]/50">
+                    <div class="leading-snug bg-[#003366] p-2 rounded-xl border border-cyan-500/20">
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-display text-xs font-extrabold text-[#ffcc00]">YefitoBot</span>
+                        </div>
+                        <p class="text-white mt-0.5 text-xs font-medium">¡Bienvenido al servidor multijugador global!</p>
+                    </div>
+                </div>
+                <div class="p-3 bg-[#004488] border-t-2 border-[#002244]">
+                    <div class="flex gap-2">
+                        <input id="chat-input" type="text" maxlength="120" placeholder="Escribe tu mensaje..." class="flex-1 bg-[#002244] border-2 border-[#0066cc] rounded-xl px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-[#ffcc00]">
+                        <button onclick="sendChatMessage()" class="cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl transition">Enviar</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <div id="view-casa" class="absolute inset-0 bg-[#002244] hidden flex flex-col">
+            <div class="p-3 sm:p-4 bg-[#003366] border-b-4 border-[#001122] flex flex-wrap justify-between items-center gap-2 shrink-0">
+                <div>
+                    <h2 id="igloo-owner-title" class="font-display font-black text-lg sm:text-2xl text-[#ffcc00] flex items-center gap-2">🏠 Iglú</h2>
+                    <p class="text-[10px] sm:text-xs text-cyan-200">Visita o decora iglús en línea.</p>
+                </div>
+                <div class="flex gap-1.5 sm:gap-2">
+                    <button onclick="togglePublicIgloo()" id="btn-toggle-public" class="bg-[#0088cc] border-2 border-[#004488] text-white font-display font-black px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs">🌐 Público</button>
+                    <button onclick="toggleEditIgloo()" id="btn-edit-igloo" class="bg-[#9900cc] border-2 border-[#440066] text-white font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🛠️ Editar</button>
+                    <button onclick="openFurnitureShop()" class="cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🛒 Tienda</button>
+                </div>
+            </div>
+            <div class="flex-1 relative overflow-hidden flex items-center justify-center bg-[#001833]">
+                <canvas id="iglooCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+                <div id="edit-mode-banner" class="absolute top-3 cp-box px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-display font-black text-[#ffcc00] shadow-2xl hidden animate-bounce">
+                    Modo Edición: Toca donde quieras colocar el mueble.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PANEL TUTORIAL INFONITO -->
+    <div id="tutorial-tooltip-box" class="fixed bottom-4 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-xl cp-box rounded-3xl p-4 sm:p-5 z-[10003] hidden flex items-center gap-3 sm:gap-5 shadow-2xl border-4 border-[#ffcc00]">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-[#001833] border-4 border-[#ffcc00] rounded-2xl overflow-hidden shrink-0 flex items-center justify-center relative shadow-inner inf-bob">
+            <canvas id="infonitoCanvas" width="80" height="80" class="block"></canvas>
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-black text-sm sm:text-base text-[#ffcc00]">Infonito</span>
+                <span class="text-[9px] sm:text-[10px] bg-[#002244] text-cyan-300 px-2 py-0.5 rounded-full font-bold">12h / Sueldo Mínimo 💀</span>
+            </div>
+            <h4 id="fc-tut-title" class="font-display font-black text-sm sm:text-lg text-white mt-0.5 truncate">¡Hola! Soy Infonito.</h4>
+            <p id="fc-tut-desc" class="text-[11px] sm:text-xs text-cyan-100 font-medium mt-0.5 leading-snug min-h-[4.6em]">Sigue la flecha.</p>
+            <div id="fc-tut-dots" class="flex gap-1.5 mt-1"></div>
+        </div>
+        <button onclick="skipTutorial()" class="bg-red-600 hover:bg-red-700 text-white font-display font-black px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs self-start">Omitir</button>
+    </div>
+
+    <!-- MODALES GENERALES -->
+    <div id="code-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-sm rounded-3xl p-5 space-y-4 text-center">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🎁 Canjear Código</h3>
+                <button onclick="closeCodeModal()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <p class="text-xs text-cyan-200">Ingresa tu código promocional.</p>
+            <input id="input-promo-code" type="text" placeholder="Ej: 1234" class="w-full bg-[#002244] border-2 border-[#0066cc] rounded-2xl px-4 py-2 font-display font-black text-center text-lg text-white focus:outline-none focus:border-[#ffcc00] uppercase">
+            <div id="code-feedback" class="text-xs font-bold hidden"></div>
+            <button onclick="redeemCode()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-sm">Canjear</button>
+        </div>
+    </div>
+
+    <div id="customizer-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-3">
+        <div class="cp-box w-full max-w-2xl rounded-3xl p-4 space-y-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">👕 Personalizador</h3>
+                <button id="customizer-close-btn" onclick="closeCustomizerModal()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                <div class="sm:col-span-2 bg-[#002244] border-4 border-[#004488] rounded-2xl p-2 flex flex-col items-center justify-center">
+                    <canvas id="previewCanvas" width="150" height="150" class="block"></canvas>
+                    <div id="cust-plate" class="text-center mt-1"></div>
+                </div>
+                <div class="sm:col-span-3 space-y-2">
+                    <div id="cust-tabs" class="flex gap-1 flex-wrap"></div>
+                    <div id="cust-body" class="min-h-[170px] max-h-[40vh] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+            <select id="select-player-hat" class="hidden"><option value="none">Ninguno</option></select>
+            <button onclick="saveAndCloseCustomizer()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-sm">Guardar y Cerrar</button>
+        </div>
+    </div>
+    <div id="badge-toast" style="opacity:0" class="fixed top-32 left-1/2 -translate-x-1/2 z-[10005] cp-box rounded-full px-4 py-1.5 font-display font-black text-sm text-white pointer-events-none transition-opacity duration-500 whitespace-nowrap"></div>
+
+    <div id="profile-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">👤 Perfil</h3>
+                <button onclick="closeProfileModal()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-cyan-200 block mb-1">Nombre:</label>
+                <input id="input-username" type="text" maxlength="16" class="w-full bg-[#002244] border-2 border-[#0066cc] rounded-2xl px-3 py-2 font-display font-black text-base text-white focus:outline-none focus:border-[#ffcc00]">
+            </div>
+            <button onclick="saveProfileName()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-sm">Guardar</button>
+            <button onclick="rbsOpen()" class="w-full bg-[#0066cc] hover:bg-[#0a7ae0] text-white font-display font-black py-2.5 rounded-2xl text-sm border-2 border-[#002244]">🔗 Vincular con RBSGstore</button>
+            <div class="space-y-2 pt-1 border-t-2 border-[#002244]">
+                <p id="cloud-status" class="text-[11px] font-bold text-cyan-200 text-center pt-2"></p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportAccount()" class="bg-[#004488] hover:bg-[#0a5aa8] text-white font-display font-black py-2 rounded-2xl text-xs border-2 border-[#002244]">💾 Exportar copia</button>
+                    <label class="bg-[#004488] hover:bg-[#0a5aa8] text-white font-display font-black py-2 rounded-2xl text-xs border-2 border-[#002244] text-center cursor-pointer">📥 Importar copia<input type="file" accept=".yefree,.txt" class="hidden" onchange="importAccount(this)"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="igloo-directory-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-md rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🌀 Iglús</h3>
+                <button onclick="closeIglooDirectoryModal()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <div id="igloo-list-container" class="grid grid-cols-1 gap-2.5 max-h-60 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- MAPA ACTUALIZADO CON SALAS MEJORADAS -->
+    <div id="map-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🗺️ Mapa de la Isla</h3>
+                <button onclick="closeMapModal()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+                <button onclick="switchRoom('plaza'); closeMapModal();" class="p-3 bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-[#ffcc00] text-base flex items-center justify-between">
+                    <span>🏔️ Plaza Nevada</span>
+                    <span class="text-xs text-cyan-200">Principal</span>
+                </button>
+                <button onclick="switchRoom('discoteca'); closeMapModal();" class="p-3 bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-pink-400 text-base flex items-center justify-between">
+                    <span>🪩 Discoteca (Night Club)</span>
+                    <span class="text-xs text-cyan-200">Luces & DJ</span>
+                </button>
+                <button onclick="switchRoom('cafeteria'); closeMapModal();" class="p-3 bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-amber-300 text-base flex items-center justify-between">
+                    <span>☕ Cafetería</span>
+                    <span class="text-xs text-cyan-200">Café & Snacks</span>
+                </button>
+                <button onclick="switchRoom('centro'); closeMapModal();" class="p-3 bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-cyan-300 text-base flex items-center justify-between">
+                    <span>🏙️ Centro / Town</span>
+                    <span class="text-xs text-cyan-200">Tiendas</span>
+                </button>
+                <a href="rbsgstore.html" class="p-3 bg-[#0066cc] hover:bg-[#0a7ae0] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-white text-base flex items-center justify-between">
+                    <span>🏪 RBSGstore</span>
+                    <span class="text-xs text-cyan-100">Tienda de juegos</span>
+                </a>
+                <button onclick="mgOpen(); closeMapModal();" class="p-3 bg-[#0a7a3a] hover:bg-[#0c9a48] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-white text-base flex items-center justify-between">
+                    <span>🎮 Minijuegos</span>
+                    <span class="text-xs text-cyan-100">Gana monedas</span>
+                </button>
+                <button onclick="teleportToMyIgloo(); closeMapModal();" class="p-3 bg-[#003366] hover:bg-[#004488] border-2 border-[#001122] rounded-2xl text-left font-display font-black text-purple-300 text-base flex items-center justify-between">
+                    <span>🏠 Mi Iglú Personal</span>
+                    <span class="text-xs text-cyan-200">Tu casa</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="furniture-shop-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-md rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🛒 Tienda</h3>
+                <button onclick="closeFurnitureShop()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto">
+                <div class="bg-[#004488] border-2 border-[#002244] rounded-2xl p-3 flex flex-col justify-between text-center">
+                    <div>
+                        <div class="text-3xl mb-1">🛋️</div>
+                        <h4 class="font-display font-black text-white text-sm">Sillón Club</h4>
+                    </div>
+                    <button onclick="buyFurniture('Sillón Club', '🛋️', 30)" class="cp-button text-[#442200] font-display font-black py-1.5 rounded-xl text-xs mt-2">30 🪙 Comprar</button>
+                </div>
+                <div class="bg-[#004488] border-2 border-[#002244] rounded-2xl p-3 flex flex-col justify-between text-center">
+                    <div>
+                        <div class="text-3xl mb-1">🪩</div>
+                        <h4 class="font-display font-black text-white text-sm">Esfera Disco</h4>
+                    </div>
+                    <button onclick="buyFurniture('Esfera Disco', '🪩', 50)" class="cp-button text-[#442200] font-display font-black py-1.5 rounded-xl text-xs mt-2">50 🪙 Comprar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MINIJUEGOS -->
+    <div id="mg-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3">
+        <div class="cp-box w-full max-w-sm rounded-3xl p-4 text-center space-y-2">
+            <div class="flex justify-between items-center">
+                <h3 id="mg-title" class="font-display font-black text-xl text-[#ffcc00]">🎮 Minijuegos</h3>
+                <button onclick="mgClose()" class="cp-button text-[#442200] font-display font-black px-3 rounded-xl">✕</button>
+            </div>
+            <div id="mg-menu" class="grid gap-2 pt-1">
+                <button onclick="mgStart('tiro')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🎯 Tiro de Nieve</button>
+                <button onclick="mgStart('dance')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">💃 Dance Contest</button>
+                <button onclick="mgStart('simon')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🧠 Simón Puffle</button>
+                <button onclick="mgStart('pesca')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🎣 Pesca en Hielo</button>
+                <button onclick="mgStart('trineo')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🛷 Carrera de Trineo</button>
+                <p class="text-xs text-cyan-200">¡Gana monedas 🪙 jugando!</p>
+            </div>
+            <div id="mg-play" class="hidden">
+                <canvas id="mg-canvas" width="340" height="400" class="w-full rounded-2xl border-4 border-[#002244] touch-none"></canvas>
+                <p id="mg-hint" class="text-xs text-cyan-200 mt-2"></p>
+                <button onclick="mgMenu()" class="cp-button-green text-white font-display font-black px-4 py-1 rounded-xl text-sm mt-2">← Juegos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RADIO YEFREE -->
+    <button id="music-btn" onclick="musPanelToggle()" title="Música" class="fixed top-[4.75rem] left-3 z-[60] w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🎵</button>
+    <div id="music-panel" class="fixed top-[4.75rem] left-16 z-[60] hidden cp-box rounded-2xl p-3 w-64 space-y-2 text-center">
+        <div class="font-display font-black text-[#ffcc00] text-sm">🎵 Radio YEFREE</div>
+        <div id="mus-now" class="text-white font-display font-black text-sm truncate">—</div>
+        <div class="flex justify-center gap-2 font-display font-black">
+            <button onclick="musNext(-1)" class="cp-button text-[#442200] px-2.5 py-1 rounded-xl">⏮</button>
+            <button id="mus-play" onclick="musToggle()" class="cp-button-green text-white px-3 py-1 rounded-xl">▶</button>
+            <button onclick="musNext(1)" class="cp-button text-[#442200] px-2.5 py-1 rounded-xl">⏭</button>
+            <button id="mus-mute" onclick="musMute()" class="cp-button text-[#442200] px-2.5 py-1 rounded-xl">🔊</button>
+        </div>
+        <input id="mus-vol" type="range" min="0" max="100" value="50" oninput="musVolSet(this.value / 100)" class="w-full accent-yellow-400">
+        <label class="flex items-center justify-center gap-2 text-xs text-cyan-100 font-bold"><input id="mus-auto" type="checkbox" checked onchange="musAuto(this.checked)"> Música por sala</label>
+        <label class="flex items-center justify-center gap-2 text-xs text-cyan-100 font-bold"><input type="checkbox" checked onchange="SFX.on = this.checked"> Efectos de sonido</label>
+        <div id="mus-list" class="grid gap-1"></div>
+    </div>
+    <div id="music-toast" style="opacity:0" class="fixed top-20 left-1/2 -translate-x-1/2 z-[61] cp-box rounded-full px-4 py-1 font-display font-black text-sm text-white pointer-events-none transition-opacity duration-500 whitespace-nowrap"></div>
+
+    <!-- DOCK, JOYSTICK Y AMIGOS -->
+    <div id="dock" style="display:none" class="fixed top-[8.25rem] left-3 z-[55] flex-col items-start gap-2">
+        <div id="emote-pop" class="hidden absolute left-14 top-0 w-48 cp-box rounded-2xl p-2 grid grid-cols-3 gap-1"></div>
+        <div class="flex flex-col gap-2">
+            <button onclick="throwBall()" title="Bola de nieve (Q)" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">❄️</button>
+            <button onclick="document.getElementById('emote-pop').classList.toggle('hidden')" title="Emotes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">😄</button>
+            <button onclick="friendsOpen()" title="Amigos" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">👥</button>
+        </div>
+    </div>
+    <div id="joy" style="display:none" class="fixed left-4 bottom-24 z-[54] w-24 h-24 rounded-full bg-white/15 border-4 border-white/40 touch-none"><div id="joy-k" class="absolute w-10 h-10 rounded-full bg-white/80 border-4 border-[#14305c]" style="left:24px;top:24px"></div></div>
+    <div id="friends-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3">
+        <div class="cp-box w-full max-w-sm rounded-3xl p-4 space-y-2">
+            <div class="flex justify-between items-center"><h3 class="font-display font-black text-xl text-[#ffcc00]">👥 Amigos</h3><button onclick="friendsClose()" class="cp-button text-[#442200] font-display font-black px-3 rounded-xl">✕</button></div>
+            <div class="flex gap-2"><input id="friend-input" maxlength="16" placeholder="Nombre exacto del jugador" class="flex-1 bg-[#002244] border-2 border-[#0066cc] rounded-xl px-3 py-1.5 text-sm font-bold text-white focus:outline-none"><button onclick="friendsAdd()" class="cp-button-green text-white font-display font-black px-3 rounded-xl text-sm">Agregar</button></div>
+            <div id="friends-list" class="grid gap-1.5 max-h-[50vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="rbs-link-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[66] hidden flex items-center justify-center p-4">
+        <div class="cp-box w-full max-w-sm rounded-3xl p-5 space-y-3 text-center">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🏪 Vincular con RBSGstore</h3>
+                <button onclick="rbsClose()" class="text-white font-black text-lg">✕</button>
+            </div>
+            <div id="rbs-link-body" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
+    <script>
+        let currentUserKey = null;
+        let mqttClient = null;
+        let playerId = 'player_' + Math.floor(Math.random() * 1000000);
+        let remotePlayers = {};
+        let lastMsgTime = {};
+
+        let coins = 0;
+        let redeemedCodes = [];
+        let hasCompletedTutorial = false;
+        let fcTutorialStep = 0;
+        let currentTab = 'mundo';
+        let currentRoom = 'plaza';
+        let isEditingIgloo = false;
+        let selectedFurnitureToPlace = null;
+        let animFrameCounter = 0;
+        let isMyIglooPublic = true;
+        let currentIglooHost = 'Invitado';
+
+        const PROMO_CODES = { '1234': 1, 'YEFREE2026': 500, 'YEFREEWORLD': 1000, 'YEFITO': 250 };
+
+        const ROOM_NAMES = {
+            'plaza': 'Plaza Nevada',
+            'discoteca': 'Discoteca (Night Club)',
+            'cafeteria': 'Cafetería',
+            'centro': 'Centro (Town)'
+        };
+
+        let worldCoins = [
+            { x: 150, y: 180 }, { x: 350, y: 220 }, { x: 250, y: 320 }, { x: 450, y: 280 }, { x: 300, y: 150 }
+        ];
+
+        const player = {
+            x: 200, y: 200,
+            targetX: 200, targetY: 200,
+            speed: 4,
+            name: 'Invitado',
+            color: '#ffcc00',
+            hat: 'none',
+            speech: '',
+            speechTimer: 0,
+            isMoving: false,
+            currentFrame: 0,
+            facingLeft: false
+        };
+
+        const activePet = { type: 'Yefito', x: 160, y: 180, aura: '#00f0ff', hat: 'none', currentFrame: 0 };
+
+        const idleSpriteSheet = new Image(); let idleLoaded = false; idleSpriteSheet.onload = () => { idleLoaded = true; }; idleSpriteSheet.src = 'sprite.png';
+        const walkSpriteSheet = new Image(); let walkLoaded = false; walkSpriteSheet.onload = () => { walkLoaded = true; }; walkSpriteSheet.src = 'sprite-walk.png';
+        const yefitoSpriteSheet = new Image(); let yefitoLoaded = true; yefitoSpriteSheet.src = 'yefito-sprite.png';
+        const infonitoSpriteSheet = new Image(); let infonitoLoaded = false; infonitoSpriteSheet.onload = () => { infonitoLoaded = true; }; infonitoSpriteSheet.src = 'infonito-sprite.png';
+
+        const SPRITE_COLS = 4; const SPRITE_ROWS = 3; const TOTAL_FRAMES = 12;
+
+        const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
+        const iglooCanvas = document.getElementById('iglooCanvas'); const iglooCtx = iglooCanvas.getContext('2d');
+        const previewCanvas = document.getElementById('previewCanvas'); const previewCtx = previewCanvas.getContext('2d');
+        const homePreviewCanvas = document.getElementById('homePreviewCanvas'); const homePreviewCtx = homePreviewCanvas.getContext('2d');
+        const infonitoCanvas = document.getElementById('infonitoCanvas'); const infonitoCtx = infonitoCanvas.getContext('2d');
+
+        let introStep = 1;
+
+        function startIntroWithAudio() {
+            const video = document.getElementById('intro-video');
+            const source = document.getElementById('intro-video-source');
+            const audio = document.getElementById('intro-audio');
+            const prompt = document.getElementById('play-sound-prompt');
+            
+            if(prompt) prompt.style.display = 'none';
+            if(video) video.classList.remove('hidden');
+
+            if(video && source && audio) {
+                introStep = 1;
+                source.src = 'yefree-intro1.mp4';
+                video.load();
+                video.play().catch(() => {});
+                audio.play().catch(() => {});
+
+                video.onended = () => {
+                    if (introStep === 1) {
+                        introStep = 2; source.src = 'yefree-intro2.mp4';
+                        video.load(); video.play().catch(() => {});
+                    } else { skipIntroVideo(); }
+                };
+            }
+        }
+
+        function skipIntroVideo(e) {
+            if(e) e.stopPropagation();
+            const overlay = document.getElementById('intro-video-overlay');
+            const video = document.getElementById('intro-video');
+            const audio = document.getElementById('intro-audio');
+            if(video) video.pause();
+            if(audio) { audio.pause(); audio.currentTime = 0; }
+            if(overlay) overlay.classList.add('hidden');
+        }
+
+        function resizeCanvases() {
+            [canvas, iglooCanvas].forEach(c => {
+                if(c && c.parentElement) {
+                    c.width = c.parentElement.clientWidth || window.innerWidth;
+                    c.height = c.parentElement.clientHeight || window.innerHeight;
+                }
+            });
+        }
+        window.addEventListener('resize', resizeCanvases);
+
+        const keys = {};
+        window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if(e.key === 'Enter') sendChatMessage(); });
+        window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+        function setupControls(targetCanvas) {
+            const handleMoveInput = (clientX, clientY) => {
+                const rect = targetCanvas.getBoundingClientRect();
+                const clickX = clientX - rect.left;
+                const clickY = clientY - rect.top;
+
+                if(currentTab === 'casa' && isEditingIgloo && currentIglooHost === player.name) {
+                    if(selectedFurnitureToPlace) {
+                        cust.placeFurn(selectedFurnitureToPlace, clickX / rect.width, clickY / rect.height);
+                        selectedFurnitureToPlace = null;
+                        isEditingIgloo = false;
+                        document.getElementById('edit-mode-banner').classList.add('hidden');
+                        document.getElementById('btn-edit-igloo').innerText = '🛠️ Editar';
+                    } else { cust.removeFurn(clickX / rect.width, clickY / rect.height); }
+                } else {
+                    player.targetX = clickX;
+                    player.targetY = clickY;
+                }
+            };
+
+            targetCanvas.addEventListener('click', e => handleMoveInput(e.clientX, e.clientY));
+            targetCanvas.addEventListener('touchstart', e => {
+                if(e.touches.length > 0) {
+                    handleMoveInput(e.touches[0].clientX, e.touches[0].clientY);
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+        setupControls(canvas); setupControls(iglooCanvas);
+
+        // --- MULTIJUGADOR MQTT ---
+        const MQTT_TOPIC_POS = 'yefree/global/players';
+        const MQTT_TOPIC_CHAT = 'yefree/global/chat';
+
+        let _outbox = [], _seenMid = {}, lastBroadcast = 0, lastSig = '';
+        function netStatus(ok, txt) { const d = document.getElementById('multiplayer-status'), t = document.getElementById('multiplayer-status-text'); if (d) d.className = ok ? "w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" : "w-2.5 h-2.5 rounded-full bg-red-400"; if (t) t.innerText = txt; }
+
+        function initMQTTNetwork() {
+            // Cierra la conexión anterior: dos clientes a la vez se pisaban y perdían mensajes.
+            try { if (mqttClient) mqttClient.end(true); } catch (e) { }
+            mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: playerId + '_' + Math.floor(Math.random() * 1e4), clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 10000 });
+            mqttClient.on('connect', () => {
+                netStatus(true, "En línea · Multijugador Global Activo");
+                mqttClient.subscribe(MQTT_TOPIC_POS, { qos: 0 }); mqttClient.subscribe(MQTT_TOPIC_CHAT, { qos: 1 });
+                _outbox.splice(0).forEach(m => mqttClient.publish(MQTT_TOPIC_CHAT, JSON.stringify(m), { qos: 1 }));
+                lastSig = '';
+            });
+            mqttClient.on('reconnect', () => netStatus(false, 'Reconectando…'));
+            mqttClient.on('offline', () => netStatus(false, 'Sin conexión…'));
+            mqttClient.on('error', () => netStatus(false, 'Error de conexión'));
+            mqttClient.on('message', (topic, payload) => {
+                try {
+                    const data = JSON.parse(payload.toString());
+                    if (data.id === playerId) return;
+                    if (topic === MQTT_TOPIC_POS) {
+                        if (data.snow) { SNOWF.remote(data.snow); return; }
+                        netUpdate(data);
+                    } else if (topic === MQTT_TOPIC_CHAT) {
+                        if (data.mid) { if (_seenMid[data.mid]) return; _seenMid[data.mid] = 1; if (Object.keys(_seenMid).length > 400) _seenMid = {}; }
+                        if (data.to && cust.norm(data.to) !== cust.norm(player.name)) return;
+                        appendChatMessageUI(data.name, data.text, data.badge, !!data.to);
+                    }
+                } catch (e) { }
+            });
+        }
+
+        // Estado de los otros jugadores: la posición recibida es el DESTINO; p.x/p.y se suavizan cada frame.
+        function netUpdate(d) {
+            const n = d.player; if (!n) return; const id = d.id; let p = remotePlayers[id];
+            const loc = n.currentTab + '|' + n.currentRoom + '|' + n.currentIglooHost;
+            if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 38, pety: n.y + 8 }; }
+            const kx = p.x, ky = p.y, snap = p.loc !== loc; Object.assign(p, n); p.loc = loc; p.tx = n.x; p.ty = n.y;
+            p.x = snap ? n.x : kx; p.y = snap ? n.y : ky; lastMsgTime[id] = Date.now();
+        }
+        (function netTick(prev) {
+            requestAnimationFrame(now => {
+                const dt = Math.min(.1, (now - prev) / 1000), k = 1 - Math.exp(-dt * 14), kp = 1 - Math.exp(-dt * 6);
+                Object.values(remotePlayers).forEach(p => {
+                    if (p.tx == null) return; const dx = p.tx - p.x, dy = p.ty - p.y;
+                    if (Math.hypot(dx, dy) > 300) { p.x = p.tx; p.y = p.ty; } else { p.x += dx * k; p.y += dy * k; }
+                    p.mv = Math.hypot(p.tx - p.x, p.ty - p.y) > 2.5;
+                    const fl = Math.abs(p.tx - p.x) > 2.5 ? p.tx < p.x : p.facingLeft, gx = p.x + (fl ? 38 : -38), gy = p.y + 8;
+                    if (Math.hypot(gx - p.petx, gy - p.pety) > 400) { p.petx = gx; p.pety = gy; } else { p.petx += (gx - p.petx) * kp; p.pety += (gy - p.pety) * kp; }
+                });
+                netTick(now);
+            });
+        })(performance.now());
+
+        function renderRemotePet(c, p) {
+            if (p.petx == null) return; const s = 55, fl = Math.abs((p.tx == null ? p.x : p.tx) - p.x) > 2.5 ? p.tx < p.x : p.facingLeft;
+            c.save(); c.translate(p.petx, p.pety); if (fl) c.scale(-1, 1);
+            if (p.pa && p.pa !== 'none') { c.shadowColor = p.pa; c.shadowBlur = 12; }
+            if (yefitoLoaded && yefitoSpriteSheet.naturalWidth > 0) { const fw = yefitoSpriteSheet.width / SPRITE_COLS, fh = yefitoSpriteSheet.height / SPRITE_ROWS; c.drawImage(yefitoSpriteSheet, (activePet.currentFrame % SPRITE_COLS) * fw, Math.floor(activePet.currentFrame / SPRITE_COLS) * fh, fw, fw, -s / 2, -s / 2, s, s); }
+            else { c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fillStyle = p.pa && p.pa !== 'none' ? p.pa : '#88ccff'; c.fill(); }
+            c.shadowBlur = 0; drawHatAccessory(c, p.ph, 0, -s / 2 + 8); c.restore();
+        }
+
+        // Solo envía cuando algo cambia (máx. ~12 veces/s) y un "sigo aquí" cada 1,5 s. Así el servidor público no se satura.
+        function broadcastPlayerState() {
+            const now = Date.now();
+            if (mqttClient && mqttClient.connected && now - lastBroadcast >= 80) {
+                const sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat].join('|');
+                if (sig !== lastSig || now - lastBroadcast >= 1500) {
+                    lastSig = sig; lastBroadcast = now;
+                    mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({
+                        id: playerId,
+                        player: {
+                            name: player.name, badge: player.badge || '', emote: player.emote || '', x: Math.round(player.x), y: Math.round(player.y), color: player.color, hat: player.hat,
+                            pa: activePet.aura, ph: activePet.hat, speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
+                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, furn: (currentTab === 'casa' && currentIglooHost === player.name) ? cust.furn : undefined
+                        }
+                    }), { qos: 0 });
+                }
+            }
+            Object.keys(lastMsgTime).forEach(id => { if (now - lastMsgTime[id] > 8000) { delete remotePlayers[id]; delete lastMsgTime[id]; } });
+        }
+        setInterval(broadcastPlayerState, 250); // mantiene el "sigo aquí" aunque la pestaña esté en segundo plano
+
+        function broadcastChatMessage(text) {
+            const msg = { id: playerId, mid: playerId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1e4), name: player.name, text: text, badge: player.badge || '', to: window.__pmTo || '' };
+            if (mqttClient && mqttClient.connected) {
+                mqttClient.publish(MQTT_TOPIC_CHAT, JSON.stringify(msg), { qos: 1 }, err => { if (err) { _outbox.push(msg); appendChatMessageUI('Sistema', '⚠️ No se pudo enviar tu mensaje. Reintentando al reconectar…'); } });
+            } else {
+                _outbox.push(msg); appendChatMessageUI('Sistema', '⚠️ Sin conexión con el servidor: tu mensaje se enviará al reconectar.');
+            }
+        }
+
+        function clearMemoryState(username) {
+            coins = 0; redeemedCodes = []; hasCompletedTutorial = false;
+            player.name = username; player.color = '#ffcc00'; player.hat = 'none';
+            activePet.aura = '#00f0ff'; activePet.hat = 'none'; currentIglooHost = username;
+            updateDisplays();
+            document.getElementById('select-player-hat').value = 'none';
+        }
+
+        function updateDisplays() {
+            document.getElementById('coin-counter').innerText = coins;
+            document.getElementById('home-coin-counter').innerText = coins;
+            document.getElementById('player-avatar-name').innerText = player.name;
+            document.getElementById('home-profile-name').innerText = player.name;
+            document.getElementById('igloo-owner-title').innerText = `🏠 Iglú de ${player.name}`;
+            const nameEl = document.getElementById('current-room-name');
+            if (nameEl) nameEl.innerText = ROOM_NAMES[currentRoom] || 'Plaza Nevada';
+        }
+
+        function handleLogin() {
+            const emailInput = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value.trim();
+            if(!emailInput || !password) { alert('Ingresa usuario y contraseña.'); return; }
+            const cleanKey = emailInput.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const username = emailInput.split('@')[0];
+            if (cust.norm(username) === cust.OWNER_NORM) { if (cust.hash(password) !== cust.OWNER_HASH) { alert('Ese usuario está reservado. Contraseña incorrecta.'); return; } cust.nextOwner = true; }
+            currentUserKey = `yefree_account_${cleanKey}`;
+            clearMemoryState(username);
+            loadUserData();
+            document.getElementById('auth-overlay').classList.add('hidden');
+            document.getElementById('main-home-menu').classList.remove('hidden');
+            initMQTTNetwork();
+            checkFirstTimeTutorial();
+        }
+
+        function continueAsGuest() {
+            const guestId = Math.floor(Math.random() * 8000) + 1000;
+            const guestName = `Invitado #${guestId}`;
+            currentUserKey = `yefree_temp_guest_${guestId}`;
+            clearMemoryState(guestName);
+            document.getElementById('auth-overlay').classList.add('hidden');
+            document.getElementById('main-home-menu').classList.remove('hidden');
+            initMQTTNetwork();
+            checkFirstTimeTutorial();
+        }
+
+        function checkFirstTimeTutorial() { if (!hasCompletedTutorial) startInteractiveTutorial(); }
+
+        function speakInfonito(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES'; utterance.pitch = 0.75; utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function startInteractiveTutorial() {
+            fcTutorialStep = 1;
+            document.getElementById('tutorial-tooltip-box').classList.remove('hidden');
+            applySpotlightStep();
+        }
+
+        function applySpotlightStep() {
+            ['nav-play-btn', 'nav-customizer-btn', 'customizer-close-btn', 'nav-codes-btn', 'nav-coins-box'].forEach(id => {
+                const el = document.getElementById(id); if(el) el.classList.remove('tutorial-pulse-target');
+            });
+
+            const titleEl = document.getElementById('fc-tut-title');
+            const descEl = document.getElementById('fc-tut-desc');
+            let targetId = null, spokenText = "";
+
+            if(fcTutorialStep === 1) {
+                titleEl.innerText = "¡Ay, mis rodillas y la espalda! 💀";
+                spokenText = "¡Bienvenido a YEFREE! Soy Infonito. Llevo 12 horas seguidas cargando cajas por el sueldo mínimo mientras mi jefe toma café helado... ¡Carlos fingió demencia otra vez y me dejó solo! Toca el botón Jugar para largarnos de este turno eterno.";
+                typeText(descEl, spokenText); targetId = 'nav-play-btn';
+            } else if(fcTutorialStep === 2) {
+                titleEl.innerText = "Explotación pura y dura 🛠️";
+                spokenText = "Aquí nadie descansa y el supervisor nos descuenta hasta el agua del bote. ¡Toca Personalizar Avatar para cambiarte de ropa antes de que nos hagan limpiar el suelo con un cepillo de dientes!";
+                typeText(descEl, spokenText); targetId = 'nav-customizer-btn';
+            } else if(fcTutorialStep === 3) {
+                titleEl.innerText = "Sin contrato ni salida 🚪";
+                spokenText = "Ojalá yo pudiera tocar una X gigante para renunciar a este trabajo miserable. Toca la X arriba para cerrar el vestidor antes de que venga Carlos a pedirme que le cubra las horas.";
+                typeText(descEl, spokenText); targetId = 'customizer-close-btn';
+            } else if(fcTutorialStep === 4) {
+                titleEl.innerText = "Salario emocional = $0 🪙";
+                spokenText = "Canjea códigos promocionales como 1234 para conseguir monedas. ¡Eso es más de lo que me pagan a mí en todo un mes de propinas miserables en la bodega! Toca aquí.";
+                typeText(descEl, spokenText); targetId = 'nav-codes-btn';
+            } else if(fcTutorialStep === 5) {
+                titleEl.innerText = "Tus Monedas de Oro 🪙";
+                spokenText = "Cuida bien tus ahorros porque las empresas no cuidan a sus empleados. ¡Listo, ya sabes cómo jugar! Ahora ve a divertirte en el multijugador, prueba los minijuegos 🎮 para ganar más monedas... y yo sigo levantando pallets.";
+                typeText(descEl, spokenText); targetId = 'nav-coins-box';
+            } else { skipTutorial(); return; }
+
+            document.getElementById('fc-tut-dots').innerHTML = [1,2,3,4,5].map(i => `<span class="w-2.5 h-2.5 rounded-full border-2 border-[#002244] ${i <= fcTutorialStep ? 'bg-[#ffcc00]' : 'bg-[#003366]'}"></span>`).join('');
+            speakInfonito(spokenText);
+            const targetEl = document.getElementById(targetId);
+            if(targetEl) { targetEl.classList.add('tutorial-pulse-target'); positionTutorialArrow(targetEl); }
+        }
+
+        function positionTutorialArrow(el) {
+            const arrow = document.getElementById('tutorial-arrow');
+            if(!el) { arrow.classList.add('hidden'); return; }
+            const rect = el.getBoundingClientRect();
+            arrow.style.left = `${rect.left + rect.width / 2 - 16}px`;
+            arrow.style.top = `${rect.top - 42}px`;
+            arrow.classList.remove('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            if(fcTutorialStep > 0) {
+                if(fcTutorialStep === 1 && e.target.closest('#nav-play-btn')) { fcTutorialStep = 2; setTimeout(applySpotlightStep, 50); }
+                else if(fcTutorialStep === 2 && e.target.closest('#nav-customizer-btn')) { fcTutorialStep = 3; setTimeout(applySpotlightStep, 100); }
+                else if(fcTutorialStep === 3 && e.target.closest('#customizer-close-btn')) { fcTutorialStep = 4; setTimeout(applySpotlightStep, 50); }
+                else if(fcTutorialStep === 4 && e.target.closest('#nav-codes-btn')) { fcTutorialStep = 5; setTimeout(applySpotlightStep, 50); }
+                else if(fcTutorialStep === 5 && e.target.closest('#nav-coins-box')) { skipTutorial(); }
+            }
+        });
+
+        function skipTutorial() {
+            fcTutorialStep = 0; hasCompletedTutorial = true; clearInterval(infTyper); infTalking = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('tutorial-arrow').classList.add('hidden');
+            document.getElementById('tutorial-tooltip-box').classList.add('hidden');
+            ['nav-play-btn', 'nav-customizer-btn', 'customizer-close-btn', 'nav-codes-btn', 'nav-coins-box'].forEach(id => {
+                const el = document.getElementById(id); if(el) el.classList.remove('tutorial-pulse-target');
+            });
+            saveUserData();
+        }
+
+        function startGameFromMenu() {
+            if(fcTutorialStep === 1) { fcTutorialStep = 2; applySpotlightStep(); return; }
+            document.getElementById('main-home-menu').classList.add('hidden');
+            if(fcTutorialStep > 0) skipTutorial();
+            switchTab('mundo');
+        }
+
+        function returnToHomeMenu() { document.getElementById('main-home-menu').classList.remove('hidden'); }
+
+        function handleLogout() {
+            saveUserData(); currentUserKey = null; clearMemoryState('Invitado');
+            document.getElementById('main-home-menu').classList.add('hidden');
+            document.getElementById('auth-overlay').classList.remove('hidden');
+        }
+
+        function saveUserData() {
+            if(!currentUserKey) return;
+            const dataToSave = {
+                name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
+                color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
+                badges: cust.badges, badge: player.badge || '', stats: cust.stats,
+                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, furn: cust.furn
+            };
+            localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
+        }
+
+        function loadUserData() {
+            if(!currentUserKey) return;
+            const saved = localStorage.getItem(currentUserKey);
+            if(saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    player.name = data.name || player.name;
+                    coins = data.coins !== undefined ? data.coins : 0;
+                    redeemedCodes = data.redeemedCodes || [];
+                    hasCompletedTutorial = data.hasCompletedTutorial || false;
+                    player.color = data.color || '#ffcc00'; player.hat = data.hat || 'none';
+                    activePet.aura = data.petAura || '#00f0ff'; activePet.hat = data.petHat || 'none';
+                    cust.load(data);
+                    updateDisplays();
+                    document.getElementById('select-player-hat').value = player.hat;
+                    currentIglooHost = player.name;
+                } catch(e) {}
+            }
+        }
+
+        function openCodeModal() { document.getElementById('input-promo-code').value = ''; document.getElementById('code-feedback').classList.add('hidden'); document.getElementById('code-modal').classList.remove('hidden'); if(fcTutorialStep === 4) { fcTutorialStep = 5; applySpotlightStep(); } }
+        function closeCodeModal() { document.getElementById('code-modal').classList.add('hidden'); }
+
+        function redeemCode() {
+            const codeInput = document.getElementById('input-promo-code').value.trim().toUpperCase();
+            const feedback = document.getElementById('code-feedback');
+            feedback.classList.remove('hidden');
+            if(!codeInput) { feedback.className = "text-xs font-bold text-red-400"; feedback.innerText = "Escribe un código."; return; }
+            if(redeemedCodes.includes(codeInput)) { feedback.className = "text-xs font-bold text-yellow-300"; feedback.innerText = "¡Ya canjeaste este código!"; return; }
+            if (cust.redeem(codeInput, feedback)) return;
+            if(PROMO_CODES[codeInput] !== undefined) {
+                coins += PROMO_CODES[codeInput]; redeemedCodes.push(codeInput); updateDisplays(); saveUserData();
+                feedback.className = "text-xs font-bold text-green-400"; feedback.innerText = `¡Éxito! +${PROMO_CODES[codeInput]} 🪙`;
+            } else { feedback.className = "text-xs font-bold text-red-400"; feedback.innerText = "Código inválido."; }
+        }
+
+        function gameLoop() {
+            animFrameCounter++;
+            updatePlayerMovement();
+            broadcastPlayerState();
+
+            if(currentTab === 'mundo') renderWorld();
+            else if(currentTab === 'casa') renderIgloo();
+
+            renderPreview(); renderHomePreview(); renderInfonitoPreview();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ---- Infonito: personaje de respaldo (se usa si falta infonito-sprite.png) ----
+        var infTalking = false, infTyper = null;
+        function typeText(el, text) {
+            clearInterval(infTyper); el.innerText = ''; let i = 0; infTalking = true;
+            infTyper = setInterval(() => { i += 2; el.innerText = text.slice(0, i); if (i >= text.length) { clearInterval(infTyper); infTalking = false; } }, 22);
+        }
+        function drawInfonitoFallback(c, t) {
+            const k = c.canvas.width / 80, b = Math.sin(t * .1) * 1.6;
+            c.save(); c.scale(k, k); c.lineJoin = 'round'; c.lineWidth = 2.4; c.strokeStyle = '#14305c';
+            const P = (p, f) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fillStyle = f; c.fill(); c.stroke(); };
+            const E = (x, y, rx, ry, f) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fillStyle = f; c.fill(); c.stroke(); };
+            E(40, 54 + b, 18, 19, '#1f6fd1');
+            P([26, 47 + b, 54, 47 + b, 52, 70 + b, 28, 70 + b], '#ff8c1a'); c.fillStyle = '#fff3a0'; c.fillRect(27.5, 56 + b, 25, 3);
+            E(40, 31 + b, 16, 15, '#1f6fd1'); E(40, 34 + b, 12.5, 10, '#fff');
+            [-6, 6].forEach(d => {
+                c.lineWidth = 1.4; c.beginPath(); c.ellipse(40 + d, 31.5 + b, 4, 3.4, 0, 0, Math.PI); c.closePath(); c.fillStyle = '#eaf2ff'; c.fill(); c.stroke();
+                c.fillStyle = '#14305c'; c.beginPath(); c.arc(40 + d, 32.6 + b, 1.5, 0, 7); c.fill();
+                c.strokeStyle = '#8a6ab0'; c.lineWidth = 1.4; c.beginPath(); c.arc(40 + d, 33.4 + b, 4.4, .3, Math.PI - .3); c.stroke(); c.strokeStyle = '#14305c'; c.lineWidth = 2.4;
+            });
+            P([36, 37 + b, 44, 37 + b, 40, 42 + b], '#ffb800');
+            if (infTalking && t % 8 < 4) { c.beginPath(); c.ellipse(40, 45.5 + b, 3, 2.2, 0, 0, 7); c.fillStyle = '#7a1f1f'; c.fill(); c.stroke(); }
+            c.beginPath(); c.arc(40, 24 + b, 15, Math.PI, 0); c.closePath(); c.fillStyle = '#ffd400'; c.fill(); c.stroke();
+            P([23, 24 + b, 57, 24 + b, 55, 28 + b, 25, 28 + b], '#ffd400'); c.beginPath(); c.moveTo(40, 9.5 + b); c.lineTo(40, 24 + b); c.stroke();
+            E(57, 22 + ((t * .35) % 12) + b, 2.2, 3, '#8fd8ff');
+            if (HALLO()) { E(40, 8 + b, 7, 5.5, '#ff8c1a'); P([39, 2 + b, 41, 2 + b, 41, 5 + b, 39, 5 + b], '#2f8a2f'); }
+            P([19, 62 + b * .6, 61, 62 + b * .6, 61, 79, 19, 79], '#c58a52'); c.fillStyle = '#e0b07a'; c.fillRect(37, 62 + b * .6, 6, 17); c.strokeRect(37, 62 + b * .6, 6, 17);
+            c.restore();
+        }
+
+        function renderInfonitoPreview() {
+            infonitoCtx.clearRect(0, 0, infonitoCanvas.width, infonitoCanvas.height);
+            if(infonitoLoaded && infonitoSpriteSheet.naturalWidth > 0) {
+                const fw = infonitoSpriteSheet.width / SPRITE_COLS; const fh = infonitoSpriteSheet.height / SPRITE_ROWS;
+                const frameIndex = Math.floor(animFrameCounter / 8) % TOTAL_FRAMES;
+                infonitoCtx.drawImage(infonitoSpriteSheet, (frameIndex % SPRITE_COLS) * fw, Math.floor(frameIndex / SPRITE_COLS) * fh, fw, fh, 0, 0, infonitoCanvas.width, infonitoCanvas.height);
+            } else { drawInfonitoFallback(infonitoCtx, animFrameCounter); }
+        }
+
+        function updatePlayerMovement() {
+            let dx = 0, dy = 0;
+            if(keys['w'] || keys['arrowup']) dy -= 1;
+            if(keys['s'] || keys['arrowdown']) dy += 1;
+            if(keys['a'] || keys['arrowleft']) { dx -= 1; player.facingLeft = true; }
+            if(keys['d'] || keys['arrowright']) { dx += 1; player.facingLeft = false; }
+
+            player.isMoving = (dx !== 0 || dy !== 0);
+            if(player.isMoving) {
+                const len = Math.sqrt(dx*dx + dy*dy);
+                player.x += (dx/len) * player.speed; player.y += (dy/len) * player.speed;
+                player.targetX = player.x; player.targetY = player.y;
+            } else {
+                const distX = player.targetX - player.x; const distY = player.targetY - player.y;
+                if(Math.hypot(distX, distY) > 2) {
+                    if(distX < -2) player.facingLeft = true; if(distX > 2) player.facingLeft = false;
+                    player.x += (distX / Math.hypot(distX, distY)) * player.speed;
+                    player.y += (distY / Math.hypot(distX, distY)) * player.speed;
+                    player.isMoving = true;
+                }
+            }
+
+            const activeC = currentTab === 'casa' ? iglooCanvas : canvas;
+            player.x = Math.max(30, Math.min(activeC.width - 30, player.x));
+            player.y = Math.max(currentTab === 'casa' ? 80 : Math.round(activeC.height * 0.3), Math.min(activeC.height - 30, player.y));
+
+            player.currentFrame = Math.floor(animFrameCounter / 5) % TOTAL_FRAMES;
+            activePet.currentFrame = Math.floor(animFrameCounter / 4) % TOTAL_FRAMES;
+
+            const floatOffset = Math.sin(animFrameCounter * 0.08) * 6;
+            activePet.x += ((player.x + (player.facingLeft ? 35 : -35)) - activePet.x) * 0.1;
+            activePet.y += ((player.y - 20 + floatOffset) - activePet.y) * 0.1;
+
+            if(currentTab === 'mundo' && currentRoom === 'plaza') {
+                worldCoins.forEach((coin) => {
+                    if(Math.hypot(player.x - coin.x, player.y - coin.y) < 30) {
+                        coins += 10; updateDisplays(); saveUserData();
+                        coin.x = Math.random() * (canvas.width - 80) + 40;
+                        coin.y = Math.random() * (canvas.height * 0.5) + (canvas.height * 0.3);
+                    }
+                });
+            }
+        }
+
+        // ===================== SALAS YEFREE v2 =====================
+        const _bg = {};
+        function cachedBG(k, w, h, fn) { let o = _bg[k]; if (!o || o.width !== w || o.height !== h) { o = document.createElement('canvas'); o.width = w; o.height = h; fn(o.getContext('2d')); _bg[k] = o; } return o; }
+        let OUT = '#16335e';
+        const _o = (c, f, s, lw) => { c.lineJoin = 'round'; if (s) { c.strokeStyle = s; c.lineWidth = lw || 3; c.stroke(); } else if (typeof f === 'string' && !/^(rgba|hsla)/.test(f)) { c.strokeStyle = OUT; c.lineWidth = 3; c.stroke(); } };
+        const rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647;
+        const gr = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach((s, i) => g.addColorStop(i / (st.length - 1), s)); return g; };
+        const rg = (c, x, y, r, a, b) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+        const box = (c, x, y, w, h, f, s, lw) => { c.beginPath(); c.roundRect(x, y, w, h, 3); if (f) { c.fillStyle = f; c.fill(); } _o(c, f, s, lw); };
+        const dot = (c, x, y, r, f, s, lw) => { c.beginPath(); c.arc(x, y, r, 0, 7); if (f) { c.fillStyle = f; c.fill(); } _o(c, f, s, lw); };
+        const ell = (c, x, y, rx, ry, f, s, lw) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } _o(c, f, s, lw); };
+        const poly = (c, p, f) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fillStyle = f; c.fill(); _o(c, f); };
+        function tiles(c, w, h, FT, cols, fn) { const tw = w / cols; let y = FT, r = 0; while (y < h) { const th = 14 + r * 4.5; for (let i = 0; i < cols; i++) fn(i, r, i * tw, y, tw, th); y += th; r++; } }
+        function neon(c, txt, x, y, size, col, a) { c.save(); c.globalAlpha = a == null ? 1 : a; c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.shadowColor = col; c.shadowBlur = 16; c.strokeStyle = col; c.lineWidth = 4; c.strokeText(txt, x, y); c.fillStyle = '#fff'; c.fillText(txt, x, y); c.restore(); }
+        function sign(c, txt, x, y, size, col, bg) { c.save(); c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.fillStyle = bg || 'rgba(0,0,0,.55)'; const tw = c.measureText(txt).width + 16; c.fillRect(x - tw / 2, y - size, tw, size * 1.35); c.fillStyle = col; c.fillText(txt, x, y); c.restore(); }
+        function snow(c, w, h, t, n) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < n; i++) { const sp = .4 + (i % 5) * .25; dot(c, ((i * 97) % w) + Math.sin(t * .02 + i) * 14, (t * sp + i * 53) % h, 1.2 + (i % 3) * .6, 'rgba(255,255,255,.85)'); } }
+        function pine(c, x, y, s) { box(c, x - 3 * s, y - 6 * s, 6 * s, 8 * s, '#5a3a1e'); [['#1f6b4a', 0], ['#2a8a5e', -16], ['#35a070', -30]].forEach(([col, dy], i) => { const wd = (28 - i * 6) * s; poly(c, [x - wd, y - 6 * s + dy * s, x + wd, y - 6 * s + dy * s, x, y - 34 * s + dy * s], col); poly(c, [x - wd * .45, y - 22 * s + dy * s, x + wd * .45, y - 22 * s + dy * s, x, y - 34 * s + dy * s], '#fff'); }); }
+        function lamp(c, x, y, hgt, glow) { box(c, x - 3, y, 6, hgt, '#2d3a50'); box(c, x - 9, y + hgt - 4, 18, 6, '#2d3a50'); dot(c, x, y, 9, glow ? '#fff1a8' : '#e8eef8', '#2d3a50', 3); }
+
+        const SCENES = {
+            // ---------------- PLAZA NEVADA ----------------
+            plaza: {
+                s(c, w, h, FT) {
+                    box(c, 0, 0, w, h, gr(c, 0, 0, 0, FT, ['#3b86ff', '#9bd6ff', '#eaf7ff']));
+                    const r = rnd(7);
+                    for (let i = 0; i < 4; i++) { const cx = r() * w, cy = 12 + r() * FT * .35; [-1, 0, 1].forEach(k => ell(c, cx + k * 22, cy + Math.abs(k) * 3, 26, 10, 'rgba(255,255,255,.75)')); }
+                    [['#7fa8d6', 56], ['#b4d2ee', 36]].forEach(([col, amp]) => { const p = [0, FT]; for (let x = 0; x <= w + 80; x += 80 + r() * 50) { p.push(x, FT - amp * (.5 + r() * .5)); p.push(x + 40, FT - 6 - r() * 10); } p.push(w + 90, FT); poly(c, p, col); });
+                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, ['#f6fcff', '#cfe8fa']));
+                    for (let x = 12; x < w; x += 32 + r() * 26) pine(c, x, FT + 8, .9 + r() * .3);
+                    for (let i = 0; i < 7; i++) ell(c, r() * w, FT + 30 + r() * (h - FT - 30), 50 + r() * 60, 8 + r() * 8, 'rgba(255,255,255,.55)');
+                    const cx = w / 2, cy = h * .6, R = Math.min(w * .3, 210);
+                    ell(c, cx, cy + 10, R * 1.5, R * .5, '#e3f2fc', '#9cc7ea', 3);
+                    ell(c, cx, cy + 14, 72, 27, '#b9d9ef', '#5f95bf', 3); ell(c, cx, cy + 8, 62, 21, '#76cdfb', '#3f9bd6', 2);
+                    box(c, cx - 8, cy - 32, 16, 40, '#d6eaf8', '#5f95bf'); ell(c, cx, cy - 32, 27, 9, '#d6eaf8', '#5f95bf'); ell(c, cx, cy - 34, 20, 6, '#8adcff');
+                    [w * .09, w * .91].forEach(x => { const g = rg(c, x, h * .4, 60, 'rgba(255,241,168,.45)', 'rgba(255,241,168,0)'); box(c, x - 60, h * .4 - 60, 120, 120, g); lamp(c, x, h * .4, h * .22, true); });
+                },
+                d(c, w, h, FT, t) {
+                    const cx = w / 2, cy = h * .6;
+                    c.lineCap = 'round'; c.strokeStyle = 'rgba(210,245,255,.9)'; c.lineWidth = 3;
+                    [-1, 0, 1].forEach(k => { const ph = (t * .05 + k) % 1; c.beginPath(); c.moveTo(cx, cy - 38); c.quadraticCurveTo(cx + k * 26, cy - 70 - 6 * Math.sin(t * .1 + k), cx + k * 44, cy + 6); c.stroke(); });
+                    for (let i = 0; i < 2; i++) { const p = ((t + i * 30) % 60) / 60; ell(c, cx, cy + 8, 20 + p * 40, 6 + p * 14, null, `rgba(255,255,255,${.7 * (1 - p)})`, 2); }
+                    worldCoins.forEach(coin => { c.save(); c.shadowColor = '#ffcc00'; c.shadowBlur = 10; dot(c, coin.x, coin.y, 12, '#ffcc00', '#663300', 2.5); c.restore(); c.fillStyle = '#663300'; c.font = 'bold 12px "Baloo 2",sans-serif'; c.textAlign = 'center'; c.fillText('Y', coin.x, coin.y + 4); });
+                    snow(c, w, h, t, 45);
+                }
+            },
+            // ---------------- DISCOTECA ----------------
+            discoteca: {
+                s(c, w, h, FT) {
+                    box(c, 0, 0, w, h, '#0b0418'); box(c, 0, 0, w, FT, gr(c, 0, 0, 0, FT, ['#1a0838', '#2f1060']));
+                    c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; for (let x = 0; x < w; x += 36) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FT); c.stroke(); }
+                    c.save(); c.shadowBlur = 14; c.shadowColor = '#ff2fb3'; box(c, 0, FT - 3, w, 5, '#ff2fb3'); c.shadowColor = '#00f0ff'; [6, w - 10].forEach(x => box(c, x, 0, 4, FT, '#00f0ff')); c.restore();
+                },
+                d(c, w, h, FT, t) {
+                    const sx = w / 2, sw = Math.min(w * .42, 340);
+                    const n = Math.max(8, Math.floor(w / 16)), L = musLevels(n);
+                    for (let i = 0; i < n; i++) { const v = L ? Math.min(1, L[i] * 1.15) : (Math.sin(t * .13 + i * .7) + Math.sin(t * .07 + i * 1.9) + 2) / 4, bh = v * FT * .5; c.fillStyle = `hsla(${(i * 9 + t * 2) % 360},100%,60%,.5)`; c.fillRect(i * (w / n) + 1, FT - 6 - bh, w / n - 3, bh); }
+                    c.drawImage(cachedBG('disco2', w, h, b => {
+                        const spH = Math.max(60, FT - 52);
+                        [-1, 1].forEach(k => { const x = sx + k * (sw / 2 + 30) - 22; box(b, x, FT - spH, 44, spH, '#15151f', '#ff2fb3', 2); dot(b, x + 22, FT - spH * .7, 13, '#2a2a3a', '#667', 2); dot(b, x + 22, FT - spH * .7, 5, '#445'); dot(b, x + 22, FT - spH * .28, 9, '#2a2a3a', '#667', 2); dot(b, x + 22, FT - spH * .28, 3, '#445'); });
+                        box(b, sx - sw / 2, FT - 14, sw, 14, gr(b, 0, FT - 14, 0, FT, ['#3a3a55', '#1c1c2e']), '#00f0ff', 2);
+                        box(b, sx - sw * .32, FT - 52, sw * .64, 38, gr(b, 0, FT - 52, 0, FT - 14, ['#2b2b44', '#171726']), '#ff2fb3', 2);
+                        [-1, 1].forEach(k => { dot(b, sx + k * sw * .17, FT - 36, 12, '#111', '#99a', 2); dot(b, sx + k * sw * .17, FT - 36, 3, '#ff2fb3'); });
+                        box(b, sx - 7, FT - 46, 14, 20, '#222', '#00f0ff', 1);
+                    }), 0, 0);
+                    tiles(c, w, h, FT, 12, (i, r, x, y, tw, th) => { const on = ((i * 5 + r * 3 + Math.floor(t / 12)) % 4) !== 0; c.fillStyle = on ? `hsla(${(t * 2 + i * 30 + r * 22) % 360},100%,${46 + 8 * Math.sin(t * .1 + i + r)}%,.38)` : 'rgba(10,4,25,.85)'; c.fillRect(x + 1, y + 1, tw - 2, th - 2); });
+                    c.save(); c.globalCompositeOperation = 'lighter';
+                    ['255,47,179', '0,240,255', '255,204,0', '90,255,120'].forEach((col, k) => {
+                        const ox = w * (.14 + k * .24), a = Math.sin(t * .03 + k * 1.7) * .55, tx = ox + Math.tan(a) * h;
+                        const g = c.createLinearGradient(ox, 0, tx, h); g.addColorStop(0, `rgba(${col},.4)`); g.addColorStop(1, `rgba(${col},0)`);
+                        c.fillStyle = g; poly(c, [ox - 4, 0, ox + 4, 0, tx + 55, h, tx - 55, h], g); dot(c, ox, 3, 7, `rgb(${col})`);
+                    });
+                    c.restore();
+                    const bx = sx, by = 44, ph = t * .04;
+                    c.strokeStyle = '#99a'; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, 0); c.lineTo(bx, by - 22); c.stroke();
+                    dot(c, bx, by, 22, rg(c, bx - 7, by - 7, 30, '#ffffff', '#7a7f99'), '#556', 2);
+                    c.strokeStyle = 'rgba(40,40,70,.35)'; c.lineWidth = 1;
+                    for (let j = 0; j < 5; j++) { ell(c, bx, by, 22 * Math.abs(Math.cos(ph + j * .63)), 22, null, 'rgba(40,40,70,.35)', 1); }
+                    for (let j = -1; j <= 1; j++) { c.beginPath(); c.moveTo(bx - 21 * Math.cos(j * .5), by + j * 11); c.lineTo(bx + 21 * Math.cos(j * .5), by + j * 11); c.stroke(); }
+                    for (let i = 0; i < 18; i++) { const a = t * .02 + i * .35, px = sx + Math.cos(a) * w * (.12 + .3 * ((i * 7) % 5) / 5), py = FT + (h - FT) * (.5 + .45 * Math.sin(a * 1.3 + i)); c.fillStyle = `rgba(255,255,255,${.35 + .4 * Math.sin(t * .2 + i)})`; c.fillRect(px, py, 3, 3); }
+                    const fs = Math.min(22, w / 16), fl = (t % 120 < 5) ? .35 : 1;
+                    neon(c, 'NIGHT', sx - sw / 2 - 30, 30, fs, '#ff2fb3', fl); neon(c, 'CLUB', sx + sw / 2 + 30, 30, fs, '#00f0ff');
+                    c.font = '800 11px "Baloo 2",sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffcc00'; c.fillText('DJ YEFREE', sx, FT - 3);
+                    c.fillStyle = rg(c, w / 2, h * .55, Math.max(w, h) * .75, 'rgba(0,0,0,0)', 'rgba(0,0,0,.6)'); c.fillRect(0, 0, w, h);
+                }
+            },
+            // ---------------- CAFETERIA ----------------
+            cafeteria: {
+                s(c, w, h, FT) {
+                    box(c, 0, 0, w, FT, gr(c, 0, 0, 0, FT, ['#8a5530', '#6a3d20']));
+                    c.fillStyle = 'rgba(255,225,170,.09)'; for (let x = 0; x < w; x += 28) c.fillRect(x, 0, 14, FT);
+                    box(c, 0, FT * .62, w, FT * .38, '#4a2a14'); box(c, 0, FT * .62, w, 4, '#c58a52');
+                    tiles(c, w, h, FT, 14, (i, r, x, y, tw, th) => { c.fillStyle = (i + r) % 2 ? '#efe0c2' : '#cfa87c'; c.fillRect(x, y, tw + 1, th + 1); });
+                    const ww = Math.min(100, w * .2), wx = w * .04, wy = FT * .16, wh = FT * .46;
+                    box(c, wx - 5, wy - 5, ww + 10, wh + 10, '#f1e2c4', '#3e2412', 3); box(c, wx, wy, ww, wh, gr(c, 0, wy, 0, wy + wh, ['#8fd0ff', '#e8f6ff']));
+                    c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); ell(c, wx + ww * .3, wy + wh, ww * .5, wh * .25, '#fff'); ell(c, wx + ww * .8, wy + wh, ww * .4, wh * .2, '#fff'); c.restore();
+                    box(c, wx + ww / 2 - 2, wy, 4, wh, '#f1e2c4'); box(c, wx, wy + wh / 2 - 2, ww, 4, '#f1e2c4');
+                    poly(c, [wx - 8, wy - 8, wx + 14, wy - 8, wx + 4, wy + wh + 6, wx - 8, wy + wh + 6], '#b3261e'); poly(c, [wx + ww + 8, wy - 8, wx + ww - 14, wy - 8, wx + ww - 4, wy + wh + 6, wx + ww + 8, wy + wh + 6], '#b3261e');
+                    const sx = w * .84, sw2 = Math.min(64, w * .13);
+                    box(c, sx, FT * .28, sw2, 5, '#3e2412'); box(c, sx, FT * .5, sw2, 5, '#3e2412');
+                    ['#e8554e', '#4aa3df', '#f3c53a', '#7bc67e'].forEach((col, i) => { box(c, sx + 4 + i * (sw2 / 4.2), FT * .28 - 14, 9, 14, col, '#2a1608', 1); box(c, sx + 4 + i * (sw2 / 4.2), FT * .5 - 14, 9, 14, col, '#2a1608', 1); });
+                    const bw = Math.min(150, w * .3); box(c, w / 2 - bw / 2, 8, bw, FT * .5, '#1f3a2c', '#8a5a2c', 4);
+                    [w * .28, w * .72].forEach(x => { c.strokeStyle = '#2a1608'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FT * .4); c.stroke(); box(c, x - 4, FT * .4 - 4, 8, 6, '#2a1608'); poly(c, [x - 16, FT * .4 + 14, x + 16, FT * .4 + 14, x + 8, FT * .4 - 2, x - 8, FT * .4 - 2], '#d9a441'); box(c, x - 80, FT * .4 - 60, 160, 120, rg(c, x, FT * .4 + 12, 70, 'rgba(255,214,120,.38)', 'rgba(255,214,120,0)')); });
+                    const x0 = w * .2, cw = w * .6, ct = FT - 4;
+                    box(c, x0, ct + 10, cw, 34, gr(c, 0, ct + 10, 0, ct + 44, ['#7a4624', '#58301a']), '#2e180b', 2);
+                    for (let x = x0 + 10; x < x0 + cw - 20; x += 36) box(c, x, ct + 16, 28, 22, null, '#a5693a', 2);
+                    box(c, x0 - 6, ct, cw + 12, 12, '#d79c63', '#7a4624', 2);
+                    const mx = x0 + cw * .1; box(c, mx, ct - 32, 42, 32, gr(c, mx, 0, mx + 42, 0, ['#d9dde3', '#8a919c']), '#444c58', 2); dot(c, mx + 21, ct - 20, 6, '#fff', '#444c58', 2); box(c, mx + 12, ct - 8, 18, 8, '#3b2a22');
+                    const kx = x0 + cw * .42; ell(c, kx, ct, 22, 5, '#e9e9ee', '#999'); c.beginPath(); c.arc(kx, ct - 2, 20, Math.PI, 0); c.fillStyle = 'rgba(190,230,255,.45)'; c.fill(); c.strokeStyle = '#7fb2d4'; c.lineWidth = 2; c.stroke(); box(c, kx - 12, ct - 14, 24, 12, '#f2b8c6', '#a8566a', 1); box(c, kx - 12, ct - 14, 24, 4, '#fff6');
+                    for (let i = 0; i < 3; i++) { const cx = x0 + cw * (.65 + i * .09); box(c, cx, ct - 12, 12, 12, '#fff', '#888', 1); box(c, cx + 12, ct - 9, 3, 6, null, '#888', 1); }
+                    [w * .1, w * .9].forEach(x => { const y = h * .82; ell(c, x, y + 14, 34, 11, 'rgba(0,0,0,.25)'); box(c, x - 4, y - 4, 8, 20, '#4a2a14'); ell(c, x, y - 6, 32, 11, '#d79c63', '#7a4624', 3); ell(c, x, y - 8, 14, 5, '#fff', '#bbb', 1); });
+                },
+                d(c, w, h, FT, t) {
+                    const x0 = w * .2, cw = w * .6, ct = FT - 4;
+                    [x0 + cw * .1 + 21, x0 + cw * .65 + 6].forEach((sx, k) => { for (let i = 0; i < 3; i++) { const p = ((t * .02 + i * .33 + k * .2) % 1); c.strokeStyle = `rgba(255,255,255,${.5 * (1 - p)})`; c.lineWidth = 3; c.beginPath(); c.moveTo(sx + Math.sin(p * 9 + i) * 4, ct - 36 - p * 22 + (k ? 24 : 0)); c.lineTo(sx + Math.sin(p * 9 + i + 1) * 5, ct - 46 - p * 22 + (k ? 24 : 0)); c.stroke(); } });
+                    const bw = Math.min(150, w * .3); c.textAlign = 'center'; c.fillStyle = '#fff6d6'; c.font = `800 ${Math.max(11, Math.min(15, bw / 9))}px "Baloo 2",sans-serif`; c.fillText('☕ CAFÉ YEFREE', w / 2, 8 + FT * .2);
+                    c.strokeStyle = 'rgba(255,246,214,.6)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(w / 2 - bw * .38, 8 + FT * .3 + i * 8); c.lineTo(w / 2 + bw * .38 - i * 14, 8 + FT * .3 + i * 8); c.stroke(); }
+                }
+            },
+            // ---------------- CENTRO ----------------
+            centro: {
+                s(c, w, h, FT) {
+                    box(c, 0, 0, w, h, gr(c, 0, 0, 0, FT * 1.1, ['#0a1a3f', '#27407f', '#5d79b8']));
+                    const r = rnd(11); for (let i = 0; i < 40; i++) dot(c, r() * w, r() * FT * .6, .6 + r() * 1.1, 'rgba(255,255,255,.85)');
+                    dot(c, w * .5, 22, 13, '#fffbe0'); dot(c, w * .5 + 5, 19, 12, '#12275c');
+                    for (let x = 0; x < w; x += 24 + r() * 20) { const bh = 20 + r() * 40; box(c, x, FT - bh, 22, bh, '#0f2252'); }
+                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, ['#a9bfd6', '#e6f2fb', '#cfe3f3'])); box(c, 0, FT, w, 16, '#8aa1ba'); box(c, 0, FT + 14, w, 3, '#6d86a1');
+                    for (let i = 0; i < 6; i++) ell(c, r() * w, FT + 40 + r() * (h - FT - 40), 40 + r() * 50, 7 + r() * 6, 'rgba(255,255,255,.6)');
+                    const sw = Math.min(w * .38, 280), T = FT * .16, sh = FT + 6 - T;
+                    [[w * .03, '#5b3a8c', '#e04aa8', 'M'], [w - w * .03 - sw, '#8c3a2a', '#e8453a', 'P']].forEach(([x, wall, aw, kind]) => {
+                        box(c, x, T, sw, sh, wall, '#1a1030', 3); box(c, x - 4, T - 6, sw + 8, 8, '#2a1a4a');
+                        for (let i = 0; i < 8; i++) poly(c, [x + i * sw / 8, T + 22, x + (i + 1) * sw / 8, T + 22, x + (i + .9) * sw / 8, T + 40, x + (i + .1) * sw / 8, T + 40], i % 2 ? '#fff' : aw);
+                        const wx = x + 10, wy = T + 46, ww = sw * .5, wh = sh - 52; box(c, wx, wy, ww, wh, gr(c, 0, wy, 0, wy + wh, ['#ffe9a8', '#ffc766']), '#1a1030', 3);
+                        if (kind === 'M') { dot(c, wx + ww * .5, wy + wh * .3, 7, '#f1c9a5'); poly(c, [wx + ww * .5 - 9, wy + wh * .42, wx + ww * .5 + 9, wy + wh * .42, wx + ww * .5 + 12, wy + wh * .9, wx + ww * .5 - 12, wy + wh * .9], '#e04aa8'); box(c, wx + ww * .5 - 10, wy + wh * .3 - 13, 20, 6, '#3a8cff'); }
+                        else { dot(c, wx + ww * .5, wy + wh * .55, Math.min(wh * .32, 20), '#f2b84a', '#a5601c', 2); [[-6, -4], [5, 2], [-3, 7]].forEach(([a, b]) => dot(c, wx + ww * .5 + a, wy + wh * .55 + b, 3, '#d9362b')); }
+                        const dx = x + sw * .68, dw = sw * .24; box(c, dx, T + 46, dw, sh - 46, '#3a2414', '#1a1030', 3); dot(c, dx + dw * .8, T + 46 + (sh - 46) * .55, 2.5, '#ffcc00');
+                    });
+                    const cx = w / 2; lamp(c, cx - w * .17, FT - 36, 56, true); lamp(c, cx + w * .17, FT - 36, 56, true);
+                    if (w > 520) { pine(c, cx, FT + 70, 1.4); }
+                },
+                d(c, w, h, FT, t) {
+                    const sw = Math.min(w * .38, 280), T = FT * .16;
+                    sign(c, '🛍️ ROPA', w * .03 + sw / 2, T + 17, 14, '#ffd0ef', 'rgba(40,0,40,.7)'); sign(c, '🍕 PIZZERÍA', w - w * .03 - sw / 2, T + 17, 14, '#ffe2a0', 'rgba(50,10,0,.7)');
+                    if (w > 520) { const r = rnd(5); for (let i = 0; i < 16; i++) { const y = FT + 70 - 8 - r() * 56, x = w / 2 + (r() - .5) * 2 * (50 * (1 - (FT + 70 - y) / 70)) * 1.2; dot(c, x, y, 2.6, `hsl(${(i * 60) % 360},100%,${55 + 25 * Math.sin(t * .15 + i)}%)`); } }
+                    snow(c, w, h, t, 60);
+                }
+            }
+        };
+
+        function drawRoomScene(c, room, w, h, t) {
+            const sc = SCENES[room] || SCENES.plaza, FT = Math.round(h * .32); OUT = room === 'discoteca' ? '#07010f' : room === 'cafeteria' ? '#2a1608' : '#16335e';
+            c.save();
+            c.drawImage(cachedBG(room, w, h, b => sc.s(b, w, h, FT)), 0, 0);
+            sc.d(c, w, h, FT, t);
+            if (HALLO()) drawHalloween(c, room, w, h, t);
+            c.restore();
+        }
+        // ===========================================================
+
+        // ===================== MINIJUEGOS YEFREE =====================
+        const MW = 340, MH = 400, HZ = 330;
+        function ot(c, s, x, y, size, fill) { c.save(); c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = size / 3.2; c.strokeStyle = '#14305c'; c.strokeText(s, x, y); c.fillStyle = fill || '#fff'; c.fillText(s, x, y); c.restore(); }
+        function mgArrow(c, x, y, l, col, k) { c.save(); c.translate(x, y); c.rotate([-Math.PI / 2, Math.PI, 0, Math.PI / 2][l]); poly(c, [0, -k, k, 0, k * .4, 0, k * .4, k, -k * .4, k, -k * .4, 0, -k, 0], col); c.restore(); }
+        const MG = { id: null, raf: 0, last: 0, st: {} };
+        const mgCv = () => document.getElementById('mg-canvas');
+        const rnd4 = () => Math.floor(Math.random() * 4);
+        function mgEnd(s, r) { s.over = true; s.reward = r; coins += r; updateDisplays(); saveUserData(); }
+        const MGG = {
+            tiro: {
+                t: '🎯 Tiro de Nieve', h: 'Toca los blancos antes de que desaparezcan. ¡30 segundos!',
+                i: () => ({ time: 30, score: 0, tg: [], sp: 0, fx: [] }),
+                u(s, dt) { s.time -= dt; s.sp -= dt; if (s.sp <= 0) { s.sp = .55; s.tg.push({ x: 40 + Math.random() * 260, y: 90 + Math.random() * 210, l: 1.5, m: 1.5, r: 22 + Math.random() * 10 }); } s.tg.forEach(t => t.l -= dt); s.tg = s.tg.filter(t => t.l > 0); s.fx.forEach(f => f.t += dt); s.fx = s.fx.filter(f => f.t < .5); if (s.time <= 0) mgEnd(s, s.score * 2); },
+                p(s, x, y) { for (let i = s.tg.length - 1; i >= 0; i--) { const t = s.tg[i]; if (Math.hypot(x - t.x, y - t.y) < t.r + 8) { s.score++; s.fx.push({ x: t.x, y: t.y, t: 0 }); s.tg.splice(i, 1); return; } } },
+                r(c, s) {
+                    OUT = '#16335e'; box(c, 0, 0, MW, MH, gr(c, 0, 0, 0, MH, ['#3f9bff', '#cfeaff'])); ell(c, 70, 370, 170, 70, '#f4fbff'); ell(c, 280, 390, 180, 70, '#fff');
+                    s.tg.forEach(t => { const k = .6 + .4 * t.l / t.m; [[1, '#e8453a'], [.66, '#fff'], [.33, '#e8453a']].forEach(([a, col]) => dot(c, t.x, t.y, t.r * k * a, col)); });
+                    s.fx.forEach(f => ot(c, '+1', f.x, f.y - f.t * 50, 18, '#ffe14a'));
+                    ot(c, '⏱ ' + Math.max(0, Math.ceil(s.time)), 55, 30, 20); ot(c, '❄ ' + s.score, MW - 55, 30, 20, '#ffe14a');
+                }
+            },
+            dance: {
+                t: '💃 Dance Contest', h: 'Toca la columna (o usa las flechas del teclado) cuando la flecha llegue al círculo.',
+                i: () => ({ time: 30, score: 0, combo: 0, ar: [], sp: 0, msg: '', mt: 0 }),
+                u(s, dt) { s.time -= dt; s.sp -= dt; s.mt -= dt; if (s.sp <= 0 && s.time > 2) { s.sp = .5; s.ar.push({ l: rnd4(), y: -20 }); } s.ar.forEach(a => a.y += 210 * dt); s.ar = s.ar.filter(a => { if (a.y > HZ + 45) { s.combo = 0; s.msg = '¡Ups!'; s.mt = .5; return false; } return true; }); if (s.time <= 0) mgEnd(s, s.score * 2); },
+                p(s, x) { const l = Math.min(3, Math.floor(x / (MW / 4))); let b = null; s.ar.forEach(a => { if (a.l === l && Math.abs(a.y - HZ) < 42 && (!b || Math.abs(a.y - HZ) < Math.abs(b.y - HZ))) b = a; }); if (b) { const d = Math.abs(b.y - HZ); s.ar.splice(s.ar.indexOf(b), 1); s.combo++; s.score += d < 16 ? 2 : 1; s.msg = d < 16 ? '¡PERFECTO!' : '¡Bien!'; } else { s.combo = 0; s.msg = '¡Ups!'; } s.mt = .5; },
+                r(c, s) {
+                    OUT = '#07010f'; const C = ['#ff2fb3', '#00f0ff', '#ffcc00', '#5aff78'];
+                    box(c, 0, 0, MW, MH, gr(c, 0, 0, 0, MH, ['#1a0838', '#3a1270']));
+                    for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.12)'; c.fillRect(i * 85, 0, 85, MH); mgArrow(c, i * 85 + 42, HZ, i, 'rgba(255,255,255,.22)', 24); dot(c, i * 85 + 42, HZ, 33, null, C[i], 3); }
+                    s.ar.forEach(a => mgArrow(c, a.l * 85 + 42, a.y, a.l, C[a.l], 24));
+                    if (s.mt > 0) ot(c, s.msg, MW / 2, 200, 28, '#ffe14a'); if (s.combo > 1) ot(c, 'x' + s.combo + ' 🔥', MW / 2, 235, 20, '#ff9a3c');
+                    ot(c, '⏱ ' + Math.max(0, Math.ceil(s.time)), 55, 30, 20); ot(c, '⭐ ' + s.score, MW - 55, 30, 20, '#ffe14a');
+                }
+            },
+            simon: {
+                t: '🧠 Simón Puffle', h: 'Mira la secuencia y repítela. ¡Cada ronda vale 5 monedas!',
+                i: () => ({ seq: [rnd4()], ph: 'show', tm: -.7, idx: 0, fl: -1, ft: 0, score: 0 }),
+                u(s, dt) { s.ft -= dt; if (s.ph === 'show') { s.tm += dt; if (s.tm >= s.seq.length * .7) { s.ph = 'in'; s.idx = 0; } } },
+                p(s, x, y) { if (s.ph !== 'in' || y < 100) return; const q = (x > MW / 2 ? 1 : 0) + (y > 245 ? 2 : 0); s.fl = q; s.ft = .25; if (q === s.seq[s.idx]) { if (++s.idx === s.seq.length) { s.score = s.seq.length; s.seq.push(rnd4()); s.ph = 'show'; s.tm = -.7; } } else mgEnd(s, s.score * 5); },
+                r(c, s) {
+                    OUT = '#16335e'; box(c, 0, 0, MW, MH, gr(c, 0, 0, 0, MH, ['#0d3b7a', '#2a7bd6']));
+                    const i = Math.floor(s.tm / .7), lit = s.ph === 'show' && s.tm >= 0 && i < s.seq.length && (s.tm % .7) < .45 ? s.seq[i] : (s.ft > 0 ? s.fl : -1);
+                    [['#8f1d17', '#ff6a5e'], ['#164a8f', '#5aa8ff'], ['#9a7a00', '#ffe14a'], ['#14683a', '#5aff8a']].forEach((col, q) => box(c, (q % 2) * 170 + 8, 104 + (q >> 1) * 145, 154, 137, q === lit ? col[1] : col[0], q === lit ? '#fff' : null, 5));
+                    ot(c, 'Ronda ' + s.seq.length, MW / 2, 36, 22); ot(c, s.ph === 'show' ? '👀 Mira...' : '👆 ¡Tu turno!', MW / 2, 80, 18, '#ffe14a');
+                }
+            }
+        };
+        function mgOpen() { document.getElementById('mg-modal').classList.remove('hidden'); mgMenu(); }
+        function mgClose() { MG.id = null; cancelAnimationFrame(MG.raf); document.getElementById('mg-modal').classList.add('hidden'); }
+        function mgMenu() { MG.id = null; cancelAnimationFrame(MG.raf); document.getElementById('mg-menu').classList.remove('hidden'); document.getElementById('mg-play').classList.add('hidden'); document.getElementById('mg-title').innerText = '🎮 Minijuegos'; }
+        function mgStart(id) { cancelAnimationFrame(MG.raf); MG.id = id; MG.last = 0; MG.st = MGG[id].i(); document.getElementById('mg-menu').classList.add('hidden'); document.getElementById('mg-play').classList.remove('hidden'); document.getElementById('mg-title').innerText = MGG[id].t; document.getElementById('mg-hint').innerText = MGG[id].h; MG.raf = requestAnimationFrame(mgLoop); }
+        function mgLoop(now) {
+            if (!MG.id) return; const dt = Math.min(.05, MG.last ? (now - MG.last) / 1000 : 0); MG.last = now; const s = MG.st, g = MGG[MG.id], c = mgCv().getContext('2d');
+            if (!s.over) g.u(s, dt); g.r(c, s);
+            if (s.over) { c.fillStyle = 'rgba(0,20,50,.72)'; c.fillRect(0, 0, MW, MH); ot(c, '¡Fin del juego!', MW / 2, 150, 30, '#ffe14a'); ot(c, '+' + s.reward + ' 🪙', MW / 2, 210, 36); ot(c, 'Toca para jugar de nuevo', MW / 2, 270, 16); }
+            MG.raf = requestAnimationFrame(mgLoop);
+        }
+        mgCv().addEventListener('pointerdown', e => { if (!MG.id) return; const r = e.target.getBoundingClientRect(); if (MG.st.over) { mgStart(MG.id); return; } MGG[MG.id].p(MG.st, (e.clientX - r.left) * MW / r.width, (e.clientY - r.top) * MH / r.height); });
+        document.addEventListener('keydown', e => { if (MG.id === 'dance' && !MG.st.over) { const k = { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 }[e.key]; if (k != null) { e.preventDefault(); MGG.dance.p(MG.st, k * 85 + 40); } } });
+        // ==============================================================
+
+        // ===================== MÚSICA YEFREE =====================
+        const MUS = {
+            L: [{ k: 'pixel', t: 'Pixelated Morning', f: 'PixelatedMorning.mp3' }, { k: 'fancy', t: 'Fancy Day', f: 'FancyDay.mp3' }, { k: 'psycho', t: 'Phsycho Dumb', f: 'PhsychoDumb.mp3' }, { k: 'sunset', t: 'Emotional Sunstet', f: 'EmotionalSunstet.mp3' }],
+            R: { plaza: 'pixel', cafeteria: 'fancy', discoteca: 'psycho', centro: 'sunset', casa: 'sunset' },
+            a: new Audio(), cur: -1, vol: .5, muted: false, auto: true, on: false, fi: 0, an: null, buf: null, tt: 0
+        };
+        try { const sv = JSON.parse(localStorage.getItem('yefree-music') || 'null'); if (sv) { if (typeof sv.vol === 'number') MUS.vol = sv.vol; MUS.muted = !!sv.muted; if (typeof sv.auto === 'boolean') MUS.auto = sv.auto; } } catch (e) { }
+        const musSave = () => { try { localStorage.setItem('yefree-music', JSON.stringify({ vol: MUS.vol, muted: MUS.muted, auto: MUS.auto })); } catch (e) { } };
+        const musVol = () => MUS.muted ? 0 : MUS.vol * (fcTutorialStep > 0 ? .35 : 1);
+        const musNow = () => currentTab === 'casa' ? 'casa' : currentRoom;
+        function musFade(to, ms, cb) { clearInterval(MUS.fi); const f = MUS.a.volume, t0 = Date.now(); MUS.fi = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); MUS.a.volume = Math.max(0, Math.min(1, f + (to - f) * k)); if (k >= 1) { clearInterval(MUS.fi); MUS.fi = 0; if (cb) cb(); } }, 40); }
+        function musToast(t) { const e = document.getElementById('music-toast'); if (!e) return; e.innerText = t; e.style.opacity = 1; clearTimeout(MUS.tt); MUS.tt = setTimeout(() => e.style.opacity = 0, 2600); }
+        function musSet(i, toast) {
+            if (!MUS.on || (i === MUS.cur && !MUS.a.paused)) return; MUS.cur = i;
+            const go = () => { MUS.a.src = MUS.L[i].f; MUS.a.loop = MUS.auto; MUS.a.play().catch(() => { }); musFade(musVol(), 800); musUI(); };
+            if (MUS.a.paused) { MUS.a.volume = 0; go(); } else musFade(0, 500, go);
+            if (toast !== false) musToast('🎵 ' + MUS.L[i].t);
+        }
+        function musRoom(room) { if (!MUS.on || !MUS.auto) return; const i = MUS.L.findIndex(x => x.k === MUS.R[room]); if (i >= 0) musSet(i); }
+        function musAnalyser() {
+            if (MUS.an || !/^https?:$/.test(location.protocol)) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+            const ctx = new AC(), src = ctx.createMediaElementSource(MUS.a); MUS.an = ctx.createAnalyser(); MUS.an.fftSize = 128; src.connect(MUS.an); MUS.an.connect(ctx.destination); MUS.buf = new Uint8Array(MUS.an.frequencyBinCount); MUS.ctx = ctx;
+        }
+        function musLevels(n) { if (!MUS.an || MUS.a.paused) return null; MUS.an.getByteFrequencyData(MUS.buf); const o = [], m = Math.min(MUS.buf.length, 40); for (let i = 0; i < n; i++) o.push(Math.pow(MUS.buf[Math.floor(i / n * m)] / 255, 1.3)); return o; }
+        function musOn() { if (MUS.on) return; MUS.on = true; try { musAnalyser(); } catch (e) { MUS.an = null; } if (MUS.ctx && MUS.ctx.state === 'suspended') MUS.ctx.resume(); }
+        function musUnlock() { if (MUS.on) return; const ov = document.getElementById('intro-video-overlay'); if (ov && !ov.classList.contains('hidden')) return; musOn(); if (MUS.auto) musRoom(musNow()); else musSet(MUS.cur < 0 ? 0 : MUS.cur); }
+        ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, musUnlock, { passive: true }));
+        function musNext(d) { musOn(); MUS.auto = false; musSet(((MUS.cur < 0 ? 0 : MUS.cur) + d + MUS.L.length) % MUS.L.length); musSave(); musUI(); }
+        function musPick(i) { musOn(); MUS.auto = false; musSet(i); musSave(); musUI(); }
+        function musToggle() { musOn(); if (MUS.cur < 0) { musRoom(musNow()); return; } if (MUS.a.paused) { MUS.a.play().catch(() => { }); musFade(musVol(), 400); } else musFade(0, 300, () => MUS.a.pause()); }
+        function musMute() { MUS.muted = !MUS.muted; musSave(); musUI(); }
+        function musVolSet(v) { MUS.vol = v; MUS.muted = false; musSave(); if (!MUS.fi && !MUS.a.paused) MUS.a.volume = musVol(); musUI(); }
+        function musAuto(on) { MUS.auto = on; MUS.a.loop = on; musSave(); if (on) musRoom(musNow()); musUI(); }
+        function musPanelToggle() { document.getElementById('music-panel').classList.toggle('hidden'); musUI(); }
+        function musUI() {
+            const g = id => document.getElementById(id); if (!g('mus-now')) return;
+            g('mus-now').innerText = MUS.cur < 0 ? 'Toca ▶ para empezar' : MUS.L[MUS.cur].t;
+            g('mus-play').innerText = MUS.a.paused ? '▶' : '⏸'; g('mus-mute').innerText = MUS.muted ? '🔇' : '🔊';
+            g('mus-vol').value = Math.round(MUS.vol * 100); g('mus-auto').checked = MUS.auto;
+            g('music-btn').style.opacity = MUS.a.paused || MUS.muted ? .75 : 1;
+            g('mus-list').innerHTML = MUS.L.map((x, i) => `<button onclick="musPick(${i})" class="${i === MUS.cur ? 'bg-[#ffcc00] text-[#442200]' : 'bg-[#004488] text-white'} rounded-xl px-2 py-1 font-display font-black text-xs text-left">🎶 ${x.t}</button>`).join('');
+        }
+        MUS.a.addEventListener('play', musUI); MUS.a.addEventListener('pause', musUI);
+        MUS.a.addEventListener('ended', () => { if (!MUS.auto) musNext(1); });
+        setInterval(() => { if (!MUS.fi && !MUS.a.paused) MUS.a.volume = musVol(); }, 300);
+        const _st = switchTab; switchTab = function (t) { _st.apply(this, arguments); musRoom(t === 'casa' ? 'casa' : currentRoom); };
+        const _ms = mgStart; mgStart = function (id) { _ms(id); if (id === 'dance' && MUS.on && MUS.auto) musSet(1, false); };
+        const _mm = mgMenu; mgMenu = function () { _mm(); musRoom(musNow()); };
+        const _mc = mgClose; mgClose = function () { _mc(); musRoom(musNow()); };
+        window.addEventListener('load', musUI);
+        // ===========================================================
+
+        // ===================== PERSONALIZACIÓN E INSIGNIAS =====================
+        function cyrb53(str, seed) { seed = seed || 0; let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+        // Para cambiar la clave del OWNER: abre la consola del navegador, escribe yefreeHash('tu clave nueva') y pega el resultado en OWNER_HASH.
+        const yefreeHash = pw => cyrb53('yefree-owner:' + pw).toString(36);
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const BADGES = {
+            novato: { name: 'Novato', icon: '🐣', color: '#9be7ff', how: 'Entra a YEFREE por primera vez.' },
+            tutorial: { name: 'Aprendiz de Infonito', icon: '🎓', color: '#ffd36b', how: 'Pasa por el tutorial de Infonito.' },
+            explorador: { name: 'Explorador', icon: '🧭', color: '#7dff9b', how: 'Visita las 4 salas del mundo.' },
+            ahorrador: { name: 'Ahorrador', icon: '💰', color: '#ffd400', how: 'Junta 500 monedas.' },
+            tirador: { name: 'Tirador de Nieve', icon: '🎯', color: '#ff7a45', how: 'Haz 25 aciertos en Tiro de Nieve.' },
+            bailarin: { name: 'Rey del Baile', icon: '💃', color: '#ff5fd2', how: 'Consigue 30 puntos en Dance Contest.' },
+            mente: { name: 'Mente Maestra', icon: '🧠', color: '#b58cff', how: 'Llega a la ronda 8 en Simón Puffle.' },
+            melomano: { name: 'Melómano', icon: '🎧', color: '#4de1ff', how: 'Escucha las 4 canciones de la radio.' },
+            beta: { name: 'Beta Tester', icon: '🧪', color: '#6dff6d', how: 'Canjea el código de Beta Tester.' },
+            fundador: { name: 'Fundador', icon: '🏛️', color: '#ffb347', how: 'Canjea el código de Fundador.' },
+            halloween: { name: 'Halloween 2026', icon: '🎃', color: '#ff8c1a', how: 'Evento: canjea el código de Halloween (20 oct – 3 nov).' },
+            navidad: { name: 'Navidad 2026', icon: '🎄', color: '#ff5555', how: 'Evento: canjea el código de Navidad (15 dic – 5 ene).' },
+            owner: { name: 'OWNER', icon: '👑', color: '#ffffff', rainbow: true, how: 'Exclusiva del creador de YEFREE.' }
+        };
+        const BADGE_CODES = { BETATESTER: { b: 'beta' }, FUNDADOR2026: { b: 'fundador' }, HALLOWEEN2026: { b: 'halloween', from: '2026-10-20', to: '2026-11-03' }, NAVIDAD2026: { b: 'navidad', from: '2026-12-15', to: '2027-01-05' } };
+        const COLORS = ['#ffcc00', '#00f0ff', '#ff4488', '#22cc55', '#aa44ff', '#ff7a2f', '#3b82f6', '#ef4444', '#ffffff', '#9ca3af', '#14b8a6', '#f472b6', '#a3e635', '#78350f'];
+        const HATS = [['none', '🚫', 'Ninguno'], ['cap', '🧢', 'Gorra'], ['tophat', '🎩', 'Copa'], ['headphones', '🎧', 'Audífonos'], ['glasses', '🕶️', 'Lentes'], ['crown', '👑', 'Corona'], ['wizard', '🧙', 'Mago'], ['party', '🥳', 'Fiesta'], ['catears', '🐱', 'Orejas'], ['halo', '😇', 'Aureola'], ['bow', '🎀', 'Moño']];
+        const HAT_LOCK = { crown: 'ahorrador', wizard: 'tutorial', catears: 'bailarin', halo: 'mente' };
+        const AURAS = ['#00f0ff', '#ff2fb3', '#ffcc00', '#5aff78', '#ffffff', 'none'];
+        const cust = {
+            OWNER_NORM: 'joacoteckx', OWNER_HASH: '17dkqcqa2mn', ownerOK: false, nextOwner: false, badges: [], tab: 'cuerpo',
+            stats: { tiro: 0, dance: 0, simon: 0, rooms: [], songs: [] },
+            norm: s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''),
+            hash: pw => yefreeHash(pw),
+            nameOK(n) { return this.norm(n) !== this.OWNER_NORM || this.ownerOK; },
+            has(id) { return id === 'owner' ? this.ownerOK : this.badges.includes(id); },
+            valid(id, name, local) { if (!id || !BADGES[id]) return null; if (id === 'owner') return (!local || this.ownerOK) && this.norm(name) === this.OWNER_NORM ? BADGES.owner : null; return local && !this.has(id) ? null : BADGES[id]; },
+            reset() { this.badges = []; this.stats = { tiro: 0, dance: 0, simon: 0, rooms: [], songs: [] }; player.badge = this.ownerOK ? 'owner' : ''; },
+            load(d) {
+                this.badges = Array.isArray(d.badges) ? d.badges.filter(b => BADGES[b] && b !== 'owner') : [];
+                this.stats = Object.assign({ tiro: 0, dance: 0, simon: 0, rooms: [], songs: [] }, d.stats || {});
+                let b = d.badge || ''; if (b === 'owner' && !this.ownerOK) b = ''; if (b && b !== 'owner' && !this.badges.includes(b)) b = '';
+                player.badge = b || (this.ownerOK ? 'owner' : '');
+            },
+            toast(t) { const e = document.getElementById('badge-toast'); if (!e) return; e.innerText = t; e.style.opacity = 1; clearTimeout(this.tt); this.tt = setTimeout(() => e.style.opacity = 0, 3200); },
+            award(id) { if (!BADGES[id] || id === 'owner' || this.badges.includes(id)) return; this.badges.push(id); saveUserData(); this.toast(`🏅 ¡Nueva insignia! ${BADGES[id].icon} ${BADGES[id].name}`); this.render(); },
+            equip(id) { if (id && !this.has(id)) return; player.badge = id; saveUserData(); this.render(); },
+            color(c) { player.color = c; this.render(); },
+            hat(h) { const l = HAT_LOCK[h]; if (l && !this.has(l) && !this.ownerOK) { this.toast('🔒 Desbloquea la insignia ' + BADGES[l].name); return; } player.hat = h; const s = document.getElementById('select-player-hat'); if (s) s.value = h; this.render(); },
+            aura(a) { activePet.aura = a; this.render(); },
+            petHat(h) { const l = HAT_LOCK[h]; if (l && !this.has(l) && !this.ownerOK) { this.toast('🔒 Desbloquea la insignia ' + BADGES[l].name); return; } activePet.hat = h; this.render(); },
+            visit(tab) { if (tab !== 'mundo') return; if (!this.stats.rooms.includes(currentRoom)) this.stats.rooms.push(currentRoom); if (this.stats.rooms.length >= 4) this.award('explorador'); },
+            song(i) { const k = MUS.L[i].k; if (!this.stats.songs.includes(k)) this.stats.songs.push(k); if (this.stats.songs.length >= MUS.L.length) this.award('melomano'); },
+            minigame(id, s) { if (id === 'tiro') { this.stats.tiro = Math.max(this.stats.tiro, s.score); if (s.score >= 25) this.award('tirador'); } else if (id === 'dance') { this.stats.dance = Math.max(this.stats.dance, s.score); if (s.score >= 30) this.award('bailarin'); } else if (id === 'simon') { this.stats.simon = Math.max(this.stats.simon, s.score); if (s.score >= 8) this.award('mente'); } saveUserData(); },
+            redeem(code, fb) {
+                const e = BADGE_CODES[code]; if (!e) return false; const today = new Date().toISOString().slice(0, 10), set = (c, t) => { fb.className = 'text-xs font-bold ' + c; fb.innerText = t; };
+                if (e.from && today < e.from) { set('text-yellow-300', 'Este evento aún no empieza.'); return true; }
+                if (e.to && today > e.to) { set('text-red-400', 'Este evento ya terminó.'); return true; }
+                redeemedCodes.push(code); this.award(e.b); saveUserData(); set('text-green-400', `¡Insignia desbloqueada! ${BADGES[e.b].icon} ${BADGES[e.b].name}`); return true;
+            },
+            dom() {
+                const b = this.valid(player.badge, player.name, true);
+                ['player-avatar-name', 'home-profile-name'].forEach(id => { const e = document.getElementById(id); if (!e) return; e.classList.toggle('rainbow-text', !!(b && b.rainbow)); e.style.color = b && !b.rainbow ? b.color : ''; });
+                const pl = document.getElementById('cust-plate'); if (!pl) return;
+                pl.innerHTML = `<div class="font-display font-black text-base ${b && b.rainbow ? 'rainbow-text' : ''}" style="${b && !b.rainbow ? 'color:' + b.color : 'color:#fff'}">${esc(player.name)}</div>` + (b ? `<div class="text-[11px] font-black ${b.rainbow ? 'rainbow-text' : ''}" style="${b.rainbow ? '' : 'color:' + b.color}">${b.icon} ${b.name}</div>` : '<div class="text-[11px] text-cyan-200">Sin insignia</div>');
+            },
+            grid(list, cur, fn) {
+                return `<div class="grid grid-cols-4 gap-1.5">` + list.map(([h, ico, nm]) => { const l = HAT_LOCK[h], lock = l && !this.has(l) && !this.ownerOK, sel = cur === h; return `<button onclick="cust.${fn}('${h}')" class="rounded-xl p-1.5 text-center ${sel ? 'bg-[#ffcc00] text-[#442200]' : 'bg-[#004488] text-white'} ${lock ? 'opacity-50' : ''}"><div class="text-xl">${lock ? '🔒' : ico}</div><div class="text-[10px] font-black leading-tight">${lock ? BADGES[l].name : nm}</div></button>`; }).join('') + `</div>`;
+            },
+            render() {
+                const g = id => document.getElementById(id); if (!g('cust-body')) return;
+                g('cust-tabs').innerHTML = [['cuerpo', '🎨 Cuerpo'], ['accesorios', '🎩 Accesorios'], ['mascota', '🐾 Mascota'], ['insignias', '🏅 Insignias']].map(([k, l]) => `<button onclick="cust.tab='${k}';cust.render()" class="${this.tab === k ? 'cp-button text-[#442200]' : 'bg-[#004488] text-white'} font-display font-black text-xs px-2.5 py-1 rounded-xl">${l}</button>`).join('');
+                let h = '';
+                if (this.tab === 'cuerpo') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Color de cuerpo</p><div class="flex gap-2 flex-wrap items-center">` + COLORS.map(c => `<button onclick="cust.color('${c}')" class="w-8 h-8 rounded-full border-4 ${player.color === c ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${c}"></button>`).join('') + `<label class="text-[11px] text-cyan-200 font-bold flex items-center gap-1">Otro: <input type="color" value="${/^#[0-9a-f]{6}$/i.test(player.color) ? player.color : '#ffcc00'}" oninput="cust.color(this.value)" class="w-8 h-8 rounded bg-transparent"></label></div>`;
+                else if (this.tab === 'accesorios') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio (los 🔒 se desbloquean con insignias)</p>` + this.grid(HATS, player.hat, 'hat');
+                else if (this.tab === 'mascota') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Aura de Yefito</p><div class="flex gap-2 mb-3">` + AURAS.map(a => `<button onclick="cust.aura('${a}')" class="w-8 h-8 rounded-full border-4 ${activePet.aura === a ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${a === 'none' ? 'repeating-linear-gradient(45deg,#334,#334 4px,#556 4px,#556 8px)' : a}"></button>`).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio de Yefito</p>` + this.grid(HATS.filter(x => ['none', 'cap', 'tophat', 'party', 'bow', 'crown', 'wizard', 'halo'].includes(x[0])), activePet.hat, 'petHat');
+                else {
+                    const ids = Object.keys(BADGES).filter(id => id !== 'owner' || this.ownerOK);
+                    h = `<div class="flex justify-between items-center mb-1.5"><p class="text-xs font-bold text-cyan-200">${ids.filter(i => this.has(i)).length} / ${ids.length} desbloqueadas</p><button onclick="cust.equip('')" class="bg-[#004488] text-white font-display font-black text-[11px] px-2 py-0.5 rounded-lg">Quitar insignia</button></div><div class="grid gap-1.5">` + ids.map(id => { const b = BADGES[id], ok = this.has(id), eq = player.badge === id; return `<div class="flex items-center gap-2 rounded-xl p-2 ${ok ? 'bg-[#004488]' : 'bg-[#002244] opacity-70'}"><div class="text-2xl">${ok ? b.icon : '🔒'}</div><div class="flex-1 min-w-0 text-left"><div class="font-display font-black text-sm ${b.rainbow ? 'rainbow-text' : ''}" style="${b.rainbow ? '' : 'color:' + b.color}">${b.name}</div><div class="text-[10px] text-cyan-100 leading-tight">${b.how}</div></div>${ok ? `<button onclick="cust.equip('${id}')" class="${eq ? 'cp-button-green text-white' : 'cp-button text-[#442200]'} font-display font-black text-[11px] px-2 py-1 rounded-lg">${eq ? '✔ Puesta' : 'Equipar'}</button>` : ''}</div>`; }).join('') + `</div>`;
+                }
+                g('cust-body').innerHTML = h; this.dom();
+            }
+        };
+        function drawNameTag(c, name, x, y, id, local) {
+            const b = cust.valid(id, name, local), t = animFrameCounter; c.save(); c.lineJoin = 'round'; c.textAlign = 'left'; c.font = '800 13px "Baloo 2",sans-serif';
+            const w = c.measureText(name).width; let px = x - w / 2; c.lineWidth = 4; c.strokeStyle = '#14305c';
+            if (b && b.rainbow) { [...name].forEach((ch, i) => { c.strokeText(ch, px, y); c.fillStyle = `hsl(${(t * 4 + i * 32) % 360},100%,62%)`; c.fillText(ch, px, y); px += c.measureText(ch).width; }); }
+            else { c.fillStyle = b ? b.color : '#fff'; c.strokeText(name, px, y); c.fillText(name, px, y); }
+            if (b) { c.font = '800 10px "Baloo 2",sans-serif'; const tx = `${b.icon} ${b.name}`, tw = c.measureText(tx).width + 12, ty = y - 14; c.beginPath(); c.roundRect(x - tw / 2, ty - 11, tw, 14, 7); c.fillStyle = 'rgba(0,20,50,.82)'; c.fill(); c.lineWidth = 2; c.strokeStyle = b.rainbow ? `hsl(${(t * 4) % 360},100%,62%)` : b.color; c.stroke(); c.textAlign = 'center'; c.fillStyle = b.rainbow ? `hsl(${(t * 4 + 120) % 360},100%,72%)` : '#fff'; c.fillText(tx, x, ty); }
+            c.restore();
+        }
+        function drawHatAccessory(ctx, hatType, x, y) {
+            if (!hatType || hatType === 'none') return; ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = '#14305c';
+            const F = col => { ctx.fillStyle = col; ctx.fill(); ctx.stroke(); }, P = (p, col) => { ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); F(col); }, R = (a, b, w, h, col) => { ctx.beginPath(); ctx.roundRect(a, b, w, h, 2); F(col); }, C = (a, b, r, col) => { ctx.beginPath(); ctx.arc(a, b, r, 0, 7); F(col); };
+            if (hatType === 'cap') { ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0); ctx.closePath(); F('#ff2244'); R(x, y - 3, 20, 5, '#cc1133'); }
+            else if (hatType === 'tophat') { R(x - 10, y - 18, 20, 18, '#1a1a1a'); R(x - 15, y - 2, 30, 5, '#1a1a1a'); ctx.fillStyle = '#e8453a'; ctx.fillRect(x - 9, y - 7, 18, 4); }
+            else if (hatType === 'headphones') { ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y + 8, 16, Math.PI, 0); ctx.stroke(); ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 8, 16, Math.PI, 0); ctx.stroke(); ctx.strokeStyle = '#14305c'; ctx.lineWidth = 2; C(x - 16, y + 9, 5, '#00f0ff'); C(x + 16, y + 9, 5, '#00f0ff'); }
+            else if (hatType === 'glasses') { R(x - 14, y + 12, 12, 8, '#111'); R(x + 2, y + 12, 12, 8, '#111'); ctx.beginPath(); ctx.moveTo(x - 2, y + 15); ctx.lineTo(x + 2, y + 15); ctx.stroke(); }
+            else if (hatType === 'crown') { P([x - 14, y, x - 14, y - 14, x - 7, y - 7, x, y - 17, x + 7, y - 7, x + 14, y - 14, x + 14, y], '#ffd400'); C(x, y - 5, 2.5, '#e8453a'); C(x - 8, y - 4, 1.8, '#3a8cff'); C(x + 8, y - 4, 1.8, '#3a8cff'); }
+            else if (hatType === 'wizard') { P([x - 16, y + 1, x + 16, y + 1, x + 2, y - 32], '#5b3cc4'); ctx.beginPath(); ctx.ellipse(x, y + 1, 19, 4, 0, 0, 7); F('#4a2fa8'); C(x - 2, y - 12, 2.5, '#ffe14a'); }
+            else if (hatType === 'party') { P([x - 10, y, x + 10, y, x, y - 26], '#ff5fd2'); ctx.fillStyle = '#ffe14a'; ctx.fillRect(x - 6, y - 8, 12, 3); C(x, y - 27, 3.5, '#ffe14a'); }
+            else if (hatType === 'catears') { P([x - 14, y + 3, x - 12, y - 14, x - 2, y - 2], '#444'); P([x + 14, y + 3, x + 12, y - 14, x + 2, y - 2], '#444'); P([x - 11, y - 2, x - 11, y - 9, x - 6, y - 3], '#ff9ac0'); P([x + 11, y - 2, x + 11, y - 9, x + 6, y - 3], '#ff9ac0'); }
+            else if (hatType === 'halo') { ctx.shadowColor = '#ffe14a'; ctx.shadowBlur = 8; ctx.lineWidth = 5; ctx.strokeStyle = '#14305c'; ctx.beginPath(); ctx.ellipse(x, y - 14, 12, 4, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffe14a'; ctx.stroke(); }
+            else if (hatType === 'bow') { P([x + 8, y - 4, x - 2, y - 11, x - 2, y + 3], '#ff5fa8'); P([x + 8, y - 4, x + 18, y - 11, x + 18, y + 3], '#ff5fa8'); C(x + 8, y - 4, 3, '#d63384'); }
+            ctx.restore();
+        }
+        // --- Enganches con el resto del juego ---
+        const _cms = clearMemoryState; clearMemoryState = function (u) { cust.ownerOK = cust.nextOwner; cust.nextOwner = false; _cms(u); cust.reset(); cust.dom(); };
+        const _imn = initMQTTNetwork; initMQTTNetwork = function () { cust.award('novato'); cust.render(); return _imn.apply(this, arguments); };
+        const _ud = updateDisplays; updateDisplays = function () { _ud.apply(this, arguments); if (coins >= 500) cust.award('ahorrador'); cust.dom(); };
+        const _sk = skipTutorial; skipTutorial = function () { const was = fcTutorialStep > 0; _sk.apply(this, arguments); if (was) cust.award('tutorial'); };
+        const _st2 = switchTab; switchTab = function (t) { _st2.apply(this, arguments); cust.visit(t); };
+        const _me = mgEnd; mgEnd = function (s, r) { _me(s, r); cust.minigame(MG.id, s); };
+        const _mset = musSet; musSet = function (i, t) { _mset(i, t); if (MUS.cur === i && MUS.on) cust.song(i); };
+        const _ocm = openCustomizerModal; openCustomizerModal = function () { _ocm.apply(this, arguments); cust.render(); };
+        // ===========================================================
+
+
+        // ===================== EXTRAS YEFREE (eventos, emotes, nieve, tienda, misiones...) =====================
+        // ---- Efectos de sonido ----
+        const SFX = { ctx: null, on: true, lc: 0 };
+        function sfx(n) {
+            if (!SFX.on) return;
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext; SFX.ctx = SFX.ctx || new AC(); const c = SFX.ctx; if (c.state === 'suspended') c.resume();
+                const T = { coin: [[988, .07], [1319, .12]], hit: [[700, .06]], miss: [[170, .14, 'square']], badge: [[523, .1], [659, .1], [784, .1], [1047, .2]], buy: [[784, .08], [1175, .14]], throw: [[500, .05, 'sawtooth'], [300, .05, 'sawtooth']], splat: [[150, .12, 'square']], emote: [[600, .05], [800, .08]], splash: [[300, .05], [520, .08]], q0: [[262, .2]], q1: [[330, .2]], q2: [[392, .2]], q3: [[523, .2]] }[n]; if (!T) return;
+                let t = c.currentTime; T.forEach(([f, d, ty]) => { const o = c.createOscillator(), g = c.createGain(); o.type = ty || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02); t += d; });
+            } catch (e) { }
+        }
+        // ---- Evento de Halloween ----
+        function HALLO() { if (window.FORCE_HALLOWEEN) return true; const d = new Date(), s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return s >= '2026-10-20' && s <= '2026-11-03'; }
+        function pumpkin(c, x, y, s, t) {
+            c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = rg(c, 0, 0, 48, 'rgba(255,170,50,.35)', 'rgba(255,170,50,0)'); c.fillRect(-48, -48, 96, 96);
+            ell(c, -12, 0, 15, 17, '#ff8c1a'); ell(c, 12, 0, 15, 17, '#ff8c1a'); ell(c, 0, 0, 14, 18, '#ff9f33'); box(c, -3, -27, 6, 10, '#3a7d1f');
+            const g = `rgba(255,236,90,${.75 + .25 * Math.sin(t * .2 + x)})`; poly(c, [-13, -4, -5, -4, -9, -12], g); poly(c, [5, -4, 13, -4, 9, -12], g); poly(c, [-12, 5, -6, 9, -2, 5, 2, 9, 6, 5, 12, 5, 8, 13, -8, 13], g); c.restore();
+        }
+        function drawHalloween(c, room, w, h, t) {
+            c.save(); c.fillStyle = room === 'discoteca' ? 'rgba(255,120,0,.07)' : 'rgba(70,10,110,.2)'; c.fillRect(0, 0, w, h);
+            for (let i = 0; i < 3; i++) ell(c, ((t * .3 + i * 260) % (w + 400)) - 200, h * (.55 + i * .14), 190, 28, 'rgba(210,170,255,.10)');
+            [[0, 0, 1], [w, 0, -1]].forEach(([x, y, d]) => { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.5; for (let k = 0; k < 5; k++) { const a = k * Math.PI / 8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + d * Math.cos(a) * 70, y + Math.sin(a) * 70); c.stroke(); } for (let r = 1; r <= 3; r++) { c.beginPath(); for (let k = 0; k < 5; k++) { const a = k * Math.PI / 8, px = x + d * Math.cos(a) * r * 22, py = y + Math.sin(a) * r * 22; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); } });
+            pumpkin(c, w * .08, h * .93, .8, t); pumpkin(c, w * .92, h * .93, .8, t); if (room === 'plaza') pumpkin(c, w * .22, h * .46, .5, t);
+            for (let i = 0; i < 5; i++) { const bx = ((t * 1.4 + i * 170) % (w + 120)) - 60, by = 36 + i * 17 + Math.sin(t * .06 + i) * 16, f = Math.sin(t * .4 + i) * 7; poly(c, [bx, by, bx - 16, by - 9 + f, bx - 9, by + 3], '#1a0b2e'); poly(c, [bx, by, bx + 16, by - 9 + f, bx + 9, by + 3], '#1a0b2e'); dot(c, bx, by, 4, '#1a0b2e'); }
+            const gx = w * .78 + Math.sin(t * .03) * 30, gy = h * .5 + Math.sin(t * .05) * 14; c.globalAlpha = .8; c.lineWidth = 3; c.strokeStyle = '#14305c'; c.beginPath(); c.arc(gx, gy - 10, 16, Math.PI, 0); c.lineTo(gx + 16, gy + 16); for (let k = 2; k >= -2; k--) c.lineTo(gx + k * 6.4 - 3.2, gy + (k % 2 ? 10 : 18)); c.lineTo(gx - 16, gy + 16); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke(); dot(c, gx - 5, gy - 10, 2.5, '#14305c'); dot(c, gx + 5, gy - 10, 2.5, '#14305c'); ell(c, gx, gy - 2, 3, 4, '#14305c'); c.restore();
+        }
+        // ---- Accesorios nuevos ----
+        const HAT_SHOP = { chef: 80, pirate: 120, ninja: 100 }, SHOP_COLORS = { '#ff00ff': 60, '#00ff99': 60, '#00bfff': 90, '#ffd700': 150 };
+        HATS.push(['chef', '🧑‍🍳', 'Chef'], ['pirate', '🏴‍☠️', 'Pirata'], ['ninja', '🥷', 'Ninja'], ['pumpkin', '🎃', 'Calabaza']); HAT_LOCK.pumpkin = 'halloween';
+        const _dh = drawHatAccessory;
+        drawHatAccessory = function (ctx, h, x, y) {
+            if (!['chef', 'pirate', 'ninja', 'pumpkin'].includes(h)) return _dh(ctx, h, x, y);
+            const o = OUT; OUT = '#14305c'; ctx.save();
+            if (h === 'chef') { ell(ctx, x - 7, y - 14, 8, 8, '#fff'); ell(ctx, x + 7, y - 14, 8, 8, '#fff'); ell(ctx, x, y - 18, 9, 9, '#fff'); box(ctx, x - 11, y - 8, 22, 9, '#fff'); }
+            else if (h === 'pirate') { poly(ctx, [x - 19, y + 2, x + 19, y + 2, x + 11, y - 13, x - 11, y - 13], '#1a1a1a'); dot(ctx, x, y - 6, 3.5, '#fff'); }
+            else if (h === 'ninja') { box(ctx, x - 15, y + 3, 30, 7, '#c1121f'); poly(ctx, [x - 15, y + 6, x - 25, y + 1, x - 23, y + 12], '#c1121f'); }
+            else { ell(ctx, x, y - 8, 11, 9, '#ff8c1a'); box(ctx, x - 1.5, y - 19, 3, 5, '#3a7d1f'); }
+            ctx.restore(); OUT = o;
+        };
+        // ---- Insignias y datos nuevos ----
+        Object.assign(BADGES, {
+            guerrero: { name: 'Guerrero de Nieve', icon: '⛄', color: '#bfe9ff', how: 'Acierta 10 bolas de nieve a otros jugadores.' },
+            pescador: { name: 'Pescador', icon: '🎣', color: '#5ec8ff', how: 'Consigue 15 puntos en Pesca en Hielo.' },
+            trineo: { name: 'Piloto de Trineo', icon: '🛷', color: '#ff9bd0', how: 'Junta 20 monedas en la Carrera de Trineo.' },
+            constante: { name: 'Constante', icon: '📅', color: '#ffe14a', how: 'Cobra las 3 misiones de un mismo día.' },
+            amigo: { name: 'Sociable', icon: '🤝', color: '#9dffb0', how: 'Agrega 3 amigos.' },
+            rbs: { name: 'Cliente RBS', icon: '🏪', color: '#7cff9a', how: 'Vincula tu cuenta con la tienda RBSGstore.' }
+        });
+        const BASE_COLORS = COLORS.length;
+        Object.assign(cust, { owned: [], quests: null, friends: [], furn: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
+        const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
+        cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
+        cust.reset = function () { _rs(); this.owned = []; this.quests = null; this.friends = []; this.furn = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); };
+        cust.load = function (d) {
+            _ld(d); this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : []; this.furn = Array.isArray(d.furn) ? d.furn.slice(0, 14) : [];
+            const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors();
+        };
+        const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
+        const _lk = cust.has.bind(cust);
+        cust.lock = function (h) { if (this.ownerOK) return null; if (HAT_SHOP[h]) return this.owned.includes(h) ? null : HAT_SHOP[h] + ' 🪙 · Tienda'; const l = HAT_LOCK[h]; return l && !this.has(l) ? BADGES[l].name : null; };
+        cust.grid = function (list, cur, fn) { return `<div class="grid grid-cols-4 gap-1.5">` + list.map(([h, ico, nm]) => { const lk = this.lock(h), sel = cur === h; return `<button onclick="cust.${fn}('${h}')" class="rounded-xl p-1.5 text-center ${sel ? 'bg-[#ffcc00] text-[#442200]' : 'bg-[#004488] text-white'} ${lk ? 'opacity-50' : ''}"><div class="text-xl">${lk ? '🔒' : ico}</div><div class="text-[10px] font-black leading-tight">${lk ? lk : nm}</div></button>`; }).join('') + `</div>`; };
+        cust.hat = function (h) { const lk = this.lock(h); if (lk) { this.toast('🔒 ' + lk); return; } player.hat = h; const s = document.getElementById('select-player-hat'); if (s) s.value = h; this.render(); };
+        cust.petHat = function (h) { const lk = this.lock(h); if (lk) { this.toast('🔒 ' + lk); return; } activePet.hat = h; this.render(); };
+        cust.buy = function (id, price) { if (this.owned.includes(id)) return; if (coins < price) { this.toast('🪙 Te faltan ' + (price - coins) + ' monedas'); return; } coins -= price; this.owned.push(id); this.syncColors(); updateDisplays(); saveUserData(); sfx('buy'); this.toast('🛍️ ¡Compraste ' + (id[0] === '#' ? 'un color nuevo!' : id + '!')); this.render(); };
+        // ---- Misiones diarias ----
+        const QDEFS = [{ k: 'games', t: 'Juega {n} minijuegos', n: [2, 3, 4], r: 25 }, { k: 'snow', t: 'Lanza {n} bolas de nieve', n: [5, 8, 12], r: 20 }, { k: 'emote', t: 'Usa {n} emotes', n: [3, 5], r: 15 }, { k: 'rooms', t: 'Visita {n} salas distintas', n: [2, 3, 4], r: 20 }, { k: 'score', t: 'Gana {n} monedas en minijuegos', n: [30, 60], r: 30 }];
+        cust.daily = function () {
+            const d = new Date(), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            if (!this.quests || this.quests.date !== ds) { const r = rnd(parseInt(ds.replace(/-/g, '')) % 2147483646 + 1), pool = QDEFS.slice(), list = []; for (let i = 0; i < 3; i++) { const q = pool.splice(Math.floor(r() * pool.length), 1)[0], n = q.n[Math.floor(r() * q.n.length)]; list.push({ k: q.k, t: q.t.replace('{n}', n), need: n, have: 0, r: q.r, claimed: false }); } this.quests = { date: ds, list, rooms: [] }; }
+            return this.quests;
+        };
+        cust.qadd = function (k, n) { const q = this.daily(); q.list.forEach(x => { if (x.k === k && !x.claimed) x.have = Math.min(x.need, x.have + (n || 1)); }); saveUserData(); };
+        cust.claim = function (i) { const x = this.daily().list[i]; if (!x || x.claimed || x.have < x.need) return; x.claimed = true; coins += x.r; updateDisplays(); saveUserData(); if (this.quests.list.every(q => q.claimed)) this.award('constante'); this.render(); };
+        const _vis = cust.visit.bind(cust); cust.visit = function (t) { _vis(t); if (t === 'mundo') { const q = this.daily(); if (!q.rooms.includes(currentRoom)) { q.rooms.push(currentRoom); this.qadd('rooms'); } } };
+        // ---- Mascota con vida ----
+        cust.feed = function () { if (coins < 5) { this.toast('🪙 Necesitas 5 monedas'); return; } coins -= 5; this.pet.hunger = Math.min(100, this.pet.hunger + 35); updateDisplays(); saveUserData(); sfx('buy'); this.render(); };
+        cust.play = function () { if (Date.now() < (this.pt || 0)) { this.toast('Yefito está cansado, espera un poco ⏳'); return; } this.pt = Date.now() + 15000; this.pet.mood = Math.min(100, this.pet.mood + 25); this.pet.hunger = Math.max(0, this.pet.hunger - 4); sfx('emote'); saveUserData(); this.render(); };
+        setInterval(() => { const p = cust.pet; p.hunger = Math.max(0, p.hunger - .6); p.mood = Math.max(0, p.mood - .4); p.t = Date.now(); }, 30000);
+        function drawPetMood(c, s) { const p = cust.pet; if (!p) return; const e = p.hunger < 30 ? '🍖' : p.mood < 30 ? '😢' : (p.hunger > 85 && p.mood > 85 ? '💖' : ''); if (!e) return; c.save(); if (player.facingLeft) c.scale(-1, 1); c.font = '16px serif'; c.textAlign = 'center'; c.fillText(e, 0, -s / 2 - 12 + Math.sin(animFrameCounter * .1) * 3); c.restore(); }
+        // ---- Pestañas nuevas del personalizador ----
+        const _render = cust.render.bind(cust);
+        cust.render = function () {
+            _render(); const g = id => document.getElementById(id); if (!g('cust-body')) return;
+            g('cust-tabs').innerHTML = [['cuerpo', '🎨 Cuerpo'], ['accesorios', '🎩 Accesorios'], ['mascota', '🐾 Mascota'], ['insignias', '🏅 Insignias'], ['tienda', '🛍️ Tienda'], ['misiones', '📜 Misiones']].map(([k, l]) => `<button onclick="cust.tab='${k}';cust.render()" class="${this.tab === k ? 'cp-button text-[#442200]' : 'bg-[#004488] text-white'} font-display font-black text-xs px-2.5 py-1 rounded-xl">${l}</button>`).join('');
+            const bar = (l, v, col) => `<div class="text-[11px] font-black text-white flex justify-between"><span>${l}</span><span>${Math.round(v)}%</span></div><div class="h-2.5 bg-[#002244] rounded-full mb-1.5 overflow-hidden border border-[#14305c]"><div class="h-full" style="width:${v}%;background:${col}"></div></div>`;
+            if (this.tab === 'mascota') g('cust-body').innerHTML += `<div class="mt-3 p-2 rounded-xl bg-[#003366]"><p class="text-xs font-bold text-cyan-200 mb-1">Estado de Yefito</p>${bar('🍖 Hambre', this.pet.hunger, '#ff9a3c')}${bar('😊 Ánimo', this.pet.mood, '#5aff8a')}<div class="flex gap-2 mt-1"><button onclick="cust.feed()" class="cp-button text-[#442200] font-display font-black text-xs px-3 py-1 rounded-lg">Alimentar · 5 🪙</button><button onclick="cust.play()" class="cp-button-green text-white font-display font-black text-xs px-3 py-1 rounded-lg">Jugar</button></div></div>`;
+            else if (this.tab === 'tienda') {
+                const it = (ico, nm, id, pr, st) => `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="text-2xl">${ico}</div><div class="flex-1 text-left text-sm font-display font-black text-white">${nm}</div>${this.owned.includes(id) ? '<span class="text-green-300 text-[11px] font-black">✔ Tuyo</span>' : `<button onclick="cust.buy('${id}',${pr})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">${pr} 🪙</button>`}</div>`;
+                g('cust-body').innerHTML = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorios</p><div class="grid gap-1.5 mb-3">` + Object.keys(HAT_SHOP).map(h => { const x = HATS.find(a => a[0] === h); return it(x[1], x[2], h, HAT_SHOP[h]); }).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Colores especiales</p><div class="grid gap-1.5">` + Object.keys(SHOP_COLORS).map(c => it(`<span class="inline-block w-6 h-6 rounded-full border-2 border-white" style="background:${c}"></span>`, 'Color ' + c, c, SHOP_COLORS[c])).join('') + `</div>`;
+            } else if (this.tab === 'misiones') {
+                g('cust-body').innerHTML = `<p class="text-[11px] text-cyan-200 mb-2 italic">Infonito: "Misiones del día. No es explotación laboral si te pagan en monedas 🥲"</p>` + this.daily().list.map((x, i) => { const done = x.have >= x.need; return `<div class="rounded-xl p-2 mb-1.5 bg-[#004488]"><div class="flex justify-between text-xs font-black text-white"><span>${x.t}</span><span>${x.have}/${x.need}</span></div><div class="h-2 bg-[#002244] rounded-full my-1 overflow-hidden"><div class="h-full bg-[#ffcc00]" style="width:${x.have / x.need * 100}%"></div></div>${x.claimed ? '<div class="text-[11px] text-green-300 font-black">✔ Cobrada</div>' : `<button onclick="cust.claim(${i})" ${done ? '' : 'disabled'} class="${done ? 'cp-button text-[#442200]' : 'bg-[#002244] text-gray-400'} font-display font-black text-[11px] px-2 py-0.5 rounded-lg">Cobrar ${x.r} 🪙</button>`}</div>`; }).join('');
+            }
+            this.dom();
+        };
+        // ---- Emotes ----
+        const EMOTES = { bailar: ['💃', 'Bailar'], saludar: ['👋', 'Saludar'], sentarse: ['🪑', 'Sentarse'], reir: ['😂', 'Reír'], amor: ['❤️', 'Amor'], dormir: ['😴', 'Dormir'] };
+        function doEmote(k) { if (!EMOTES[k]) return; player.emote = k; player.emoteUntil = Date.now() + 4000; sfx('emote'); cust.qadd('emote'); }
+        setInterval(() => { if (player.emote && (Date.now() > player.emoteUntil || (player.isMoving && ['sentarse', 'dormir'].includes(player.emote)))) player.emote = ''; }, 200);
+        function emoteOff(p, own) { const t = animFrameCounter, k = p.emote; let dx = 0, dy = 0; if (k === 'bailar') { dx = Math.sin(t * .3) * 5; dy = -Math.abs(Math.sin(t * .3)) * 8; } else if (k === 'saludar') dy = -Math.abs(Math.sin(t * .25)) * 4; else if (k === 'sentarse' || k === 'dormir') dy = 12; else if (k === 'reir') dy = Math.sin(t * .8) * 2; if (own && Date.now() < (p.hitUntil || 0)) dx += (Math.random() - .5) * 8; return [dx, dy]; }
+        function drawEmote(c, x, y, k) { if (!k || !EMOTES[k]) return; const t = animFrameCounter, by = y - 72 + Math.sin(t * .15) * 3; c.save(); c.font = '26px serif'; c.textAlign = 'center'; c.fillText(EMOTES[k][0], x + 32, by); if (k === 'bailar') { c.font = '16px serif'; ['♪', '♫'].forEach((n, i) => c.fillText(n, x - 28 + i * 56, y - 30 + Math.sin(t * .2 + i * 2) * 8)); } if (k === 'dormir') { c.font = 'bold 14px sans-serif'; c.fillText('Z', x + 46, by - 14 - (t % 40) / 4); } c.restore(); }
+        // ---- Bolas de nieve ----
+        const SNOWF = {
+            balls: [], fx: [], cd: 0,
+            remote(b) { this.balls.push(Object.assign({}, b)); },
+            draw(c, tab) {
+                const here = b => b.tab === currentTab && (currentTab === 'mundo' ? b.room === currentRoom : b.host === currentIglooHost), W = c.canvas.width, H = c.canvas.height;
+                this.balls = this.balls.filter(b => here(b) && b.life > 0 && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20);
+                this.balls.forEach(b => {
+                    b.x += b.vx; b.y += b.vy; b.life--;
+                    if (b.id !== playerId) { if (Math.hypot(b.x - player.x, b.y - player.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); player.hitUntil = Date.now() + 400; sfx('splat'); appendChatMessageUI('Sistema', `❄️ ${b.name} te dio con una bola de nieve`); } }
+                    else Object.values(remotePlayers).forEach(p => { if (b.life > 0 && p.currentTab === currentTab && Math.hypot(b.x - p.x, b.y - p.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); sfx('splat'); cust.stats.hits = (cust.stats.hits || 0) + 1; if (cust.stats.hits >= 10) cust.award('guerrero'); saveUserData(); } });
+                    dot(c, b.x, b.y, 6, '#ffffff');
+                });
+                this.fx.forEach(f => { f.t++; for (let i = 0; i < 6; i++) { const a = i * 1.05; dot(c, f.x + Math.cos(a) * f.t * 2.2, f.y + Math.sin(a) * f.t * 2.2, Math.max(.5, 4 - f.t / 4), 'rgba(255,255,255,.9)'); } }); this.fx = this.fx.filter(f => f.t < 14);
+            }
+        };
+        function throwBall() {
+            if (Date.now() < SNOWF.cd || (currentTab !== 'mundo' && currentTab !== 'casa')) return; SNOWF.cd = Date.now() + 600;
+            let dx = player.facingLeft ? -1 : 1, dy = 0, best = null, bd = 420;
+            Object.values(remotePlayers).forEach(p => { if (p.currentTab === currentTab && (currentTab === 'mundo' ? p.currentRoom === currentRoom : p.currentIglooHost === currentIglooHost)) { const d = Math.hypot(p.x - player.x, p.y - player.y); if (d < bd) { bd = d; best = p; } } });
+            if (best) { dx = best.x - player.x; dy = best.y - player.y; } const L = Math.hypot(dx, dy) || 1;
+            const b = { id: playerId, name: player.name, x: player.x, y: player.y - 10, vx: dx / L * 7, vy: dy / L * 7, life: 70, tab: currentTab, room: currentRoom, host: currentIglooHost };
+            SNOWF.balls.push(b); sfx('throw'); cust.qadd('snow');
+            if (mqttClient && mqttClient.connected) mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({ id: playerId, snow: b }));
+        }
+        window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'q' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) throwBall(); });
+        const _rw = renderWorld; renderWorld = function () { _rw.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(ctx, 'mundo'); };
+        const _ri2 = renderIgloo; renderIgloo = function () { _ri2.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(iglooCtx, 'casa'); };
+        // ---- Chat: colores, comandos, filtro y mensajes privados ----
+        const BAD = ['puta', 'puto', 'mierda', 'pendejo', 'pendeja', 'idiota', 'imbecil', 'imbécil', 'estupido', 'estúpido', 'cabron', 'cabrón', 'verga', 'carajo', 'maricon', 'maricón', 'zorra', 'culiao', 'conchetumare'];
+        function filterText(t) { return BAD.reduce((s, w) => s.replace(new RegExp('\\b' + w + '\\b', 'gi'), m => '*'.repeat(m.length)), String(t)); }
+        appendChatMessageUI = function (name, text, badge, priv) {
+            const el = document.getElementById('chat-messages'); if (!el) return; const b = name === player.name ? cust.valid(player.badge, name, true) : cust.valid(badge, name, false);
+            el.innerHTML += `<div class="leading-snug bg-[#003366] p-2 rounded-xl border ${priv ? 'border-pink-400/70' : 'border-cyan-500/20'}"><span class="font-display text-xs font-black ${b && b.rainbow ? 'rainbow-text' : ''}" style="color:${b && !b.rainbow ? b.color : '#ffcc00'}">${b ? b.icon + ' ' : ''}${esc(name)}</span>${priv ? '<span class="text-[10px] text-pink-300 font-bold"> (privado)</span>' : ''}<p class="text-white text-sm break-words">${esc(filterText(text))}</p></div>`; el.scrollTop = el.scrollHeight;
+        };
+        function runCmd(t) {
+            const [c, ...a] = t.slice(1).split(' '), k = c.toLowerCase(), sys = m => appendChatMessageUI('Sistema', m);
+            if (EMOTES[k]) doEmote(k); else if (k === 'nieve') throwBall();
+            else if (k === 'w') { const to = a.shift(), msg = a.join(' ').trim(); if (!to || !msg) { sys('Uso: /w nombre mensaje'); return; } window.__pmTo = to; broadcastChatMessage(filterText(msg)); window.__pmTo = ''; appendChatMessageUI('→ ' + to, msg, player.badge, true); }
+            else if (k === 'amigo') cust.addFriend(a.join(' '));
+            else sys('Comandos: /bailar /saludar /sentarse /reir /amor /dormir /nieve /w nombre mensaje /amigo nombre · Tecla Q = bola de nieve');
+        }
+        function chatPre(id) { const i = document.getElementById(id); if (!i) return false; const t = i.value.trim(); if (t[0] === '/') { i.value = ''; runCmd(t); return true; } i.value = filterText(i.value); return false; }
+        const _scm = sendChatMessage; sendChatMessage = function () { if (chatPre('chat-input')) return; _scm(); };
+        const _smm = sendMobileChatMessage; sendMobileChatMessage = function () { if (chatPre('mobile-chat-input')) return; _smm(); };
+        // ---- Amigos ----
+        cust.addFriend = function (n) { n = String(n || '').trim().slice(0, 16); if (!n || this.norm(n) === this.norm(player.name) || this.friends.some(f => this.norm(f) === this.norm(n)) || this.friends.length >= 30) return; this.friends.push(n); saveUserData(); if (this.friends.length >= 3) this.award('amigo'); friendsRender(); };
+        cust.delFriend = function (i) { this.friends.splice(i, 1); saveUserData(); friendsRender(); };
+        let _frT = 0;
+        function friendsOpen() { document.getElementById('friends-modal').classList.remove('hidden'); friendsRender(); clearInterval(_frT); _frT = setInterval(friendsRender, 2000); }
+        function friendsClose() { document.getElementById('friends-modal').classList.add('hidden'); clearInterval(_frT); }
+        function friendsAdd() { const i = document.getElementById('friend-input'); cust.addFriend(i.value); i.value = ''; }
+        function friendOnline(f) { return Object.values(remotePlayers).find(p => cust.norm(p.name) === cust.norm(f)); }
+        function friendGo(i) { const p = friendOnline(cust.friends[i]); if (!p) return; if (p.currentTab === 'casa') { currentIglooHost = p.currentIglooHost; switchTab('casa'); } else switchRoom(p.currentRoom); friendsClose(); }
+        function friendsRender() { const L = document.getElementById('friends-list'); if (!L) return; L.innerHTML = cust.friends.length ? cust.friends.map((f, i) => { const p = friendOnline(f); return `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="flex-1 text-left"><div class="font-display font-black text-sm text-white">${esc(f)}</div><div class="text-[10px] text-cyan-100">${p ? '🟢 ' + (p.currentTab === 'casa' ? '🏠 iglú de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOM_NAMES[p.currentRoom] || p.currentRoom)) : '⚫ desconectado'}</div></div>${p ? `<button onclick="friendGo(${i})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">Ir</button>` : ''}<button onclick="cust.delFriend(${i})" class="text-white font-black px-1">✕</button></div>`; }).join('') : '<p class="text-xs text-cyan-200">Aún no tienes amigos agregados.</p>'; }
+        // ---- Iglú: muebles que se colocan, se guardan y se ven ----
+        cust.placeFurn = function (it, fx, fy) { if (this.furn.length >= 14) { this.toast('Tu iglú está lleno (14 muebles)'); return; } this.furn.push({ e: it.emoji, n: it.name, x: fx, y: fy }); saveUserData(); sfx('buy'); };
+        cust.removeFurn = function (fx, fy) { let bi = -1, bd = .06; this.furn.forEach((f, i) => { const d = Math.hypot(f.x - fx, f.y - fy); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) { this.furn.splice(bi, 1); saveUserData(); sfx('miss'); } };
+        cust.drawFurn = function (c, w, h) { let list = this.furn; if (currentIglooHost !== player.name) { const p = Object.values(remotePlayers).find(p => p.name === currentIglooHost && p.furn); list = p ? p.furn : []; } c.save(); c.font = '38px serif'; c.textAlign = 'center'; list.forEach(f => { ell(c, f.x * w, f.y * h + 14, 20, 6, 'rgba(0,30,70,.25)'); c.fillText(f.e, f.x * w, f.y * h + 10); }); c.restore(); };
+        // ---- Minijuegos nuevos ----
+        MGG.pesca = {
+            t: '🎣 Pesca en Hielo', h: 'Toca cuando el pez pase bajo el anzuelo. ¡Cuidado con los tiburones 🦈!',
+            i: () => ({ time: 30, score: 0, fs: [], sp: 0, fx: [], msg: '', mt: 0 }),
+            u(s, dt) { s.time -= dt; s.sp -= dt; s.mt -= dt; if (s.sp <= 0) { s.sp = .7; const r = Math.random(); s.fs.push({ x: r < .5 ? -30 : MW + 30, v: (r < .5 ? 1 : -1) * (80 + Math.random() * 90), y: 262 + Math.random() * 76, k: Math.random() < .2 ? '🦈' : Math.random() < .35 ? '🐠' : '🐟' }); } s.fs.forEach(f => f.x += f.v * dt); s.fs = s.fs.filter(f => f.x > -50 && f.x < MW + 50); s.fx.forEach(f => f.t += dt); s.fx = s.fx.filter(f => f.t < .6); if (s.time <= 0) mgEnd(s, Math.max(0, s.score) * 3); },
+            p(s) { const f = s.fs.find(f => Math.abs(f.x - 170) < 30 && Math.abs(f.y - 300) < 45); if (!f) { s.msg = '¡Nada!'; s.mt = .5; sfx('miss'); return; } s.fs.splice(s.fs.indexOf(f), 1); const v = f.k === '🦈' ? -3 : f.k === '🐠' ? 2 : 1; s.score += v; s.msg = v < 0 ? '¡Tiburón!' : '+' + v; s.mt = .6; s.fx.push({ x: 170, y: f.y, t: 0 }); sfx(v < 0 ? 'miss' : 'splash'); },
+            r(c, s) {
+                OUT = '#16335e'; box(c, 0, 0, MW, MH, gr(c, 0, 0, 0, 150, ['#8fd0ff', '#e8f6ff'])); box(c, 0, 150, MW, 250, gr(c, 0, 150, 0, MH, ['#3aa0e0', '#0b4a8a'])); box(c, -4, 138, MW + 8, 16, '#fff'); ell(c, 170, 150, 46, 12, '#7cc8f5');
+                c.strokeStyle = '#14305c'; c.lineWidth = 3; c.beginPath(); c.moveTo(170, 60); c.lineTo(170, 300); c.stroke(); dot(c, 170, 300, 7, '#ff4b3a'); dot(c, 170, 300, 32, null, 'rgba(255,255,255,.55)', 2);
+                c.save(); c.font = '30px serif'; c.textAlign = 'center'; s.fs.forEach(f => { c.save(); c.translate(f.x, f.y); if (f.v > 0) c.scale(-1, 1); c.fillText(f.k, 0, 0); c.restore(); }); c.restore();
+                s.fx.forEach(f => ell(c, f.x, 150, 10 + f.t * 60, 4 + f.t * 16, null, `rgba(255,255,255,${1 - f.t / .6})`, 2));
+                if (s.mt > 0) ot(c, s.msg, MW / 2, 215, 26, '#ffe14a'); ot(c, '⏱ ' + Math.max(0, Math.ceil(s.time)), 55, 30, 20); ot(c, '🐟 ' + s.score, MW - 55, 30, 20, '#ffe14a');
+            }
+        };
+        MGG.trineo = {
+            t: '🛷 Carrera de Trineo', h: 'Toca un carril (o usa ← →) para moverte. ¡Junta monedas y esquiva los obstáculos!',
+            i: () => ({ lane: 1, items: [], sp: 0, score: 0, lives: 3, time: 0, hit: 0 }),
+            u(s, dt) { s.time += dt; s.sp -= dt; s.hit -= dt; const sp = 200 + s.time * 4; if (s.sp <= 0) { s.sp = Math.max(.32, .65 - s.time * .006); s.items.push({ l: Math.floor(Math.random() * 3), y: -20, k: Math.random() < .4 ? 'c' : Math.random() < .5 ? '🌲' : '🪨' }); } s.items.forEach(i => i.y += sp * dt); s.items = s.items.filter(i => { if (i.l === s.lane && Math.abs(i.y - 320) < 26) { if (i.k === 'c') { s.score++; sfx('coin'); } else { s.lives--; s.hit = .6; sfx('splat'); } return false; } return i.y < MH + 30; }); if (s.lives <= 0 || s.time >= 45) mgEnd(s, s.score * 2 + Math.floor(s.time / 5)); },
+            p(s, x) { s.lane = x < MW / 3 ? 0 : x < 2 * MW / 3 ? 1 : 2; },
+            r(c, s) {
+                OUT = '#16335e'; box(c, 0, 0, MW, MH, gr(c, 0, 0, 0, MH, ['#cfeaff', '#ffffff'])); c.strokeStyle = 'rgba(80,130,190,.5)'; c.lineWidth = 3; [MW / 3, 2 * MW / 3].forEach(x => { c.setLineDash([14, 12]); c.lineDashOffset = -s.time * 160; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, MH); c.stroke(); }); c.setLineDash([]);
+                c.save(); c.font = '34px serif'; c.textAlign = 'center'; s.items.forEach(i => { const x = i.l * MW / 3 + MW / 6; if (i.k === 'c') { dot(c, x, i.y, 12, '#ffcc00', '#663300', 3); } else c.fillText(i.k, x, i.y + 12); }); if (s.hit <= 0 || Math.floor(s.hit * 12) % 2) c.fillText('🛷', s.lane * MW / 3 + MW / 6, 340); c.restore();
+                ot(c, '❤️'.repeat(Math.max(0, s.lives)), 60, 30, 20); ot(c, '🪙 ' + s.score, MW - 55, 30, 20, '#ffe14a');
+            }
+        };
+        document.addEventListener('keydown', e => { if (MG.id === 'trineo' && !MG.st.over) { if (e.key === 'ArrowLeft') MG.st.lane = Math.max(0, MG.st.lane - 1); if (e.key === 'ArrowRight') MG.st.lane = Math.min(2, MG.st.lane + 1); } });
+        ['tiro', 'dance'].forEach(id => { const p = MGG[id].p; MGG[id].p = function (s, x, y) { const b = s.score; p.call(this, s, x, y); sfx(s.score > b ? 'hit' : 'miss'); }; });
+        { const p = MGG.simon.p; MGG.simon.p = function (s, x, y) { const was = s.ph === 'in' && y >= 100; p.call(this, s, x, y); if (was) sfx('q' + ((x > MW / 2 ? 1 : 0) + (y > 245 ? 2 : 0))); }; }
+        const _me2 = mgEnd; mgEnd = function (s, r) { _me2(s, r); cust.qadd('games'); cust.qadd('score', r); if (MG.id === 'pesca' && s.score >= 15) cust.award('pescador'); if (MG.id === 'trineo' && s.score >= 20) cust.award('trineo'); };
+        // ---- Otros enganches ----
+        const _ud3 = updateDisplays; updateDisplays = function () { _ud3.apply(this, arguments); if (SFX.lc && coins > SFX.lc) sfx('coin'); SFX.lc = coins; };
+        const _imn2 = initMQTTNetwork; initMQTTNetwork = function () { if (currentUserKey && localStorage.getItem('yefree_link_' + currentUserKey)) cust.award('rbs'); if (HALLO()) setTimeout(() => cust.toast('🎃 ¡Evento de Halloween! Canjea el código HALLOWEEN2026'), 4500); return _imn2.apply(this, arguments); };
+        // ---- Botones flotantes y joystick ----
+        (function () {
+            const pop = document.getElementById('emote-pop'); pop.innerHTML = Object.keys(EMOTES).map(k => `<button onclick="doEmote('${k}');document.getElementById('emote-pop').classList.add('hidden')" class="bg-[#004488] rounded-xl p-1.5 text-center text-white"><div class="text-xl">${EMOTES[k][0]}</div><div class="text-[10px] font-black">${EMOTES[k][1]}</div></button>`).join('');
+            const joy = document.getElementById('joy'), knob = document.getElementById('joy-k'); let on = false;
+            const mv = e => { if (!on) return; const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), L = Math.min(40, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); knob.style.transform = `translate(${Math.cos(a) * L}px,${Math.sin(a) * L}px)`; keys['a'] = dx < -14; keys['d'] = dx > 14; keys['w'] = dy < -14; keys['s'] = dy > 14; };
+            const end = () => { on = false; knob.style.transform = ''; keys['a'] = keys['d'] = keys['w'] = keys['s'] = false; };
+            joy.addEventListener('pointerdown', e => { on = true; joy.setPointerCapture(e.pointerId); mv(e); e.preventDefault(); }); joy.addEventListener('pointermove', mv); joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+            setInterval(() => { const inGame = document.getElementById('auth-overlay').classList.contains('hidden') && document.getElementById('main-home-menu').classList.contains('hidden'); document.getElementById('dock').style.display = inGame ? 'flex' : 'none'; joy.style.display = inGame && matchMedia('(pointer:coarse)').matches ? 'block' : 'none'; }, 500);
+        })();
+        // ===========================================================
+
+
+        // ===================== VINCULACIÓN CON RBSGSTORE =====================
+        // Hay que hacerlo en los dos sitios: aquí se genera un código y en la tienda se escribe.
+        const rbsKey = () => currentUserKey && currentUserKey.startsWith('yefree_account_') ? currentUserKey : null;
+        function rbsOpen() { document.getElementById('rbs-link-modal').classList.remove('hidden'); rbsRender(); clearInterval(rbsOpen.t); rbsOpen.t = setInterval(rbsRender, 1500); }
+        function rbsClose() { document.getElementById('rbs-link-modal').classList.add('hidden'); clearInterval(rbsOpen.t); }
+        function rbsGen() { const k = rbsKey(); if (!k) return; const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; localStorage.setItem('yefree_link_pending', JSON.stringify({ code: Array.from({ length: 6 }, () => A[Math.floor(Math.random() * A.length)]).join(''), acc: k, name: player.name, exp: Date.now() + 600000 })); rbsRender(); }
+        function rbsUnlink() { const k = rbsKey(); if (k) localStorage.removeItem('yefree_link_' + k); rbsRender(); }
+        function rbsRender() {
+            const el = document.getElementById('rbs-link-body'); if (!el) return; const k = rbsKey(); let h = '';
+            const btn = (f, t, c) => `<button onclick="${f}" class="w-full ${c || 'cp-button text-[#442200]'} font-display font-black py-2.5 rounded-2xl text-sm">${t}</button>`;
+            if (!k) h = '<p class="text-cyan-100 text-sm font-bold">Inicia sesión con una cuenta para poder vincularla. Los invitados no pueden.</p>';
+            else {
+                let lk = null, p = null; try { lk = JSON.parse(localStorage.getItem('yefree_link_' + k) || 'null'); p = JSON.parse(localStorage.getItem('yefree_link_pending') || 'null'); } catch (e) { }
+                if (lk) { cust.award('rbs'); h = `<div class="text-4xl">✅</div><p class="text-white font-black">¡Cuenta vinculada con RBSGstore!</p><p class="text-cyan-100 text-xs font-bold">Perfil de la tienda: ${esc(lk.store || '')}</p>` + btn('rbsUnlink()', 'Desvincular', 'bg-[#aa2222] text-white border-2 border-[#002244]'); }
+                else if (p && p.acc === k && p.exp > Date.now()) h = `<p class="text-cyan-100 text-xs font-bold">Paso 2: abre RBSGstore → Perfil y escribe este código:</p><div class="text-4xl font-display font-black tracking-[.3em] text-[#ffcc00] bg-[#002244] rounded-2xl py-3 border-4 border-[#004488]">${esc(p.code)}</div><p class="text-cyan-200 text-[11px] font-bold">Vence en ${Math.max(1, Math.ceil((p.exp - Date.now()) / 60000))} min · Deja esta ventana abierta</p>` + btn('rbsGen()', 'Generar otro código', 'bg-[#004488] text-white');
+                else h = `<p class="text-cyan-100 text-sm font-bold">Para vincular necesitas hacerlo en los dos sitios.<br><span class="text-xs">Paso 1: genera un código aquí. Paso 2: escríbelo en RBSGstore.</span></p>` + btn('rbsGen()', '🔗 Generar código');
+            }
+            if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+        }
+        // ==============================================================
+
+        // ===================== CUENTAS EN LA NUBE (Supabase) =====================
+        // Para activar la sincronización entre dispositivos pega aquí tu "Project URL" y tu "anon public key"
+        // (ver README-nube.md). Si lo dejas vacío, el juego funciona como antes: solo guarda en este navegador.
+        const CLOUD = Object.assign({ url: '', key: '', table: 'yefree_saves' }, window.YEFREE_CLOUD || {});
+        const cloudOn = () => !!(CLOUD.url && CLOUD.key);
+        const CS = { sess: null, timer: 0, state: 'off', busy: false };
+        const cHead = tok => ({ 'Content-Type': 'application/json', apikey: CLOUD.key, Authorization: 'Bearer ' + (tok || CLOUD.key) });
+        const cBase = () => CLOUD.url.replace(/\/$/, '');
+        async function cReq(path, opt) { const r = await fetch(cBase() + path, opt); let j = null; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j }; }
+        const cEmail = raw => raw.includes('@') ? raw.toLowerCase() : raw.toLowerCase().replace(/[^a-z0-9]/g, '_') + '@yefree.users';
+        const cKey = raw => 'yefree_account_' + raw.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        function cSet(s) { return { at: s.access_token, rt: s.refresh_token, uid: s.user.id, exp: Date.now() + (s.expires_in || 3600) * 1000 - 60000 }; }
+        async function cTok(ss) { if (Date.now() > ss.exp) { const r = await cReq('/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: cHead(), body: JSON.stringify({ refresh_token: ss.rt }) }); if (r.ok) Object.assign(ss, cSet(r.j)); } return ss.at; }
+        async function cAuth(email, pw) {
+            const r = await cReq('/auth/v1/token?grant_type=password', { method: 'POST', headers: cHead(), body: JSON.stringify({ email, password: pw }) });
+            if (r.ok && r.j && r.j.access_token) return { ok: true, s: cSet(r.j) };
+            const s = await cReq('/auth/v1/signup', { method: 'POST', headers: cHead(), body: JSON.stringify({ email, password: pw }) }), msg = (s.j && (s.j.msg || s.j.message || s.j.error_description)) || '';
+            if (s.ok && s.j && s.j.access_token) return { ok: true, s: cSet(s.j), created: true };
+            if (/already|registered|exists/i.test(msg)) return { ok: false, err: 'Contraseña incorrecta para esta cuenta.' };
+            if (/password/i.test(msg)) return { ok: false, err: 'La contraseña debe tener al menos 6 caracteres.' };
+            if (s.ok) return { ok: false, err: 'Tu proyecto de Supabase pide confirmar el correo. Desactiva "Confirm email" (Authentication → Sign In / Providers → Email).' };
+            return { ok: false, err: msg || 'No se pudo iniciar sesión en la nube.' };
+        }
+        async function cPull(ss) { const r = await cReq('/rest/v1/' + CLOUD.table + '?select=data&user_id=eq.' + ss.uid, { headers: cHead(await cTok(ss)) }); return r.ok && Array.isArray(r.j) && r.j[0] ? r.j[0].data : null; }
+        async function cPush(keep) {
+            const ss = CS.sess, key = currentUserKey, d = key && localStorage.getItem(key); if (!ss || !d || !key.startsWith('yefree_account_')) return;
+            CS.state = 'sync'; cUI();
+            try { const tok = keep ? ss.at : await cTok(ss), r = await fetch(cBase() + '/rest/v1/' + CLOUD.table, { method: 'POST', keepalive: !!keep, headers: Object.assign(cHead(tok), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify({ user_id: ss.uid, data: JSON.parse(d), updated_at: new Date().toISOString() }) }); CS.state = r.ok ? 'ok' : 'err'; }
+            catch (e) { CS.state = 'err'; }
+            if (CS.state === 'err') { clearTimeout(CS.timer); CS.timer = setTimeout(cPush, 15000); } cUI();
+        }
+        const cQueue = () => { clearTimeout(CS.timer); CS.timer = setTimeout(cPush, 4000); };
+        function cUI() { const e = document.getElementById('cloud-status'); if (!e) return; const t = { off: cloudOn() ? '☁️ Sin sesión en la nube (invitado o sin conexión): se guarda solo en este navegador' : '☁️ Nube no configurada: tu progreso solo se guarda en este navegador', sync: '☁️ Guardando…', ok: '☁️ Guardado en la nube ✓', err: '⚠️ No se pudo guardar en la nube. Reintentando…' }; e.textContent = t[CS.state] || t.off; }
+        setInterval(cUI, 2000);
+        // Une dos guardados: gana el más reciente, pero no se pierden insignias, compras, códigos ni amigos de ninguno.
+        function mergeSaves(a, b) {
+            if (!a) return b; if (!b) return a; const n = (a.savedAt || 0) >= (b.savedAt || 0) ? a : b, o = n === a ? b : a, r = Object.assign({}, n), un = (x, y) => Array.from(new Set([].concat(x || [], y || [])));
+            ['redeemedCodes', 'badges', 'owned', 'friends'].forEach(k => r[k] = un(a[k], b[k])); r.hasCompletedTutorial = !!(a.hasCompletedTutorial || b.hasCompletedTutorial);
+            const st = {}, sa = a.stats || {}, sb = b.stats || {}; new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(k => { const x = sa[k], y = sb[k]; st[k] = Array.isArray(x) || Array.isArray(y) ? un(x, y) : typeof x === 'number' || typeof y === 'number' ? Math.max(x || 0, y || 0) : (x !== undefined ? x : y); }); r.stats = st;
+            return r;
+        }
+        const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
+        const _hl = handleLogin;
+        handleLogin = async function () {
+            if (!cloudOn()) return _hl.apply(this, arguments);
+            const raw = document.getElementById('auth-email').value.trim(), pw = document.getElementById('auth-password').value.trim(), self = this, args = arguments;
+            if (!raw || !pw || (cust.norm(raw.split('@')[0]) === cust.OWNER_NORM && cust.hash(pw) !== cust.OWNER_HASH)) return _hl.apply(self, args); // avisos originales
+            if (CS.busy) return; CS.busy = true; document.querySelectorAll('[onclick="handleLogin()"]').forEach(b => b.disabled = true);
+            try {
+                let a; try { a = await cAuth(cEmail(raw), pw); } catch (e) { if (confirm('No hay conexión con la nube. ¿Entrar sin conexión con los datos guardados en este dispositivo?')) { CS.sess = null; CS.state = 'off'; _hl.apply(self, args); } return; }
+                if (!a.ok) { alert(a.err); return; }
+                CS.sess = a.s; const key = cKey(raw); let local = null, cloud = null; try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { } try { cloud = await cPull(CS.sess); } catch (e) { }
+                const m = mergeSaves(local, cloud); if (m) localStorage.setItem(key, JSON.stringify(m));
+                _hl.apply(self, args); CS.state = 'ok';
+                if (m && JSON.stringify(m) !== JSON.stringify(cloud)) cPush(); cUI();
+            } finally { CS.busy = false; document.querySelectorAll('[onclick="handleLogin()"]').forEach(b => b.disabled = false); }
+        };
+        const _lo = handleLogout; handleLogout = function () { saveUserData(); clearTimeout(CS.timer); cPush(); _lo.apply(this, arguments); CS.sess = null; CS.state = 'off'; cUI(); };
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && CS.sess) { saveUserData(); clearTimeout(CS.timer); cPush(true); } });
+        window.addEventListener('pagehide', () => { if (CS.sess) cPush(true); });
+        // ---- Copia de seguridad manual (funciona siempre, con o sin nube) ----
+        function exportAccount() {
+            if (!currentUserKey || !currentUserKey.startsWith('yefree_account_')) { alert('Inicia sesión con una cuenta para exportar tu copia.'); return; }
+            saveUserData(); const code = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, data: JSON.parse(localStorage.getItem(currentUserKey)) }))));
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = 'yefree-mi-cuenta.yefree'; a.click();
+            if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => { }); cust.toast('💾 Copia descargada (y copiada al portapapeles)');
+        }
+        function importAccount(inp) {
+            const f = inp.files[0]; inp.value = ''; if (!f) return; if (!currentUserKey || !currentUserKey.startsWith('yefree_account_')) { alert('Inicia sesión con una cuenta para importar.'); return; }
+            const r = new FileReader(); r.onload = () => {
+                try {
+                    const j = JSON.parse(decodeURIComponent(escape(atob(r.result.trim())))); if (j.v !== 1 || !j.data || typeof j.data !== 'object') throw 0;
+                    saveUserData(); const local = JSON.parse(localStorage.getItem(currentUserKey)); j.data.savedAt = Date.now() + 1; const m = mergeSaves(local, j.data); m.name = local.name || m.name; m.savedAt = Date.now() + 2; // la copia que importas tiene prioridad
+                    localStorage.setItem(currentUserKey, JSON.stringify(m)); clearMemoryState(player.name); loadUserData(); saveUserData(); cust.render(); cust.toast('📥 Copia importada: monedas e insignias recuperadas');
+                } catch (e) { alert('Ese archivo no es una copia válida de YEFREE.'); }
+            }; r.readAsText(f);
+        }
+        // ==============================================================
+
+        // --- SALAS VISUALMENTE MEJORADAS ESTILO CLUB PENGUIN ---
+        function renderWorld() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const w = canvas.width; const h = canvas.height;
+
+            drawRoomScene(ctx, currentRoom, w, h, animFrameCounter);
+
+            // Jugadores remotos sincronizados
+            Object.values(remotePlayers).forEach(p => {
+                if(p.currentTab === 'mundo' && (p.currentRoom || 'plaza') === currentRoom) { 
+                    renderRemotePet(ctx, p); renderRemoteRobot(ctx, p); 
+                }
+            });
+
+            renderYefito(ctx, activePet.x, activePet.y);
+            renderRobot(ctx, player.x, player.y);
+            renderSpeechBubble(ctx, player.x, player.y, player.speech);
+        }
+
+        function renderIgloo() {
+            const w = iglooCanvas.width; const h = iglooCanvas.height;
+            iglooCtx.clearRect(0, 0, w, h);
+            iglooCtx.fillStyle = '#001b3a'; iglooCtx.fillRect(0, 0, w, h);
+            iglooCtx.fillStyle = '#cceeff'; iglooCtx.strokeStyle = '#003366'; iglooCtx.lineWidth = 6;
+            iglooCtx.beginPath(); iglooCtx.arc(w*0.5, h*0.5, Math.min(w, h)*0.4, 0, Math.PI*2); iglooCtx.fill(); iglooCtx.stroke();
+            cust.drawFurn(iglooCtx, w, h);
+
+            Object.values(remotePlayers).forEach(p => {
+                if(p.currentTab === 'casa' && p.currentIglooHost === currentIglooHost) {
+                    renderRemotePet(iglooCtx, p); renderRemoteRobot(iglooCtx, p);
+                }
+            });
+
+            renderYefito(iglooCtx, player.x - 35, player.y - 15);
+            renderRobot(iglooCtx, player.x, player.y);
+            renderSpeechBubble(iglooCtx, player.x, player.y, player.speech);
+        }
+
+        function renderRobot(context, x, y) {
+            const currentSheet = player.isMoving ? walkSpriteSheet : idleSpriteSheet;
+            const isLoaded = player.isMoving ? walkLoaded : idleLoaded;
+            const size = 75;
+            const [__dx, __dy] = emoteOff(player, true);
+            context.save(); context.translate(x + __dx, y + __dy);
+            if(player.facingLeft) context.scale(-1, 1);
+
+            if(isLoaded && currentSheet.naturalWidth > 0) {
+                const fw = currentSheet.width / SPRITE_COLS; const fh = currentSheet.height / SPRITE_ROWS;
+                context.drawImage(currentSheet, (player.currentFrame % SPRITE_COLS) * fw, Math.floor(player.currentFrame / SPRITE_COLS) * fh, fw, fh, -size/2, -size/2, size, size);
+            } else {
+                context.fillStyle = player.color; context.beginPath(); context.arc(0, 0, 20, 0, Math.PI*2); context.fill();
+            }
+            drawHatAccessory(context, player.hat, 0, -25);
+            context.restore();
+
+            context.fillStyle = '#002244'; context.font = 'bold 12px "Baloo 2", sans-serif'; context.textAlign = 'center';
+            drawNameTag(context, player.name, x, y - 44, player.badge, true); drawEmote(context, x, y, player.emote);
+        }
+
+        function renderRemoteRobot(context, p) {
+            const size = 75;
+            const [__dx, __dy] = emoteOff(p, false);
+            context.save(); context.translate(p.x + __dx, p.y + __dy);
+            const __fl = Math.abs((p.tx == null ? p.x : p.tx) - p.x) > 2.5 ? p.tx < p.x : p.facingLeft; if (__fl) context.scale(-1, 1);
+            const __mv = !!p.mv, __sh = __mv ? walkSpriteSheet : idleSpriteSheet, __ok = __mv ? walkLoaded : idleLoaded, __fr = Math.floor(animFrameCounter / 5) % TOTAL_FRAMES;
+            if (__ok && __sh.naturalWidth > 0) {
+                const fw = __sh.width / SPRITE_COLS; const fh = __sh.height / SPRITE_ROWS;
+                context.drawImage(__sh, (__fr % SPRITE_COLS) * fw, Math.floor(__fr / SPRITE_COLS) * fh, fw, fh, -size/2, -size/2, size, size);
+            } else {
+                context.fillStyle = p.color || '#ffcc00'; context.beginPath(); context.arc(0, 0, 20, 0, Math.PI*2); context.fill();
+            }
+            drawHatAccessory(context, p.hat, 0, -25);
+            context.restore();
+
+            context.fillStyle = '#002244'; context.font = 'bold 12px "Baloo 2", sans-serif'; context.textAlign = 'center';
+            drawNameTag(context, p.name, p.x, p.y - 44, p.badge, false); drawEmote(context, p.x, p.y, p.emote);
+
+            if(p.speech) {
+                renderSpeechBubble(context, p.x, p.y, p.speech);
+            }
+        }
+
+        function renderYefito(context, x, y) {
+            context.save(); context.translate(x, y);
+            if(player.facingLeft) context.scale(-1, 1);
+            const petSize = 55;
+            if (cust.pet && cust.pet.hunger < 20) context.filter = 'grayscale(.85)';
+            if(activePet.aura !== 'none') { context.shadowColor = activePet.aura; context.shadowBlur = 12; }
+            if(yefitoLoaded && yefitoSpriteSheet.naturalWidth > 0) {
+                const fw = yefitoSpriteSheet.width / SPRITE_COLS; const fh = yefitoSpriteSheet.height / SPRITE_ROWS;
+                context.drawImage(yefitoSpriteSheet, (activePet.currentFrame % SPRITE_COLS) * fw, Math.floor(activePet.currentFrame / SPRITE_COLS) * fh, fw, fw, -petSize/2, -petSize/2, petSize, petSize);
+            }
+            drawHatAccessory(context, activePet.hat, 0, -petSize / 2 + 8);
+            context.filter = 'none'; drawPetMood(context, petSize);
+            context.restore();
+        }
+
+        function drawHatAccessory(ctx, hatType, x, y) {
+            ctx.fillStyle = '#ff2244';
+            if(hatType === 'cap') { ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0, false); ctx.fill(); ctx.fillRect(x, y - 2, 18, 4); }
+            else if(hatType === 'tophat') { ctx.fillStyle = '#111'; ctx.fillRect(x - 10, y - 16, 20, 16); ctx.fillRect(x - 14, y, 28, 4); }
+            else if(hatType === 'headphones') { ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 8, 16, Math.PI, 0, false); ctx.stroke(); }
+            else if(hatType === 'glasses') { ctx.fillStyle = '#000'; ctx.fillRect(x - 12, y + 14, 24, 6); }
+        }
+
+        function renderPreview() {
+            previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+            renderYefito(previewCtx, 110, 80); renderRobot(previewCtx, 60, 95);
+        }
+        function renderHomePreview() {
+            homePreviewCtx.clearRect(0, 0, homePreviewCanvas.width, homePreviewCanvas.height);
+            renderYefito(homePreviewCtx, 100, 75); renderRobot(homePreviewCtx, 55, 90);
+        }
+
+        function renderSpeechBubble(context, x, y, text) {
+            if(text) {
+                context.fillStyle = '#ffffff'; context.strokeStyle = '#002244'; context.lineWidth = 2;
+                context.beginPath(); context.roundRect(x - 50, y - 78, 100, 26, 10); context.fill(); context.stroke();
+                context.fillStyle = '#001122'; context.font = 'bold 11px Outfit, sans-serif'; context.textAlign = 'center';
+                context.fillText(text, x, y - 61);
+            }
+        }
+
+        function openProfileModal() { document.getElementById('input-username').value = player.name; document.getElementById('profile-modal').classList.remove('hidden'); }
+        function closeProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); }
+        function saveProfileName() {
+            const newName = document.getElementById('input-username').value.trim();
+            if (newName && !cust.nameOK(newName)) { alert('Ese nombre está reservado.'); return; }
+            if(newName) {
+                player.name = newName; updateDisplays();
+                currentIglooHost = newName; saveUserData();
+            }
+            closeProfileModal();
+        }
+
+        function openCustomizerModal() { document.getElementById('customizer-modal').classList.remove('hidden'); if(fcTutorialStep === 2) { fcTutorialStep = 3; setTimeout(applySpotlightStep, 100); } }
+        function closeCustomizerModal() { document.getElementById('customizer-modal').classList.add('hidden'); if(fcTutorialStep === 3) { fcTutorialStep = 4; setTimeout(applySpotlightStep, 100); } }
+        function saveAndCloseCustomizer() { saveUserData(); closeCustomizerModal(); }
+
+        function setPlayerColor(color) { player.color = color; }
+        function setPlayerHat(hat) { player.hat = hat; }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            ['mundo', 'casa'].forEach(t => { const el = document.getElementById(`view-${t}`); if(el) el.classList.add('hidden'); });
+            const activeEl = document.getElementById(`view-${tab}`); if(activeEl) activeEl.classList.remove('hidden');
+            resizeCanvases();
+        }
+
+        function switchRoom(room) { 
+            currentRoom = room; 
+            switchTab('mundo'); 
+            updateDisplays();
+        }
+
+        function openIglooDirectoryModal() {
+            const container = document.getElementById('igloo-list-container'); container.innerHTML = '';
+            
+            container.innerHTML += `
+                <div class="bg-[#004488] border-2 border-[#002244] p-2.5 rounded-2xl flex justify-between items-center">
+                    <div>
+                        <div class="font-display font-black text-white text-sm">Iglú de ${player.name}</div>
+                        <div class="text-[10px] text-cyan-200">Tu Iglú personal</div>
+                    </div>
+                    <button onclick="teleportToIgloo('${player.name}')" class="cp-button text-[#442200] font-display font-black px-3 py-1 rounded-xl text-xs">Visitar</button>
+                </div>
+            `;
+
+            document.getElementById('igloo-directory-modal').classList.remove('hidden');
+        }
+        function closeIglooDirectoryModal() { document.getElementById('igloo-directory-modal').classList.add('hidden'); }
+
+        function teleportToIgloo(ownerName) {
+            currentIglooHost = ownerName;
+            document.getElementById('igloo-owner-title').innerText = `🏠 Iglú de ${ownerName}`;
+            closeIglooDirectoryModal(); document.getElementById('main-home-menu').classList.add('hidden');
+            switchTab('casa');
+        }
+        function teleportToMyIgloo() { teleportToIgloo(player.name); }
+        function togglePublicIgloo() {
+            isMyIglooPublic = !isMyIglooPublic;
+            document.getElementById('btn-toggle-public').innerText = isMyIglooPublic ? '🌐 Público' : '🔒 Privado';
+        }
+
+        function appendChatMessageUI(name, text) {
+            const container = document.getElementById('chat-messages');
+            if(container) {
+                container.innerHTML += `<div class="leading-snug bg-[#003366] p-2 rounded-xl border border-cyan-500/20"><span class="font-display text-xs font-black text-[#ffcc00]">${name}</span><p class="text-white mt-0.5 text-xs">${text}</p></div>`;
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim(); if(!text) return;
+            player.speech = text; player.speechTimer = 180;
+            appendChatMessageUI(player.name, text);
+            broadcastChatMessage(text);
+            input.value = '';
+            setTimeout(() => { player.speech = ''; }, 4000);
+        }
+
+        function sendMobileChatMessage() {
+            const input = document.getElementById('mobile-chat-input');
+            const text = input.value.trim(); if(!text) return;
+            player.speech = text; player.speechTimer = 180;
+            appendChatMessageUI(player.name, text);
+            broadcastChatMessage(text);
+            input.value = '';
+            setTimeout(() => { player.speech = ''; }, 4000);
+        }
+
+        function toggleEditIgloo() {
+            if(currentIglooHost !== player.name) { alert('Solo puedes editar tu propio iglú.'); return; }
+            isEditingIgloo = !isEditingIgloo;
+            document.getElementById('edit-mode-banner').classList.toggle('hidden', !isEditingIgloo);
+            document.getElementById('btn-edit-igloo').innerText = isEditingIgloo ? '🛑 Cancelar' : '🛠️ Editar';
+        }
+
+        function openFurnitureShop() { document.getElementById('furniture-shop-modal').classList.remove('hidden'); }
+        function closeFurnitureShop() { document.getElementById('furniture-shop-modal').classList.add('hidden'); }
+
+        function buyFurniture(name, emoji, price) {
+            if(coins < price) { alert('¡No tienes suficientes monedas!'); return; }
+            coins -= price; updateDisplays(); closeFurnitureShop();
+            selectedFurnitureToPlace = { name, emoji }; teleportToMyIgloo(); isEditingIgloo = true;
+            document.getElementById('edit-mode-banner').classList.remove('hidden'); saveUserData();
+        }
+
+        function openMapModal() { document.getElementById('map-modal').classList.remove('hidden'); }
+        function closeMapModal() { document.getElementById('map-modal').classList.add('hidden'); }
+
+        window.addEventListener('load', () => { resizeCanvases(); requestAnimationFrame(gameLoop); });
+    </script>
+</body>
+</html>
