@@ -1666,13 +1666,13 @@
         // ===================== CUENTAS EN LA NUBE (Supabase) =====================
         // Para activar la sincronización entre dispositivos pega aquí tu "Project URL" y tu "anon public key"
         // (ver README-nube.md). Si lo dejas vacío, el juego funciona como antes: solo guarda en este navegador.
-        const CLOUD = Object.assign({ url: '', key: '', table: 'yefree_saves' }, window.YEFREE_CLOUD || {});
+        const CLOUD = Object.assign({ url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA', table: 'yefree_saves', domain: 'yefree.users' }, window.YEFREE_CLOUD || {});
         const cloudOn = () => !!(CLOUD.url && CLOUD.key);
         const CS = { sess: null, timer: 0, state: 'off', busy: false };
-        const cHead = tok => ({ 'Content-Type': 'application/json', apikey: CLOUD.key, Authorization: 'Bearer ' + (tok || CLOUD.key) });
+        const cHead = tok => { const h = { 'Content-Type': 'application/json', apikey: CLOUD.key }; if (tok || !CLOUD.key.startsWith('sb_')) h.Authorization = 'Bearer ' + (tok || CLOUD.key); return h; };
         const cBase = () => CLOUD.url.replace(/\/$/, '');
         async function cReq(path, opt) { const r = await fetch(cBase() + path, opt); let j = null; try { j = await r.json(); } catch (e) { } return { ok: r.ok, status: r.status, j }; }
-        const cEmail = raw => raw.includes('@') ? raw.toLowerCase() : raw.toLowerCase().replace(/[^a-z0-9]/g, '_') + '@yefree.users';
+        const cEmail = raw => raw.includes('@') ? raw.toLowerCase() : raw.toLowerCase().replace(/[^a-z0-9]/g, '_') + '@' + CLOUD.domain;
         const cKey = raw => 'yefree_account_' + raw.toLowerCase().replace(/[^a-z0-9]/g, '_');
         function cSet(s) { return { at: s.access_token, rt: s.refresh_token, uid: s.user.id, exp: Date.now() + (s.expires_in || 3600) * 1000 - 60000 }; }
         async function cTok(ss) { if (Date.now() > ss.exp) { const r = await cReq('/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: cHead(), body: JSON.stringify({ refresh_token: ss.rt }) }); if (r.ok) Object.assign(ss, cSet(r.j)); } return ss.at; }
