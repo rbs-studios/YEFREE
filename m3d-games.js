@@ -50,7 +50,7 @@ class Hero {
   constructor(env, world, spawn, yaw = 0) {
     this.env = env; this.w = world; this.p = spawn.clone(); this.v = new THREE.Vector3(); this.r = 0.38; this.h = 1.7;
     this.spawn = spawn.clone(); this.ground = null; this.coyote = 0; this.buf = 0; this.face = 0; this.walk = 0;
-    this.speed = 7.6; this.jump = 11.2; this.grav = 32; this.yaw = yaw; this.pitch = 0.38; this.dist = 8; this.inv = 0; this.locked = false;
+    this.speed = 7.6; this.jump = 11.2; this.grav = 32; this.yaw = yaw; this.pitch = 0.38; this.dist = 8; this.inv = 0; this.locked = false; this.friction = 1; this.invert = 1;
     this.mesh = env.makeRobot(); this.mesh.scale.setScalar(1.7); world.scene.add(this.mesh);
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2; world.scene.add(this.shadow); this.cam = new THREE.Vector3().copy(spawn);
@@ -70,9 +70,9 @@ class Hero {
   update(dt) {
     const E = this.env, I = E.input, W = this.w;
     this.yaw -= I.look.x * 0.0055; this.pitch = clamp(this.pitch + I.look.y * 0.005, -0.05, 1.25); this.dist = clamp(this.dist + I.zoom * 0.01, 3.5, 15); I.look.x = I.look.y = 0; I.zoom = 0;
-    let mx = this.locked ? 0 : I.move.x, mz = this.locked ? 0 : I.move.y; const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
+    let mx = this.locked ? 0 : I.move.x * this.invert, mz = this.locked ? 0 : I.move.y * this.invert; const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), tx = (mx * cy - mz * sy) * this.speed, tz = (-mx * sy - mz * cy) * this.speed;
-    const a = (this.ground ? 75 : 38) * dt; this.v.x = approach(this.v.x, tx, a); this.v.z = approach(this.v.z, tz, a);
+    const a = (this.ground ? 75 : 38) * dt * this.friction; this.v.x = approach(this.v.x, tx, a); this.v.z = approach(this.v.z, tz, a);
     if (I.jumpHit) { this.buf = 0.14; I.jumpHit = false; } this.buf -= dt; this.coyote = this.ground ? 0.1 : this.coyote - dt;
     if (this.buf > 0 && this.coyote > 0 && !this.locked) { this.v.y = this.jump; this.buf = 0; this.coyote = 0; this.ground = null; E.sfx('jump'); }
     this.v.y = Math.max(this.v.y - this.grav * dt, -46);
@@ -415,7 +415,18 @@ function caos(env) {
   hero.mesh.traverse(m => { if (m.material && m.material.color && !m.userData.clonedMat) { m.material = m.material.clone(); m.userData.clonedMat = true; m.userData.baseColor = m.material.color.clone(); } });
   const welcome = label('🎉 MODO CAOS 🎉\nEl admin tiene el control', { w: 7, border: '#ff3df0' }); welcome.position.set(0, 6, 0); W.scene.add(welcome);
 
-  const state = { t: 0, theme: 'party', danger: 0, dangerT: 0, spot: null, pet: null, petGen: 0, petCaught: false, simon: null, vote: null, banner: '', bannerT: 0, warn: '', warnT: 0, disguiseT: 0, giantT: 0, giantMul: 1, frozenT: 0, slowT: 0, flightT: 0 };
+  const state = { t: 0, theme: 'party', danger: 0, dangerT: 0, spot: null, pet: null, petGen: 0, petCaught: false, simon: null, vote: null, banner: '', bannerT: 0, warn: '', warnT: 0, disguiseT: 0, giantT: 0, giantMul: 1, frozenT: 0, slowT: 0, flightT: 0, zeroGT: 0, slipT: 0, invertT: 0, adminGranted: false, adminUntil: 0, lastDirectAt: 0 };
+  // ───── zonas seguras: aquí no te alcanzan la lava, el Ojo, los rayos, los meteoritos ni los efectos "molestos" ─────
+  const SAFE_ZONES = [{ x: HALF * 0.82, z: HALF * 0.82, r: 6 }, { x: -HALF * 0.82, z: -HALF * 0.82, r: 6 }];
+  function inSafeZone(h) { return SAFE_ZONES.some(z => Math.hypot(h.p.x - z.x, h.p.z - z.z) < z.r); }
+  SAFE_ZONES.forEach(z => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(z.r - 0.25, z.r, 40), new THREE.MeshBasicMaterial({ color: 0x4dffa0, transparent: true, opacity: 0.55, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(z.x, 0.06, z.z); W.scene.add(ring);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(z.r - 0.25, 40), new THREE.MeshBasicMaterial({ color: 0x1fae6e, transparent: true, opacity: 0.16, side: THREE.DoubleSide })); disc.rotation.x = -Math.PI / 2; disc.position.set(z.x, 0.05, z.z); W.scene.add(disc);
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4, px = z.x + Math.cos(a) * (z.r - 0.6), pz = z.z + Math.sin(a) * (z.r - 0.6); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 8), toon(0xbfffe0)); pole.position.set(px, 1.3, pz); W.scene.add(pole); }
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(z.r * 0.75, 1.1, 4), new THREE.MeshBasicMaterial({ color: 0x4dffa0, transparent: true, opacity: 0.3 })); roof.position.set(z.x, 2.9, z.z); roof.rotation.y = Math.PI / 4; W.scene.add(roof);
+    const tag = label('🛡️ Zona segura', { w: 3.4 }); tag.position.set(z.x, 3.6, z.z); W.scene.add(tag);
+  });
+  const meteors = [];
   let themeGroup = null;
   function setTheme(id) {
     if (themeGroup) { W.scene.remove(themeGroup); themeGroup = null; }
@@ -464,11 +475,41 @@ function caos(env) {
   function spawnPet(ts) { state.pet = { ts, gen: ++state.petGen }; state.petCaught = false; if (!petMesh) { petMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), new THREE.MeshToonMaterial({ color: 0xffe060, gradientMap: grad(), emissive: 0xffaa00, emissiveIntensity: 0.9 })); W.scene.add(petMesh); } petMesh.visible = true; banner('✨ ¡Mascota dorada suelta! ¡Atrápala!', 3000); }
   function despawnPet() { state.pet = null; if (petMesh) petMesh.visible = false; }
 
+  // ───── lluvia de meteoritos ─────
+  function pickMeteorSpot() { for (let tries = 0; tries < 12; tries++) { const x = (Math.random() - 0.5) * HALF * 1.6, z = (Math.random() - 0.5) * HALF * 1.6; if (!SAFE_ZONES.some(s => Math.hypot(x - s.x, z - s.z) < s.r + 3)) return { x, z }; } return { x: 0, z: 0 }; }
+  function spawnMeteorWave(n) {
+    for (let i = 0; i < (n || 6); i++) {
+      setTimeout0(i * 420 + Math.random() * 300, () => {
+        const { x, z } = pickMeteorSpot();
+        const warnRing = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 24), new THREE.MeshBasicMaterial({ color: 0xff3d1a, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); warnRing.rotation.x = -Math.PI / 2; warnRing.position.set(x, 0.1, z); W.scene.add(warnRing);
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 0), toon(0x5a3d2a)); rock.position.set(x, 34, z); W.scene.add(rock);
+        meteors.push({ rock, warnRing, x, z, vy: -22, t: 0, landed: false });
+      });
+    }
+  }
+  function updateMeteors(dt) {
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i]; m.t += dt; m.warnRing.material.opacity = 0.5 + 0.4 * Math.sin(m.t * 16); m.warnRing.scale.setScalar(1 + 0.08 * Math.sin(m.t * 16));
+      if (!m.landed) {
+        m.rock.position.y += m.vy * dt; m.rock.rotation.x += dt * 3; m.rock.rotation.z += dt * 2.4;
+        if (m.rock.position.y <= 0.9) {
+          m.landed = true; m.rock.position.y = 0.9; env.sfx('boom');
+          if (!hero._boom && !inSafeZone(hero)) { const d = Math.hypot(hero.p.x - m.x, hero.p.z - m.z); if (d < 2.6) blowUp(hero, { x: hero.p.x - m.x, z: hero.p.z - m.z }); }
+          setTimeout0(900, () => { W.scene.remove(m.rock); W.scene.remove(m.warnRing); const idx = meteors.indexOf(m); if (idx >= 0) meteors.splice(idx, 1); });
+        }
+      }
+    }
+  }
   function simonStart(ts, steps) { state.simon = { ts, steps, idx: -1, failed: false }; }
   function simonCurrentIdx(now) { const s = state.simon; if (!s) return -1; return Math.floor((now - s.ts) / 2000); }
 
   function applyEvent(ev) {
     const now = Date.now(); const delay = (ms) => Math.max(0, (ev.ts + ms) - now);
+    // El "sync" periódico viaja con una foto de hace hasta ~2.5s: si mientras tanto ya llegó (o está por
+    // llegar en este mismo lote) un comando directo más nuevo, ese sync está desactualizado y lo ignoramos
+    // entero — así nunca pisa por accidente algo que el admin acaba de cambiar.
+    if (ev.id === 'sync') { if (ev.ts && ev.ts < state.lastDirectAt) return; }
+    else state.lastDirectAt = Math.max(state.lastDirectAt || 0, ev.ts || now);
     switch (ev.id) {
       case 'coinRain': banner('🪙 ¡Lluvia de monedas!', 2200); env.sfx('coin'); spawnCoins(28); coinsGot = 0; coinCap = 18; break;
       case 'lavaFloor': warn('🌋 ¡El suelo se va a poner peligroso!', 2000); state.dangerT = delay(2000) / 1000 + 22; state.dangerStart = true; break;
@@ -479,7 +520,33 @@ function caos(env) {
       case 'giantOff': state.giantT = 0; state.giantMul = 1; hero.mesh.scale.setScalar(1.7); hero.speed = 7.6; break;
       case 'freeze': warn('🥶 ¡Se va a congelar todo!', 1200); setTimeout0(delay(1200), () => { hero.locked = true; banner('🥶 ¡Congelado!', 2000); }); state.frozenT = state.t + delay(1200) / 1000 + 4; break;
       case 'freezeOff': state.frozenT = 0; hero.locked = false; break;
-      case 'lightning': { const zones = ev.zones || [[0, 0]]; warn('⚡ ¡Rayos en camino!', 1600); setTimeout0(delay(1600), () => { env.sfx('boom'); zones.forEach(([zx, zz]) => { if (Math.hypot(hero.p.x - zx, hero.p.z - zz) < 3.2) { if (hero.locked && state.frozenT > state.t) blowUp(hero); else blowUp(hero, { x: hero.p.x - zx, z: hero.p.z - zz }); } }); }); break; }
+      case 'lightning': { const zones = ev.zones || [[0, 0]]; warn('⚡ ¡Rayos en camino!', 1600); setTimeout0(delay(1600), () => { env.sfx('boom'); if (inSafeZone(hero)) return; zones.forEach(([zx, zz]) => { if (Math.hypot(hero.p.x - zx, hero.p.z - zz) < 3.2) { if (hero.locked && state.frozenT > state.t) blowUp(hero); else blowUp(hero, { x: hero.p.x - zx, z: hero.p.z - zz }); } }); }); break; }
+      case 'zeroG': warn('🌌 ¡Gravedad cero en camino!', 1200); setTimeout0(delay(1200), () => { hero.grav = 4; banner('🌌 ¡Gravedad cero! Flotas con cada salto', 2400); }); state.zeroGT = state.t + delay(1200) / 1000 + 11; break;
+      case 'zeroGOff': state.zeroGT = 0; if (!(state.flightT && state.t < state.flightT)) hero.grav = 32; break;
+      case 'slippery': warn('🧊 ¡El suelo se va a poner resbaladizo!', 1000); setTimeout0(delay(1000), () => { hero.friction = 0.1; banner('🧊 ¡Piso resbaladizo!', 2000); }); state.slipT = state.t + delay(1000) / 1000 + 10; break;
+      case 'slipperyOff': state.slipT = 0; hero.friction = 1; break;
+      case 'invertControls': warn('🔄 ¡Van a invertir tus controles!', 1000); setTimeout0(delay(1000), () => { hero.invert = -1; banner('🔄 ¡Controles invertidos!', 2000); }); state.invertT = state.t + delay(1000) / 1000 + 9; break;
+      case 'invertControlsOff': state.invertT = 0; hero.invert = 1; break;
+      case 'meteorRain': warn('☄️ ¡Lluvia de meteoritos!', 1600); setTimeout0(delay(1600), () => { banner('☄️ ¡Cuidado arriba!', 2600); spawnMeteorWave(6); }); break;
+      case 'sync': {
+        // "Ponerse al día": el sync SOLO enciende efectos que estén activos globalmente y que a este
+        // cliente (recién unido o recién reiniciado) le falten — nunca los apaga. Así, si un sync algo
+        // desfasado llega justo después de un comando directo más reciente (ej. el admin acaba de activar
+        // algo), nunca lo cancela por error; lo que sí se apaga, se apaga siempre por su propio comando
+        // directo (xxxOff) o porque su temporizador expira solo.
+        const adopt = (flag, onFn, curActive) => { if (flag && !curActive) onFn(); };
+        if (ev.theme && ev.theme !== state.theme) setTheme(ev.theme);
+        adopt(ev.flight, () => { hero.grav = 0; state.flightT = state.t + 16; }, !!(state.flightT && state.t < state.flightT));
+        adopt(!!ev.giant, () => { state.giantMul = ev.giant === 'tiny' ? 0.5 : 3.2; hero.mesh.scale.setScalar(1.7 * state.giantMul); hero.speed = 7.6 / state.giantMul; state.giantT = state.t + 16; }, !!(state.giantT && state.t < state.giantT));
+        adopt(ev.freeze, () => { hero.locked = true; state.frozenT = state.t + 16; }, !!(state.frozenT && state.t < state.frozenT));
+        adopt(ev.slowmo, () => { state.slowT = state.t + 16; }, !!(state.slowT && state.t < state.slowT));
+        adopt(ev.disguise, () => { recolorDisguise(true); state.disguiseT = state.t + 16; }, !!(state.disguiseT && state.t < state.disguiseT));
+        adopt(ev.lava, () => { state.dangerStart = true; state.dangerT = 22; }, !!state.dangerStart);
+        adopt(ev.zeroG, () => { hero.grav = 4; state.zeroGT = state.t + 16; }, !!(state.zeroGT && state.t < state.zeroGT));
+        adopt(ev.slippery, () => { hero.friction = 0.1; state.slipT = state.t + 16; }, !!(state.slipT && state.t < state.slipT));
+        adopt(ev.invert, () => { hero.invert = -1; state.invertT = state.t + 16; }, !!(state.invertT && state.t < state.invertT));
+        break;
+      }
       case 'slowmo': warn('🐌 ¡Cámara lenta!', 1000); setTimeout0(delay(1000), () => banner('🐌 Cámara lenta', 1800)); state.slowT = state.t + delay(1000) / 1000 + 7; break;
       case 'slowmoOff': state.slowT = 0; break;
       case 'disguise': setTimeout0(delay(600), () => { recolorDisguise(true); banner('🎭 ¡Disfraz al azar!', 2000); }); state.disguiseT = state.t + delay(600) / 1000 + 9; break;
@@ -490,8 +557,8 @@ function caos(env) {
       case 'goldenPet': spawnPet(ev.ts); break;
       case 'petCaught': if (state.pet && state.pet.gen === ev.gen && !state.petCaught) { state.petCaught = true; despawnPet(); banner('✨ ¡' + (ev.n || '?') + ' atrapó la mascota dorada!', 2600); if (ev.i === env.chaos.pid) env.reward(80); } break;
       case 'simon': simonStart(ev.ts, ev.steps); break;
-      case 'boom': blowUp(hero); banner('💥 ¡El admin te hizo explotar!', 1800); break;
-      case 'boomAll': blowUp(hero); banner('💥 ¡BOOM! El admin activó el caos total', 2000); break;
+      case 'boom': if (!inSafeZone(hero)) blowUp(hero); banner('💥 ¡El admin te hizo explotar!', 1800); break;
+      case 'boomAll': if (!inSafeZone(hero)) blowUp(hero); banner('💥 ¡BOOM! El admin activó el caos total', 2000); break;
       case 'vote': state.vote = { ts: ev.ts, opts: ev.opts, picks: {} }; break;
       case 'votePick': if (state.vote && ev.ts === state.vote.ts) state.vote.picks[ev.i] = ev.pick; break;
       case 'theme': setTheme(ev.theme || 'party'); break;
@@ -517,8 +584,11 @@ function caos(env) {
 
       if (state.dangerStart) { state.dangerT -= dt; state.danger = clamp(1 - state.dangerT / 22, 0, 1); if (state.dangerT <= 0) { state.dangerStart = false; state.danger = 0; } }
       floorMat.uniforms.uDanger.value = state.danger;
-      if (state.danger > 0.02 && !hero._boom) { const r = Math.hypot(hero.p.x, hero.p.z), safeR = ARENA_R * Math.max(0.12, 1 - state.danger); if (r > safeR) { hero._outT = (hero._outT || 0) + dt; if (hero._outT > 1.1) blowUp(hero); } else hero._outT = 0; }
-      if (state.flightT && state.t > state.flightT) { hero.grav = 32; state.flightT = 0; }
+      if (state.danger > 0.02 && !hero._boom && !inSafeZone(hero)) { const r = Math.hypot(hero.p.x, hero.p.z), safeR = ARENA_R * Math.max(0.12, 1 - state.danger); if (r > safeR) { hero._outT = (hero._outT || 0) + dt; if (hero._outT > 1.1) blowUp(hero); } else hero._outT = 0; } else hero._outT = 0;
+      if (state.flightT && state.t > state.flightT) { state.flightT = 0; if (!(state.zeroGT && state.t < state.zeroGT)) hero.grav = 32; }
+      if (state.zeroGT && state.t > state.zeroGT) { state.zeroGT = 0; if (!(state.flightT && state.t < state.flightT)) hero.grav = 32; }
+      if (state.slipT && state.t > state.slipT) { state.slipT = 0; hero.friction = 1; }
+      if (state.invertT && state.t > state.invertT) { state.invertT = 0; hero.invert = 1; }
       if (state.giantT && state.t > state.giantT) { state.giantMul = 1; hero.mesh.scale.setScalar(1.7); hero.speed = 7.6; state.giantT = 0; }
       if (state.frozenT && state.t > state.frozenT) { hero.locked = false; state.frozenT = 0; }
       if (state.disguiseT && state.t > state.disguiseT) { recolorDisguise(false); state.disguiseT = 0; }
@@ -526,11 +596,15 @@ function caos(env) {
       const inJump = env.input.jumpHit, inX = env.input.move.x, inY = env.input.move.y, inJumpHeld = !!env.input.jumpHeld; // capturar antes de que Hero los consuma, para Simón Dice y vuelo
 
       if (state.flightT && state.t < state.flightT && !hero._boom) hero.v.y = approach(hero.v.y, inJumpHeld ? 9.5 : -1.6, dt * 22);
-      if (!hero._boom) hero.update(dt * slow); stepBoom(hero, dt, env);
-      updateCoins(dt);
+      hero.update(dt * slow); stepBoom(hero, dt, env); // ¡OJO! hero.update() SIEMPRE debe llamarse (incluso durante una explosión): ahí vive toda la física (gravedad, suelo, cámara). Si se salta, el jugador queda congelado para siempre girando en el aire.
+      updateCoins(dt); updateMeteors(dt);
       if (hero.p.y < -10 && !hero._boom) blowUp(hero);
 
-      if (state.spot) { const d = Math.hypot(hero.p.x - state.spot.x, hero.p.z - state.spot.z); if (d < 3.6 && !hero._boom) { hero._spotT = (hero._spotT || 0) + dt; if (hero._spotT > 3) { blowUp(hero); hero._spotT = 0; banner('👁️ ¡El Ojo del Admin te atrapó!', 2000); } } else hero._spotT = 0; }
+      if (state.spot && !inSafeZone(hero)) { const d = Math.hypot(hero.p.x - state.spot.x, hero.p.z - state.spot.z); if (d < 3.6 && !hero._boom) { hero._spotT = (hero._spotT || 0) + dt; if (hero._spotT > 3) { blowUp(hero); hero._spotT = 0; banner('👁️ ¡El Ojo del Admin te atrapó!', 2000); } } else hero._spotT = 0; } else hero._spotT = 0;
+
+      // ───── Admin por 60 segundos: sobrevive la fiesta un rato y gana un mini-panel propio ─────
+      if (!state.adminGranted && state.t > 75) { state.adminGranted = true; state.adminUntil = state.t + 60; banner('🎖️ ¡ADMIN POR 60 SEGUNDOS! Mira tu mini-panel', 3200); env.reward(40); env.sfx('win'); }
+      if (state.adminUntil && state.t > state.adminUntil) state.adminUntil = 0;
 
       if (state.pet) { const p = goldenPetPos((Date.now() - state.pet.ts) / 1000); if (petMesh) { petMesh.position.copy(p); petMesh.rotation.y += dt * 3; petMesh.position.y += Math.sin(state.t * 4) * 0.15; } if (!state.petCaught && !hero._boom && petMesh && hero.p.distanceTo(p) < 1.6) { state.petCaught = true; env.chaos.send({ id: 'petCaught', gen: state.pet.gen, i: env.chaos.pid, n: env.chaos.name || '?' }); } }
 
@@ -567,6 +641,10 @@ function caos(env) {
         disguise: !!(state.disguiseT && state.t < state.disguiseT),
         lava: !!state.dangerStart,
         eye: !!state.spot,
+        zeroG: !!(state.zeroGT && state.t < state.zeroGT),
+        slippery: !!(state.slipT && state.t < state.slipT),
+        invert: !!(state.invertT && state.t < state.invertT),
+        tempAdmin: state.adminUntil ? Math.max(0, Math.ceil(state.adminUntil - state.t)) : 0,
         peers: Object.keys(peers).length + 1
       };
     },

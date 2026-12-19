@@ -160,6 +160,10 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 #chaos-chat-form{display:flex;gap:6px}
 #chaos-chat-form input{flex:1;min-width:0;background:#1a1c1eee;border:1px solid var(--line);border-radius:20px;padding:7px 12px;color:#fff;font:inherit;font-size:12px}
 #chaos-chat-form button{width:32px;height:32px;border-radius:50%;background:var(--green);border:0;font-size:14px;flex:none}
+#mini-admin{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:23;background:#1c1420ee;border:1px solid #ffd54d88;border-radius:14px;padding:8px 10px;text-align:center;backdrop-filter:blur(6px)}
+.ma-t{font-size:12px;color:#ffd54d;font-weight:700;margin-bottom:6px}
+.ma-grid{display:flex;gap:6px}
+.ma-grid button{width:34px;height:34px;border-radius:50%;background:#2a2230;border:1px solid #ffd54d55;font-size:16px;cursor:pointer}
 #chaos-vote{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:26;background:#121316ee;border:1px solid #ffe06088;border-radius:14px;padding:14px;text-align:center;box-shadow:0 10px 30px #000a}
 .cv-t{font-weight:900;color:#ffe060;margin-bottom:8px}
 .cv-row{display:flex;gap:8px}
@@ -221,7 +225,10 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
         <button data-ev="freeze">🥶 Congelar</button><button data-ev="lightning">⚡ Rayos</button><button data-ev="slowmo">🐌 Cám. lenta</button>
         <button data-ev="disguise">🎭 Disfraz</button><button data-ev="mixTeleport">🌀 Teleport</button><button data-ev="goldenPet">✨ Mascota</button>
         <button data-ev="simon">🔁 Simón Dice</button><button data-ev="vote">🗳️ Votación</button><button data-ev="boomAll" class="danger">💥 Explota a todos</button>
+        <button data-ev="zeroG">🌌 Gravedad cero</button><button data-ev="slippery">🧊 Piso resbaladizo</button><button data-ev="invertControls">🔄 Invertir controles</button>
+        <button data-ev="meteorRain">☄️ Meteoritos</button>
       </div>
+      <p class="dj-sm">🛡️ Las zonas verdes del mapa son zonas seguras: ahí no afectan la lava, el Ojo, los rayos ni los meteoritos.</p>
       <p class="dj-sm">👁️ Ojo del Admin — arrastra para mover el foco</p>
       <div id="dj-eye-pad"></div>
       <button id="dj-eye-off">Apagar el ojo</button>
@@ -235,12 +242,19 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
       <form id="chaos-chat-form"><input id="chaos-chat-input" maxlength="140" placeholder="Escribe a la fiesta…" autocomplete="off"><button type="submit">➤</button></form>
     </div>
   </div>
+  <div id="mini-admin" class="hide">
+    <div class="ma-t">🎖️ ¡Eres Admin por <span id="ma-sec">60</span>s!</div>
+    <div class="ma-grid">
+      <button data-mev="coinRain">🪙</button><button data-mev="giant">🦣</button><button data-mev="tiny">🐜</button><button data-mev="disguise">🎭</button><button data-mev="mixTeleport">🌀</button>
+    </div>
+  </div>
 </div>
 <div id="chaos-roomfind" class="over hide" style="z-index:28">
   <div class="dlg" style="max-width:320px">
     <h2>🎉 Entrando a la fiesta…</h2>
-    <div class="sm" style="margin-bottom:10px">Te ponemos en una sala con otros jugadores (máximo 12, lo ideal son 6).</div>
-    <input id="crf-input" placeholder="¿Buscas a un amigo? Escribe su nombre (opcional)" style="width:100%;margin-bottom:10px;box-sizing:border-box;background:#1a1c1e;border:1px solid var(--line);border-radius:8px;padding:9px;color:#fff;font:inherit">
+    <div class="sm" style="margin-bottom:10px">Te ponemos en una sala con otros jugadores (máximo 12, lo ideal son 6). Si ya hay gente, te unimos casi al instante.</div>
+    <input id="crf-input" placeholder="¿Buscas a un amigo? Escribe su nombre…" style="width:100%;margin-bottom:10px;box-sizing:border-box;background:#1a1c1e;border:1px solid var(--line);border-radius:8px;padding:9px;color:#fff;font:inherit">
+    <div class="sm" style="margin-bottom:10px;opacity:.7">Mientras escribes, no te sacamos de aquí — presiona Enter o el botón cuando termines.</div>
     <button class="pbtn" id="crf-go">Entrar ahora</button>
   </div>
 </div>
@@ -256,10 +270,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.20-c';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.20-d';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.20-c';
+const M3D_VERSION = '2026.12.20-d';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -431,26 +445,41 @@ function decideRoom(heard, friendName) {
   if (best) return best;
   return 'r' + Math.floor(1000 + Math.random() * 9000);
 }
+let crfTyping = false, crfAutoFired = false, crfFinish = null, crfInited = false;
+function crfInitOnce() {
+  if (crfInited) return; crfInited = true;
+  const inp = $('crf-input');
+  inp.addEventListener('input', () => { crfTyping = inp.value.trim().length > 0; });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (crfFinish) crfFinish(inp.value.trim()); } });
+  $('crf-go').onclick = () => { if (crfFinish) crfFinish(inp.value.trim()); };
+}
 function enterChaos(g) {
+  crfInitOnce();
   $('crf-input').value = ''; $('chaos-roomfind').classList.remove('hide');
-  chaosScanHeard = {};
+  chaosScanHeard = {}; crfTyping = false; crfAutoFired = false;
   chaosScanMsgFn = (t, p) => {
     if (!t.startsWith(CHAOS_POS_BASE)) return;
     const room = t.slice(CHAOS_POS_BASE.length);
-    try { const d = JSON.parse(p.toString()); if (d.i === PID) return; const r = chaosScanHeard[room] || (chaosScanHeard[room] = {}); r[d.i] = { n: d.n || '?', ts: Date.now() }; } catch (e) { }
+    try {
+      const d = JSON.parse(p.toString()); if (d.i === PID) return;
+      const r = chaosScanHeard[room] || (chaosScanHeard[room] = {}); r[d.i] = { n: d.n || '?', ts: Date.now() };
+      // si ya hay gente en una sala con cupo y no estás escribiendo un nombre, te conecta ahí casi al instante
+      if (!crfAutoFired && !crfTyping) { const occ = Object.keys(chaosScanHeard[room]).length; if (occ >= 1 && occ < 12) { crfAutoFired = true; setTimeout(() => { if (!crfTyping && crfFinish) crfFinish(''); }, 220); } }
+    } catch (e) { }
   };
   if (mq) { mq.on('message', chaosScanMsgFn); try { mq.subscribe(CHAOS_POS_WILD, { qos: 0 }); } catch (e) { } }
-  const finish = (friendName) => {
+  crfFinish = (friendName) => {
     if (!chaosScanHeard) return;
     if (mq) { try { mq.removeListener('message', chaosScanMsgFn); } catch (e) { } try { mq.unsubscribe(CHAOS_POS_WILD); } catch (e) { } }
     clearTimeout(chaosScanTimer);
-    const heard = chaosScanHeard; chaosScanHeard = null;
+    const heard = chaosScanHeard; chaosScanHeard = null; crfFinish = null;
     $('chaos-roomfind').classList.add('hide');
     enterRoom(decideRoom(heard, friendName));
     finishLaunch(g);
   };
-  $('crf-go').onclick = () => finish($('crf-input').value.trim());
-  chaosScanTimer = setTimeout(() => finish(''), 1300);
+  // si nadie está en la fiesta (y no estás escribiendo un nombre), crea una sala nueva sin hacerte esperar de más
+  chaosScanTimer = setTimeout(() => { if (!crfTyping && crfFinish) crfFinish(''); }, 2600);
+  setTimeout(() => { const el = $('crf-input'); if (el) el.focus(); }, 60);
 }
 function presIn(gid) { let n = myGame === gid ? 1 : 0; for (const k in PRES) if (PRES[k].g === gid) n++; return n; }
 function presUI() {
@@ -699,10 +728,12 @@ function djInit() {
   $('dj-min').onclick = djToggleMin;
   $('dj-play').onclick = () => {
     const sel = $('dj-song'), file = sel.value, opt = sel.selectedOptions[0], theme = (opt && opt.dataset.theme) || 'party', startedAt = Date.now();
+    djLastActionAt = Date.now();
     chaosSend({ cmd: 'music', id: 'music', song: file, startedAt }); playDjSong(file, startedAt); chaosSend({ id: 'theme', theme });
   };
-  $('dj-stop').onclick = () => { chaosSend({ id: 'musicStop' }); djAudio.pause(); };
+  $('dj-stop').onclick = () => { djLastActionAt = Date.now(); chaosSend({ id: 'musicStop' }); djAudio.pause(); };
   document.querySelectorAll('#dj-panel [data-ev]').forEach(b => b.onclick = () => {
+    djLastActionAt = Date.now();
     const id = b.dataset.ev;
     if (id === 'giant') chaosSend({ id: 'giant', v: 'giant' });
     else if (id === 'tiny') chaosSend({ id: 'giant', v: 'tiny' });
@@ -719,28 +750,56 @@ function djInit() {
 }
 let djReady = false; function djInitOnce() { if (djReady) return; djReady = true; djInit(); }
 function setupChaosExtras() {
-  djInitOnce();
+  djInitOnce(); miniAdminInitOnce();
   if (!matchMedia('(pointer:coarse)').matches) {
     try { const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(cur.scene, cur.camera)); const bloom = new UnrealBloomPass(new THREE.Vector2(VW, VH), 0.32, 0.5, 0.4); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.setSize(VW, VH); cur.composer = composer; } catch (e) { console.warn('Mejoras visuales no disponibles:', e); }
   }
   clearInterval(djActiveT); djActiveT = setInterval(djUpdateActive, 700);
+  clearInterval(djSyncT);
+  if (user.own) djSyncT = setInterval(() => {
+    if (!cur || !curGame || curGame.id !== 'caos' || typeof cur.status !== 'function') return;
+    // si el propio admin acaba de mandar un comando, su eco de vuelta (MQTT) puede tardar un instante en
+    // reflejarse en su propio estado local; si el sync se dispara justo en ese hueco, mandaría una foto
+    // vieja. Nos saltamos este ciclo para no pisar lo que el admin acaba de activar.
+    if (Date.now() - djLastActionAt < 1500) return;
+    const s = cur.status();
+    chaosSend({ id: 'sync', theme: s.theme, flight: s.flight, giant: s.giant, freeze: s.freeze, slowmo: s.slowmo, disguise: s.disguise, lava: s.lava, zeroG: s.zeroG, slippery: s.slippery, invert: s.invert });
+  }, 2500);
 }
-function teardownChaosExtras() { djAudio.pause(); leaveRoom(); chaosChatSetVisible(false); clearInterval(djActiveT); const el = $('dj-active'); if (el) el.innerHTML = ''; }
-let djActiveT = null;
+function teardownChaosExtras() { djAudio.pause(); leaveRoom(); chaosChatSetVisible(false); clearInterval(djActiveT); clearInterval(djSyncT); const el = $('dj-active'); if (el) el.innerHTML = ''; const ma = $('mini-admin'); if (ma) ma.classList.add('hide'); }
+let djActiveT = null, djSyncT = null, djLastActionAt = 0;
 function djUpdateActive() {
-  const el = $('dj-active'); if (!el) return;
-  if (!cur || !curGame || curGame.id !== 'caos' || typeof cur.status !== 'function') { el.innerHTML = ''; return; }
-  const s = cur.status(), chips = [];
-  if (s.flight) chips.push(['🕊️ Vuelo', 'flightOff']);
-  if (s.giant === 'giant') chips.push(['🦣 Gigante', 'giantOff']);
-  if (s.giant === 'tiny') chips.push(['🐜 Diminuto', 'giantOff']);
-  if (s.freeze) chips.push(['🥶 Congelado', 'freezeOff']);
-  if (s.slowmo) chips.push(['🐌 Cám. lenta', 'slowmoOff']);
-  if (s.disguise) chips.push(['🎭 Disfraz', 'disguiseOff']);
-  if (s.lava) chips.push(['🌋 Lava', 'lavaOff']);
-  if (s.eye) chips.push(['👁️ Ojo activo', 'eyeOff']);
-  el.innerHTML = chips.length ? chips.map(([label, off]) => '<span class="dj-chip">' + esc(label) + '<button data-off="' + off + '">✕</button></span>').join('') : '<span class="dj-sm" style="margin:0">Ninguno por ahora.</span>';
-  el.querySelectorAll('[data-off]').forEach(b => b.onclick = () => chaosSend({ id: b.dataset.off }));
+  const el = $('dj-active');
+  if (!cur || !curGame || curGame.id !== 'caos' || typeof cur.status !== 'function') { if (el) el.innerHTML = ''; const ma0 = $('mini-admin'); if (ma0) ma0.classList.add('hide'); return; }
+  const s = cur.status();
+  if (el) {
+    const chips = [];
+    if (s.flight) chips.push(['🕊️ Vuelo', 'flightOff']);
+    if (s.giant === 'giant') chips.push(['🦣 Gigante', 'giantOff']);
+    if (s.giant === 'tiny') chips.push(['🐜 Diminuto', 'giantOff']);
+    if (s.freeze) chips.push(['🥶 Congelado', 'freezeOff']);
+    if (s.slowmo) chips.push(['🐌 Cám. lenta', 'slowmoOff']);
+    if (s.disguise) chips.push(['🎭 Disfraz', 'disguiseOff']);
+    if (s.lava) chips.push(['🌋 Lava', 'lavaOff']);
+    if (s.eye) chips.push(['👁️ Ojo activo', 'eyeOff']);
+    if (s.zeroG) chips.push(['🌌 Gravedad cero', 'zeroGOff']);
+    if (s.slippery) chips.push(['🧊 Resbaladizo', 'slipperyOff']);
+    if (s.invert) chips.push(['🔄 Controles invertidos', 'invertControlsOff']);
+    el.innerHTML = chips.length ? chips.map(([label, off]) => '<span class="dj-chip">' + esc(label) + '<button data-off="' + off + '">✕</button></span>').join('') : '<span class="dj-sm" style="margin:0">Ninguno por ahora.</span>';
+    el.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { djLastActionAt = Date.now(); chaosSend({ id: b.dataset.off }); });
+  }
+  const ma = $('mini-admin');
+  if (ma) { if (s.tempAdmin > 0) { ma.classList.remove('hide'); const se = $('ma-sec'); if (se) se.textContent = s.tempAdmin; } else ma.classList.add('hide'); }
+}
+let maReady = false;
+function miniAdminInitOnce() {
+  if (maReady) return; maReady = true;
+  document.querySelectorAll('#mini-admin [data-mev]').forEach(b => b.onclick = () => {
+    const id = b.dataset.mev;
+    if (id === 'giant') chaosSend({ id: 'giant', v: 'giant' });
+    else if (id === 'tiny') chaosSend({ id: 'giant', v: 'tiny' });
+    else chaosSend({ id });
+  });
 }
 // ───────── Modo Caos: chat de texto (por sala) ─────────
 function chaosChatSetVisible(v) { const el = $('chaos-chat'); if (!el) return; el.classList.toggle('hide', !v); if (v) $('chaos-chat-log').innerHTML = ''; }
