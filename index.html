@@ -1871,7 +1871,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.20-c';
+        const GAME_VERSION = '2026.12.20-d';
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: {}, live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2500,6 +2500,15 @@
                 '👥 Las salas del Modo Caos ahora son de hasta 12 jugadores (ideal 6), con opción de unirte a la sala de un amigo.',
                 '💬 Nuevo chat de texto dentro del Modo Caos.',
                 '✨ Brillo del Modo Caos reducido para que se vea más limpio.'
+            ],
+            '2026.12.20-d': [
+                '🛠️ Arreglado: si un cangrejo te golpeaba, el personaje se quedaba congelado girando para siempre. Ya no.',
+                '🛠️ Arreglado: la pantalla de "buscando sala" ya no se cierra sola mientras escribes el nombre de tu amigo.',
+                '⚡ Si ya hay gente en una fiesta, ahora te conecta con ellos casi al instante en vez de hacerte esperar.',
+                '🛠️ Arreglado: si reiniciabas, los eventos del admin que estaban activos (vuelo, gigante, tema, etc.) ya no desaparecían para ti — se vuelven a sincronizar solos en segundos.',
+                '🛡️ Nuevas zonas seguras en el mapa: ahí no te afectan la lava, el Ojo, los rayos ni los meteoritos.',
+                '🌌 Nuevos eventos del admin: Gravedad cero, Piso resbaladizo, Invertir controles y Lluvia de meteoritos.',
+                '🎖️ Nuevo: "Admin por 60 segundos" — sobrevive lo suficiente en el Modo Caos y te ganas un mini-panel propio para hacerle travesuras (buenas) a los demás.'
             ]
         };
         function whatsnewCheck() {
