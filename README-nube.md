@@ -1,0 +1,299 @@
+# Guardar tu cuenta en la nube (Supabase) — 5 minutos
+
+Sin esto, YEFREE guarda tu progreso solo en el navegador de cada computador.
+Con esto, inicias sesión en cualquier dispositivo y tienes tus monedas, insignias, compras y amigos.
+
+## 1. Crea el proyecto (gratis)
+1. Entra a https://supabase.com y crea una cuenta.
+2. **New project** → ponle un nombre (ej. `yefree`), una contraseña de base de datos y una región cercana.
+
+## 2. Crea la tabla de guardados
+En el menú **SQL Editor → New query**, pega esto y pulsa **Run**:
+
+```sql
+create table if not exists public.yefree_saves (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+-- Desde 2026 Supabase NO da permisos automáticos a las tablas nuevas: hay que concederlos
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.yefree_saves to authenticated;
+-- Seguridad: cada persona solo ve y escribe SU fila
+alter table public.yefree_saves enable row level security;
+drop policy if exists "own select" on public.yefree_saves;
+drop policy if exists "own insert" on public.yefree_saves;
+drop policy if exists "own update" on public.yefree_saves;
+create policy "own select" on public.yefree_saves for select using (auth.uid() = user_id);
+create policy "own insert" on public.yefree_saves for insert with check (auth.uid() = user_id);
+create policy "own update" on public.yefree_saves for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+```
+
+Se puede ejecutar varias veces sin error. La tabla se llama `yefree_saves`; si prefieres otro nombre, cámbialo en el SQL y en `table:` dentro de `const CLOUD` del juego.
+
+## 3. Desactiva la confirmación por correo
+**Authentication → Sign In / Providers → Email** → apaga **Confirm email** y guarda.
+(Si no, las cuentas nuevas no podrán entrar, porque los usuarios sin correo usan uno interno.)
+
+## 4. Copia tus dos datos
+**Project Settings → API**:
+- **Project URL** (algo como `https://abcdefgh.supabase.co`)
+- **anon public** key (la clave larga marcada como `anon` `public`)
+
+⚠️ Usa SIEMPRE la `anon`. Nunca pegues la `service_role`: esa es secreta.
+La `anon` puede ser pública porque las reglas del paso 2 solo dejan a cada persona leer y escribir SU guardado.
+
+## 5. Pégalos en el juego
+Abre `yefree-salas-mejoradas.html`, busca `const CLOUD` y rellena:
+
+```js
+const CLOUD = Object.assign({ url: 'https://TU-PROYECTO.supabase.co', key: 'TU_CLAVE_ANON', table: 'yefree_saves' }, window.YEFREE_CLOUD || {});
+```
+
+Sube el archivo a GitHub y listo.
+
+## Cómo se usa
+- La **primera vez** inicia sesión en el dispositivo donde YA tienes tu progreso: eso crea tu cuenta en la nube y sube tus datos.
+- Luego, en cualquier otro dispositivo, escribe **el mismo usuario o correo** y la misma contraseña.
+- Si te equivocas de contraseña, el juego te lo dice (antes cualquiera podía entrar con cualquier clave).
+- No juegues con la misma cuenta en dos dispositivos a la vez: gana el último que guarda.
+
+## Si no se guarda: usa «🔍 Probar la nube»
+Inicia sesión con tu cuenta, abre **Perfil → 🔍 Probar la nube**. Te dice con ✅/❌ cuál paso falla:
+- **"Confirm email" ENCENDIDO** → apágalo en Authentication → Providers → Email.
+- **No existe la tabla** → ejecuta el SQL de arriba (SQL Editor → Run).
+- **Faltan los PERMISOS (GRANT)** → ejecuta el SQL completo: desde 2026 Supabase no da permisos a las tablas nuevas.
+- **Las políticas RLS bloquean** → comprueba que las 3 políticas existan y que ejecutaste el SQL en el mismo proyecto que la URL del juego.
+- **Supabase rechazó la clave** → revisa que pegaste la clave `anon` y la URL de tu proyecto.
+
+Otros motivos frecuentes:
+- **Escribiste distinto el usuario** en cada dispositivo (en Perfil se ve "Cuenta en la nube: …"; debe ser idéntica).
+- **El navegador guardó la versión vieja de la página**: recarga con Ctrl+F5 (en el celular, borra la caché del sitio).
+- Si ya habías creado la cuenta vacía en otro dispositivo, no pasa nada: el juego se queda con el guardado que tenga **más progreso**.
+
+---
+
+# 🛠️ Panel de administrador — guía paso a paso (Supabase)
+
+> Lo que publiques se guarda en Supabase y **lo comprueba el servidor**: solo tu cuenta de administrador puede escribir; los demás solo leen.
+
+## Antes de empezar
+- Ya debes tener funcionando la nube (tabla `yefree_saves`). Si en Perfil → «🔍 Probar la nube» sale todo ✅, estás listo.
+- Abre https://supabase.com/dashboard e inicia sesión. Entra a tu proyecto (el de la URL `…pcllhvfmqyeiuonubbqh…`).
+
+## PASO A — Crear las tablas y los permisos (una sola vez)
+1. En el menú de la izquierda pulsa **SQL Editor** (icono `</>`).
+2. Pulsa **New query** (arriba a la izquierda).
+3. Borra lo que haya y **pega TODO** este bloque:
+
+```sql
+create table if not exists public.yefree_global (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.yefree_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+grant usage on schema public to anon, authenticated;
+grant select on table public.yefree_global to anon, authenticated;
+grant insert, update on table public.yefree_global to authenticated;
+grant select on table public.yefree_admins to authenticated;
+alter table public.yefree_global enable row level security;
+alter table public.yefree_admins enable row level security;
+drop policy if exists "global read" on public.yefree_global;
+drop policy if exists "global admin insert" on public.yefree_global;
+drop policy if exists "global admin update" on public.yefree_global;
+drop policy if exists "admins read self" on public.yefree_admins;
+create policy "global read" on public.yefree_global for select using (true);
+create policy "global admin insert" on public.yefree_global for insert
+  with check (exists (select 1 from public.yefree_admins a where a.user_id = auth.uid()));
+create policy "global admin update" on public.yefree_global for update
+  using (exists (select 1 from public.yefree_admins a where a.user_id = auth.uid()))
+  with check (exists (select 1 from public.yefree_admins a where a.user_id = auth.uid()));
+create policy "admins read self" on public.yefree_admins for select using (user_id = auth.uid());
+```
+
+4. Pulsa **Run** (o Ctrl+Enter). Si aparece un aviso por los `drop policy`, confirma con **Run this query**.
+5. Debe decir **«Success. No rows returned»**. Eso es lo normal.
+6. Compruébalo: menú **Table Editor** → deben aparecer las tablas `yefree_global` y `yefree_admins` (y `yefree_saves`).
+
+## PASO B — Crear tu cuenta de administrador en el juego
+1. Abre tu juego y entra como **`Joacoteck X`** con tu código de OWNER.
+2. Espera a ver «☁️ Guardado en la nube ✓» en Perfil.
+3. En Supabase ve a **Authentication → Users**. Debe aparecer el correo **`joacoteck_x@yefree.users`**. Si no aparece, el juego no tiene la nube activada (revisa Perfil → 🔍 Probar la nube).
+
+> ⚠️ Hazlo cuanto antes: quien registre primero ese usuario se queda con él.
+
+## PASO C — Convertir esa cuenta en administradora
+1. Vuelve a **SQL Editor → New query**, pega y pulsa **Run**:
+
+```sql
+insert into public.yefree_admins (user_id)
+select id from auth.users where email = 'joacoteck_x@yefree.users'
+on conflict do nothing;
+```
+
+2. Para comprobarlo, nueva consulta: `select * from public.yefree_admins;` → debe salir **1 fila**.
+   - Si sale **0 filas**: la cuenta aún no existe (repite el Paso B y revisa el correo en Authentication → Users).
+
+## PASO D — Usar el panel
+1. Recarga el juego (Ctrl+F5) y entra como Joacoteck X.
+2. **Perfil → 🛠️ Panel de administrador** → escribe tu código.
+3. Crea lo que quieras y pulsa **📣 Publicar para TODOS**. Debe decir «✅ Publicado».
+
+### Qué puedes hacer
+- 🎁 **Regalos** — dinero (con cantidad y botones rápidos 50/100/500/1000/5000/10000), insignias, accesorios, colores y objetos de iglú (de 1 a 10 unidades).
+  - **A TODOS:** lo recibe cada jugador una vez, también quien entre después (hasta que caduque).
+  - **Solo a los CONECTADOS ahora:** lo recibe únicamente quien está jugando en ese momento (el panel te muestra cuántos y quiénes son).
+- 🏅 **Insignias propias** — creas nombre, emoji, color, «arcoíris» u «oculta hasta recibirla», y la regalas a todos o solo a los conectados.
+- 🎉 **Eventos** — Halloween (automático/encendido/apagado), monedas x2/x3/x5/x10 en minijuegos y un anuncio para todos.
+- 🎵 **Canciones** — fuerza una canción para todos o añade canciones nuevas a la radio (el archivo debe estar en tu GitHub).
+
+### Si algo falla
+| Mensaje | Qué hacer |
+|---|---|
+| «tu cuenta aún no es administradora» | Repite el Paso C |
+| «permission denied» / 403 al publicar | Repite el Paso A completo (incluye los `grant`) |
+| «no existe la tabla» | Repite el Paso A |
+| El botón 🛠️ no aparece | Debes entrar como `Joacoteck X` con tu código de OWNER |
+
+## Seguridad: importante
+Tu contraseña de administrador es la misma de tu cuenta Joacoteck X. Si es corta o se parece a una fecha, se puede adivinar porque el juego es público. Usa una frase **larga y única**.
+
+## Si un regalo no llega
+El panel ahora te lo dice. En la pestaña 🎁 Regalos:
+1. **Lista de conectados:** si junto a un nombre sale **⚠ versión vieja**, esa persona tiene abierta una versión antigua del juego (sin panel de regalos). Debe **recargar con Ctrl+F5** (o cerrar y abrir la pestaña). Sin eso, NO puede recibir nada.
+2. **Después de publicar**, cada regalo muestra «✔ N de M lo recibieron». Si N es menor que M, los que faltan tienen versión vieja o no están conectados a la nube.
+3. Recuerda: añadir un regalo solo lo deja en el **borrador**. Hasta que no pulses **📣 Publicar para TODOS** no se envía. Debe decir «✅ Publicado».
+4. La lista «solo conectados» se toma **en el momento de publicar**. Quien entre después no lo recibe (usa «A TODOS» si quieres incluirlo).
+5. Si el estado dice ❌ con 403, repite el Paso A completo (incluye los `grant`).
+6. Si el panel dice «No veo a nadie más conectado», el multijugador no está llegando: comprueba que tú y el otro jugador veáis «En línea · Multijugador Global Activo».
+
+## Actualizar el juego sin quedarte con la versión vieja
+- Cada vez que subes un `index.html` nuevo, sube también **`version.json`** (viene en el zip). Con eso, quien tenga el juego abierto ve un aviso verde «🔄 Hay una versión nueva» y se actualiza con un toque.
+- GitHub Pages guarda copias hasta 10 minutos. Si alguien sigue con la versión vieja, que abra el juego con **`?v=2`** al final del enlace (ej. `https://tu-usuario.github.io/yefree/?v=2`) o use **Ctrl+Shift+R**.
+- **Borra o reemplaza `yefree-salas-mejoradas.html`** en tu repositorio: el del zip es solo un redireccionador. Si quedó el archivo antiguo (el juego completo viejo), quien entre por ese enlace nunca verá el panel ni recibirá regalos por mucho que recargue.
+- En el panel de admin, junto a cada conectado ves su versión y el archivo desde el que juega (ej. «⚠ versión vieja · yefree-salas-mejoradas.html»).
+
+
+---
+
+## 🌐 Mundo 3D (nuevo)
+
+Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
+`mundo3d.html`, `m3d-games.js`, `robot.glb`, `yefree-nervious.png`.
+
+**Qué hace**
+- En el menú principal de YEFREE hay un botón **🌐 Mundo 3D**. Te lleva a `mundo3d.html`, donde tu sprite 2D (`yefree-nervious.png`) se digitaliza y se convierte en el robot 3D (`robot.glb`).
+- Luego aparece un menú estilo Roblox con juegos: **Obby Arcoíris** (999.999 niveles generados por número), **Fábrica de Robots Tycoon**, **Isla Cristal** (aventura) y **Lluvia de Meteoritos** (supervivencia). Con buscador, favoritos y «continúa jugando».
+- Las monedas que ganas en el Mundo 3D se suman a tu cuenta (límite: 500 🪙 al día para que no se pueda «granjear»). Si entraste con cuenta, se suben a la nube.
+- Controles: WASD/flechas + Espacio, ratón para la cámara; en el móvil, joystick y botón de salto.
+
+**Panel de administrador → pestaña 🌐 Mundo 3D**
+1. **Enviar a todos a un juego**: elige el juego (y el nivel si es Obby) y pulsa *Enviar a todos ahora*. Los jugadores conectados ven un aviso de 5 s (pueden cancelar) y entran solos. Funciona desde YEFREE y desde dentro del propio Mundo 3D. No usa tablas nuevas: viaja en la misma configuración global (`yefree_global`).
+2. **Añadir juegos a «Comunidad»**: nombre, emoji y un enlace `https://…` (o un `.html` de tu sitio). Se abre dentro del Mundo 3D. Así puedes meter tantos juegos web como quieras.
+
+**Importante**
+- No hay que ejecutar SQL nuevo.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.20-f`): sube también `version.json`.
+- El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
+- Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
+
+---
+
+## 🎉 Modo Caos — la fiesta en vivo del administrador (nuevo)
+
+Es un quinto espacio del Mundo 3D, pero **oculto**: no aparece en el buscador ni en ninguna lista. Solo se puede entrar de dos formas: tú lo activas, o ya estás dentro cuando otro jugador llega.
+
+**Cómo activarlo**
+1. Entra al panel de administrador → pestaña **🌐 Mundo 3D**.
+2. En «Enviar a todos a un juego», elige **🎉 Fiesta del Admin (Modo Caos)** y pulsa **Enviar a todos ahora**.
+3. Todos los conectados ven el aviso y entran solos a la arena. A ti (el administrador) NO te manda automáticamente — entra tú mismo al Mundo 3D normalmente; vas a ver la tarjeta «Recomendado por el administrador» con tu Modo Caos, o puedes simplemente seguir ahí si ya estabas dentro probándolo.
+4. Dentro de la arena, como eres el administrador, aparece abajo a la derecha tu **panel de DJ** 🎛️ con música y una botonera de eventos en vivo: lluvia de monedas, suelo de lava que se va cerrando, **vuelo** (mantener presionado saltar para volar), gigante/diminuto, congelar, rayos, cámara lenta, disfraz al azar, teletransporte, el «Ojo del Admin» (arrastra para perseguir), mascota dorada, Simón Dice, votación en vivo, **gravedad cero**, **piso resbaladizo**, **invertir controles**, **lluvia de meteoritos** y un botón para hacer explotar a todos de golpe. Arriba de la botonera se ve qué eventos están activos ahora mismo, con un botón ✕ para apagar cada uno por separado.
+5. Todo lo que actives se ve al instante en la pantalla de cada jugador — música y eventos son globales, llegan a todos sin importar en qué sala estén. Si un jugador se une tarde o reinicia a mitad de la fiesta, en unos segundos se pone solo al día con lo que esté activo en ese momento (ver "Sincronización" más abajo).
+
+**Qué pasa cuando algo "malo" te agarra**: tu personaje sale volando, explota en pedazos en el aire y cae dando vueltas, de forma exagerada y cómica (nadie pierde monedas ni nada permanente — es solo el show). Vuelve a armarse solo al aterrizar — **ya no se queda congelado girando en el aire para siempre** (ese bug ya está arreglado: ahora recuperas control de tu personaje y de la cámara en cuanto tocas el suelo, incluso si te atacó un cangrejo). Con los cangrejos de Crab Rave, el "ataque" te deja flotando unos 3 segundos en el aire antes de caer de cabeza, como el chiste de Peter de Family Guy.
+
+**🛡️ Zonas seguras**: hay dos círculos verdes marcados en el mapa (con un cartel "Zona segura"). Ahí dentro no te afecta la lava, el Ojo del Admin, los rayos ni los meteoritos — es un refugio para descansar de los efectos "destructivos" del caos. El botón de explotar a todos y los rayos dirigidos sí respetan esas zonas; los eventos que no son de ataque directo (vuelo, gigante, disfraz, etc.) siguen aplicándose igual en todos lados, porque no hacen daño.
+
+**🎖️ Admin por 60 segundos**: si sobrevives lo suficiente dentro del Modo Caos (sin que el administrador oficial te explote), te ganas tú mismo un mini-panel de admin temporal por 60 segundos, con un puñado de travesuras (monedas, gigante/diminuto, disfraz, teletransporte) para usar con los demás jugadores. Se nota porque aparece arriba de la pantalla un cartelito dorado con la cuenta regresiva. No reemplaza al panel completo del administrador real — es solo para divertirse un rato.
+
+**Vuelo** (antes era "gravedad invertida"): al activarlo, los jugadores pueden volar de verdad — mantén presionado el botón de saltar (o la barra espaciadora) para subir, y suelta para bajar suavemente. Ya no sale nadie disparado sin control.
+
+**3 canciones exclusivas que transforman el mapa** (solo las puede poner el administrador, igual que el resto del panel de DJ): en el selector de música aparecen separadas como "Exclusivas del Admin". Hace falta subir estos 3 archivos de audio junto a los otros 4 que ya tenías (mismo lugar, mismo nombre exacto):
+   - `CrabRave.mp3` → el mapa se llena de islas con cangrejos bailando que de vez en cuando atacan y mandan a volar a quien tengan cerca.
+   - `CandyLand.mp3` → aparece un escenario de DJ rodeado de dulces gigantes (paletas, gomitas, bastones de caramelo).
+   - `RelaxedScene.mp3` → el mapa se transforma en una cabaña de madera acogedora, con fogón, sofá y mesa.
+   Si no subes esos 3 archivos, esas opciones del menú simplemente no sonarán (pero el cambio de mapa sí ocurre igual, porque es independiente del audio).
+
+**Salas (máximo 12, ideal 6)**: para que no se amontonen 50 personas en una sola pantalla, al entrar al Modo Caos cada jugador se reparte automáticamente en una sala de hasta 12 (lo ideal son 6). La música y los eventos del admin siempre llegan a TODAS las salas por igual — lo único que cambia por sala es a quién ves moviéndose y el chat de texto. Al entrar aparece una ventana breve donde puedes escribir el nombre de un amigo para intentar entrar a su misma sala (si esa sala ya tiene 12, no se puede forzar más).
+- **Mientras escribes el nombre, la ventana ya no se cierra sola** — antes se reiniciaba a los 1.3 segundos y no daba tiempo de escribir nada; ahora espera a que presiones Enter o el botón "Entrar ahora".
+- **Si ya hay gente en la fiesta, te conecta casi al instante** (apenas una fracción de segundo) en vez de hacerte esperar siempre el tiempo completo. Solo espera un poco más (unos 2-3 segundos) cuando no hay absolutamente nadie más, para darte tiempo de crear una sala nueva.
+- Esto sigue siendo "mejor esfuerzo" sin servidor propio: con mucha gente entrando exactamente al mismo segundo, podría fallar el emparejamiento alguna vez — por eso existe la opción de buscar a tu amigo por nombre.
+
+**Chat de texto**: abajo a la izquierda hay un chat (ícono 💬) para escribirle a los demás jugadores de tu misma sala.
+
+**Sincronización al reiniciar o unirse tarde**: antes, si reiniciabas el Modo Caos (botón "Reiniciar" del menú de pausa), los efectos que el admin tenía activos en ese momento (vuelo, tema, gigante, etc.) desaparecían de tu pantalla aunque siguieran activos para los demás. Ya está arreglado: mientras hay un administrador conectado, cada pocos segundos se manda un "resumen" de lo que está activo ahora mismo, y cualquiera que se una tarde o reinicie se pone al día solo en unos segundos. Es "mejor esfuerzo" igual que las salas: si por mala suerte un evento termina justo antes de que te pongas al día, puede que no te llegue a mostrar — pero nunca se queda pegado para siempre, porque todos los efectos se apagan solos pasado un rato.
+
+**Detalles técnicos**
+- No usa tablas nuevas ni Supabase: los eventos viajan en vivo por el mismo sistema de mensajería (MQTT) que ya usa el chat y la presencia del Mundo 3D.
+- No hay que subir ningún archivo nuevo para que funcione lo básico — solo los 3 mp3 nuevos si quieres las canciones exclusivas con cambio de mapa.
+- El reparto en salas usa las mismas señales de posición que ya viajan por la red (no agrega tráfico extra): cada jugador escucha brevemente al entrar para contar cuánta gente hay en cada sala antes de elegir.
+- **Lo que decidí NO incluir por ahora, para no arriesgar un efecto roto**: un modo "solo cabeza gigante" (el robot 3D no tiene sus partes separadas de forma confiable para escalar solo la cabeza sin verse mal) y la posibilidad de invocar un obstáculo gigante físico en el mapa (necesitaría un sistema de colisiones dinámico más complejo). Si más adelante quieres que lo intente de todos modos, dímelo y lo armamos con cuidado.
+
+---
+
+## 🔫 Rivals: Caos Total — el Admin Abuse en versión shooter 3D (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Acción**). El Modo Caos de la fiesta sigue igual que antes: esto es aparte y más grande.
+
+**Archivos que hay que subir (todos en la misma carpeta que `mundo3d.html`)**
+- `arena-caos.html`, `arena-caos.js`, `arena-armas.js`, `arena-mundo.js`, `arena-modelos.js` y `arena-robot.js` (los dos últimos son nuevos en la versión `2026.12.20-f`)
+- `robot.glb` (ya lo tienes del Mundo 3D) y **`robot-lite.glb`** (nuevo: una copia del mismo robot con menos detalle para los personajes que están lejos)
+- la carpeta **`fx/`** completa, con los 57 sonidos que me pasaste (tal cual, con los mismos nombres). Sin esa carpeta el juego funciona, pero sin los sonidos meme (los disparos sí suenan, porque se generan solos).
+- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.20-f`).
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Rivals: Caos Total**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🔫 Rivals: Caos Total**. A todos se les abre la pantalla de inicio y solo tienen que pulsar **JUGAR** (el navegador exige ese clic para el sonido y para capturar el ratón).
+
+**Cómo se juega**
+- Primera persona, todos contra todos, rondas de 3 minutos (12 s de calentamiento antes y 14 s de resultados después).
+- Movimiento rápido: correr, deslizarse (C corriendo), impulso lateral (F), bunny hop (saltar justo al caer).
+- Estilo Fortnite: cofres dorados, armas en el suelo con rayo del color de su rareza, vida y escudo (vendas, hamburguesa, pociones, Jarra Gloglo), **construir** paredes/rampas/pisos con madera (B), tormenta que se cierra desde el minuto 1, reaparecer cayendo del cielo con planeador y plataformas verdes que te lanzan.
+- **167 armas**: 17 tipos (pistola, revólver, subfusil, rifles, escopetas, francotirador, ametralladora, minigun, lanzacohetes, lanzagranadas, ballesta, cañón de riel, lanzallamas, cuerpo a cuerpo…) en 6 rarezas, más 65 armas especiales con nombre propio y su propio efecto (Escopeta Chancla, Lanza-Pollos, Sartén Legendaria, Bumerán, Congelador 3000, Encogedor, Martillo del Ban…). Las mecánicas siguen siendo esas 17, pero **cada arma tiene su propio modelo 3D**: se genera por código (cañón, cargador, mira, culata, accesorios y pintura según su rareza), así que no hay dos iguales y las especiales tienen forma propia (chancla, pollo, sartén, plátano, guitarra…). Se pueden ver todas, con su imagen, en el botón **Arsenal**.
+- Bots: rellenan la sala hasta 6 combatientes (si entran más personas, se van yendo). Salas de hasta 12; al pulsar JUGAR te mete en la sala con más gente que tenga lugar, o en la de tu amigo si escribes su nombre.
+
+**Admin Abuse (34 eventos)**
+- Tecla **P** abre el panel. Lo pueden usar: el administrador (cuando quiera, y puede mandar el evento a TODAS las salas), quien **ganó la ronda anterior** (durante el primer minuto de la siguiente, con 5 s entre evento y evento) y cualquiera que esté solo con bots (modo práctica).
+- Si nadie tiene el panel, el **Director Caótico** lanza un evento al azar cada 25 segundos. Si la ronda la ganó un bot, ese bot se vuelve el admin y trolea solo.
+- Algunos eventos: ¡Armas de agua! (0 daño, empujan, con el trombón triste en bucle), Balas boomerang, Cabezones + gravedad lunar, Solo cuchillos gigantes, Controles borrachos, Mundo al revés, Empuje nuclear, **To Be Continued** (cada eliminación pone cámara lenta, congela todo en sepia y aparece el cartel con la canción), Omae wa mou shindeiru, Hay un impostor, Reunión de emergencia, Apagón (con susto al final), Baile obligatorio, Pedo-propulsión, Caja misteriosa, Lluvia de legendarias, Error 404, Balas de pollo, Muerte súbita y más.
+- Si alguien entra o recarga a mitad de un evento, se le sincroniza solo en un par de segundos.
+
+**Gráficos (versión 2026.12.20-f)**
+- Los personajes (tú, tus amigos y los bots) son el **robot de YEFREE**, con el color de cada jugador en las piezas doradas y los ojos encendidos (naranjos los jugadores, rojos los bots). En primera persona se ven sus brazos sujetando el arma.
+- Mapa rehecho con texturas, cielo con nubes, sol con sombras, pasto que se mueve con el viento, árboles, rocas, faroles, cercas, banderas e islas flotantes a lo lejos. Tormenta y lava animadas.
+- El inventario, la lista de bajas y el Arsenal muestran la imagen real de cada arma.
+- **Ajuste de gráficos** (en la pantalla de inicio y en la pausa): *Alta* (sombras nítidas + brillo), *Media* (la que viene por defecto en celular) y *Baja* (sin sombras, para equipos lentos). Se guarda en el navegador.
+- **Sonidos de muerte**: el que suena en una muerte no puede volver a sonar en las 4 muertes siguientes (hay 8 en la lista, así que siempre hay variedad).
+
+**Monedas**: 3 por eliminación + 15 si ganas la ronda + 3 por jugarla, hasta 60 por ronda, siempre dentro del límite diario del Mundo 3D. Solo se cobran si entras desde el Mundo 3D (abierto suelto, el juego funciona pero no da monedas).
+
+**Limitaciones honestas**
+- Igual que el resto del Mundo 3D, no hay un servidor que vigile las partidas: cada jugador decide sus propios impactos. Para jugar entre amigos va bien; alguien que sepa programar podría hacer trampa.
+- El emparejamiento de salas y la sincronización (cofres, botín, construcciones) son "mejor esfuerzo": si se pierde algún mensaje en la red, puede pasar que alguien vea un cofre cerrado que otro ya abrió.
+- 4 sonidos del ZIP no tenían un nombre claro (`akh.mp3`, `echo3b.mp3`, `cave11_0QWMESM.mp3`, `tmp_7901-951678082.mp3`) y no los puedo escuchar, así que suenan al azar como "sonido misterioso" cuando un admin trolea. Si me dices qué son, los pongo donde mejor encajen.
+- En celular funciona con controles táctiles, pero se juega mejor en computador. El robot es un modelo detallado: en equipos lentos o celulares viejos conviene poner los gráficos en *Baja*.
+- Los modelos de las armas están hechos por código a partir de piezas (cajas, cilindros, perfiles), no esculpidos a mano en un programa 3D: se ven limpios y distintos entre sí, pero de cerca se nota que son formas geométricas.
+
+---
+
+## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
+
+Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).
+
+- 🍕 **Pizzería YEFREE**: un sexto minijuego (botón 🎮 Juegos). Arma los pedidos tocando los ingredientes en el orden que pide cada cliente antes de que se le acabe la paciencia.
+- 🏆 **Logros**: panel nuevo (botón 🏆 en el menú o en el juego) con el progreso real de cada insignia — cuánto te falta, no solo si la tienes o no.
+- 🔥 **Racha diaria**: al entrar cada día ganas más monedas si vienes seguido (hasta 60 🪙 al 7º día). Se guarda en tu cuenta, así que viaja entre dispositivos igual que tus monedas.
+- ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos.

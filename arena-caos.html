@@ -6,6 +6,11 @@
 <title>Rivals: Caos Total · YEFREE</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/index.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/900.css" media="print" onload="this.media='all'">
 <style>
 :root{--pan:rgba(12,16,28,.74);--line:rgba(255,255,255,.14);--tx:#fff;--hp:#4fe36a;--sh:#3aa8ff;--gold:#ffc93d;--r0:#b9c0ca;--r1:#4fd35a;--r2:#3aa0ff;--r3:#b04dff;--r4:#ffae2e;--r5:#ff3d6e}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -100,7 +105,7 @@ body.drunk #c{animation:drunk 2.2s linear infinite}
 #scare svg{width:min(90vw,90vh);height:min(90vw,90vh)}
 @keyframes shk{0%{transform:translate(6px,-4px) scale(1.04)}50%{transform:translate(-6px,5px) scale(1.08)}100%{transform:translate(4px,4px) scale(1.04)}}
 /* modales */
-.modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:14px;pointer-events:auto}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:14px;pointer-events:auto}
 .modal.on{display:flex}
 .box{width:min(560px,100%);max-height:100%;overflow:auto;padding:18px;background:rgba(14,18,32,.96);border:1px solid var(--line);border-radius:16px}
 .box h2{font-size:22px;margin-bottom:10px}
@@ -152,18 +157,81 @@ body.mobile #chatlog{bottom:200px;font-size:11px;width:40vw}body.mobile #toast{b
 body.mobile #banner{top:30%;padding:8px 14px}body.mobile #bn-e{font-size:30px}body.mobile #bn-d{font-size:12px}
 body.mobile #buildbar{bottom:56px}body.mobile #spect{top:30%;font-size:16px}
 @media (max-height:500px){#bars{bottom:8px}#ammo{bottom:8px}.slot{width:46px;height:46px}}
+/* ═════ capa de diseño 2026.12.20-f ═════ */
+:root{--disp:"Lilita One","Nunito",system-ui,sans-serif;--ink:#0b0f1c;--pan:rgba(13,17,30,.78)}
+html,body{font-family:"Nunito","Segoe UI",system-ui,sans-serif}
+.pan{background:linear-gradient(180deg,rgba(24,30,50,.84),rgba(10,13,24,.84));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.32);border-radius:14px}
+/* vestíbulo: panel a la izquierda, el mapa se luce detrás */
+#lobby{justify-content:flex-start;padding:4vh 0 4vh 6vw;background:linear-gradient(90deg,rgba(6,8,18,.86) 0,rgba(6,8,18,.55) 38%,rgba(6,8,18,0) 70%)}
+.lb-box{width:min(440px,100%);text-align:left;padding:30px 28px 22px;background:none;border:0;box-shadow:none}
+.lb-kick{font:900 12px/1 "Nunito";letter-spacing:4px;color:#ffc93d;opacity:.9;margin-bottom:10px}
+.lb-box h1{font-family:var(--disp);font-weight:400;font-style:normal;letter-spacing:1px;font-size:clamp(58px,9vw,96px);line-height:.86;text-shadow:0 5px 0 #121732,0 18px 40px rgba(0,0,0,.55)}
+.lb-box h1 span{font-size:.5em;letter-spacing:3px;margin-top:6px;background:linear-gradient(90deg,#ff5bd8,#ffc93d 55%,#5bf6e8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #121732)}
+.lb-sub{font-weight:700;opacity:.8;margin:14px 0 18px;line-height:1.35;font-size:15px;max-width:34ch}
+#lb-rooms{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-weight:700}
+#lb-friend{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.1)}
+#lb-play{font-family:var(--disp);font-weight:400;font-style:normal;font-size:30px;letter-spacing:2px;border-radius:14px;background:linear-gradient(180deg,#ffe766 0,#ffb52e 100%);box-shadow:0 6px 0 #b46a00,0 14px 30px rgba(255,150,0,.28),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .08s,filter .2s}
+#lb-play:hover{filter:brightness(1.06)}#lb-play.wait{filter:grayscale(.75) brightness(.8);cursor:progress;font-size:20px}
+.lb-row button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}.lb-row button:hover{background:rgba(255,255,255,.13)}
+.lb-q{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:800;opacity:.85}.lb-q select,#p-q{background:#121a2e;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:5px 8px;font-weight:800}
+#lb-ver{opacity:.45;font-weight:700}
+@media (max-height:520px){#lobby{padding-top:10px;padding-bottom:10px}.lb-box{padding:12px 20px}.lb-kick{margin-bottom:4px}.lb-box h1{font-size:46px}.lb-sub{display:none}#lb-rooms{margin-bottom:8px;padding:7px 10px;min-height:0;font-size:13px}#lb-friend{padding:9px 12px;margin-bottom:8px}#lb-play{padding:11px;font-size:24px}.lb-row{margin-top:8px}.lb-row button{padding:8px 6px}.lb-q{margin-top:8px}#lb-ver{margin-top:6px}}
+@media (max-width:760px){#lobby{justify-content:center;padding:14px;background:radial-gradient(ellipse at center,rgba(6,8,18,.55),rgba(6,8,18,.88))}.lb-box{text-align:center}.lb-sub{margin-left:auto;margin-right:auto}.lb-q{justify-content:center}}
+/* barras de escudo y vida inclinadas, con muescas cada 25 */
+#bars{padding:10px 14px 9px;width:min(310px,42vw)}
+.bar{height:18px;border-radius:4px;transform:skewX(-14deg);background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(10,13,24,.75) calc(25% - 2px) 25%);pointer-events:none}
+.bar i{border-radius:3px;transition:width .18s ease-out;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.bar em{position:absolute;left:8px;top:1px;font:900 10px/16px "Nunito";letter-spacing:2px;opacity:.85;transform:skewX(14deg);z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bar b{font-family:var(--disp);font-weight:400;font-size:15px;top:0;line-height:18px;transform:skewX(14deg);z-index:1}
+#shfill{background:linear-gradient(90deg,#1d6cff,#55c6ff)}#hpfill{background:linear-gradient(90deg,#25b446,#86ff7a)}
+#wood{font-weight:900;font-size:13px;margin-top:7px;opacity:.9;letter-spacing:.5px}
+/* munición */
+#ammo{padding:10px 16px 10px;min-width:170px}
+#ammo-name{font-weight:900;font-size:12px;letter-spacing:.6px;text-transform:uppercase;margin:0 0 2px}
+#ammo-mag{font-family:var(--disp);font-weight:400;font-size:46px;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}#ammo-res{font-family:var(--disp);font-weight:400;font-size:20px;opacity:.6}
+/* casillas: cada arma se ve con su silueta 3D real */
+#hotbar{gap:7px}
+.slot{width:70px;height:62px;border-radius:12px;background:linear-gradient(180deg,rgba(30,37,60,.82),rgba(12,15,28,.86));border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s;overflow:hidden}
+.slot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rc,transparent);box-shadow:0 0 12px var(--rc,transparent)}
+.slot.r0{--rc:var(--r0)}.slot.r1{--rc:var(--r1)}.slot.r2{--rc:var(--r2)}.slot.r3{--rc:var(--r3)}.slot.r4{--rc:var(--r4)}.slot.r5{--rc:var(--r5)}
+.slot.r0,.slot.r1,.slot.r2,.slot.r3,.slot.r4,.slot.r5{border-bottom:1px solid rgba(255,255,255,.12);background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--rc) 38%,transparent),transparent 70%),linear-gradient(180deg,rgba(30,37,60,.82),rgba(12,15,28,.86))}
+.slot.sel{transform:translateY(-7px);border-color:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(255,255,255,.2),0 10px 22px rgba(0,0,0,.4)}
+.slot .ic{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.ico{display:block;width:88%;height:auto;max-height:80%;object-fit:contain;opacity:0;transition:opacity .2s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}.ico.ok{opacity:1}
+.slot .k{font:900 10px/1 "Nunito";left:6px;top:5px;opacity:.6}.slot .sub{font:400 13px/1 var(--disp);right:6px;bottom:6px;text-shadow:0 1px 2px #000}
+/* reloj, marcador y avisos */
+#timer{padding:6px 18px 7px;border-radius:12px}#ph-name{font:900 10px/1 "Nunito";letter-spacing:3px;opacity:.75;margin-bottom:3px}#ph-time{font-family:var(--disp);font-weight:400;font-size:30px;letter-spacing:1px}
+#lead{border-radius:12px}#lead b{font-family:var(--disp);font-weight:400}
+.ev{background:linear-gradient(90deg,rgba(124,52,214,.82),rgba(80,30,160,.6));border:0;border-left:3px solid #ffe14d;border-radius:6px;font-weight:900;letter-spacing:.2px}
+.fd{display:inline-flex;align-items:center;gap:7px;float:right;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.62));border-radius:6px;padding:3px 10px;font-weight:800}.fd.mine{background:linear-gradient(90deg,rgba(255,170,30,.3),rgba(255,170,30,.62))}
+.fd .ico{width:auto;height:22px;max-height:none}.fd span{display:inline-flex;align-items:center;gap:3px}
+#minimap{border-radius:14px;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#banner{background:linear-gradient(160deg,rgba(255,64,118,.95),rgba(132,46,226,.95));border:0;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 18px 50px rgba(0,0,0,.45);border-radius:18px}
+#bn-t{font-family:var(--disp);font-weight:400;font-style:normal;letter-spacing:1px}#bkill{font-family:var(--disp);font-weight:400;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 18px rgba(0,0,0,.4)}
+.dn{font-family:var(--disp);font-weight:400;-webkit-text-stroke:1px rgba(0,0,0,.6)}
+#toast,#prompt{background:rgba(10,13,24,.82);border:1px solid rgba(255,255,255,.1);font-weight:800}
+.box{background:linear-gradient(180deg,rgba(22,28,48,.97),rgba(11,14,26,.97));border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.box h2,.adm-h b,#res-t{font-family:var(--disp);font-weight:400;font-style:normal;letter-spacing:1px}
+.mbtn{font-weight:900;border:1px solid rgba(255,255,255,.07)}.mbtn.main{font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:1px}
+.arm{align-items:center;border-left:3px solid transparent}.arm.r1{border-left-color:var(--r1)}.arm.r2{border-left-color:var(--r2)}.arm.r3{border-left-color:var(--r3)}.arm.r4{border-left-color:var(--r4)}.arm.r5{border-left-color:var(--r5)}.arm.r0{border-left-color:var(--r0)}
+.ae{width:96px;flex:none;display:flex;align-items:center;justify-content:center;height:48px;background:rgba(255,255,255,.04);border-radius:8px}.ico.big{width:92px;max-height:46px}
+body.mobile .slot{width:52px;height:44px}body.mobile .slot .sub{font-size:11px}
+@media (max-height:500px){.slot{width:56px;height:48px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div id="lobby"><div class="lb-box pan">
+  <div class="lb-kick">YEFREE PRESENTA</div>
   <h1>RIVALS<span>CAOS TOTAL</span></h1>
   <p class="lb-sub">Shooter 3D · todos contra todos · el admin puede arruinarlo todo en cualquier momento</p>
   <div id="lb-rooms">Buscando partidas…</div>
   <input id="lb-friend" maxlength="20" placeholder="¿Te unes a un amigo? Escribe su nombre (opcional)" autocomplete="off">
   <button id="lb-play">JUGAR</button>
   <div class="lb-row"><button id="lb-armory">🔫 Arsenal</button><button id="lb-help">🎮 Controles</button><button id="lb-exit">← Salir</button></div>
+  <label class="lb-q">✨ Gráficos <select id="lb-q"><option value="alta">Alta (sombras + brillo)</option><option value="media">Media</option><option value="baja">Baja (equipos lentos)</option></select></label>
   <div id="lb-ver"></div>
 </div></div>
 
@@ -181,8 +249,8 @@ body.mobile #buildbar{bottom:56px}body.mobile #spect{top:30%;font-size:16px}
   <div id="prompt"></div><div id="prog"><span id="prog-txt"></span><div><i id="prog-fill" style="display:block"></i></div></div>
   <div id="buildbar"></div>
   <div id="chatlog"></div><div id="chatbox"><input id="chatin" maxlength="120" placeholder="Escribe y Enter (Esc cancela)" autocomplete="off"></div>
-  <div id="bars" class="pan"><div class="bar"><i id="shfill" style="width:0"></i><b id="shtxt">0</b></div><div class="bar"><i id="hpfill" style="width:100%"></i><b id="hptxt">100</b></div><div id="wood">🪵 60</div></div>
-  <div id="ammo" class="pan"><span id="ammo-mag">14</span><span id="ammo-res"></span><div id="ammo-name"></div></div>
+  <div id="bars" class="pan"><div class="bar"><i id="shfill" style="width:0"></i><em>ESCUDO</em><b id="shtxt">0</b></div><div class="bar"><i id="hpfill" style="width:100%"></i><em>VIDA</em><b id="hptxt">100</b></div><div id="wood">🪵 60</div></div>
+  <div id="ammo" class="pan"><div id="ammo-name"></div><span id="ammo-mag">14</span><span id="ammo-res"></span></div>
   <div id="hotbar"></div>
   <div id="toast"></div>
   <div id="tbc"><div>TO BE CONTINUED</div></div>
@@ -204,6 +272,7 @@ body.mobile #buildbar{bottom:56px}body.mobile #spect{top:30%;font-size:16px}
   <button class="mbtn main" id="p-res">Continuar</button>
   <div class="row">🖱️ Sensibilidad <input type="range" id="p-sens" min="0.2" max="3" step="0.05"></div>
   <div class="row">🔊 Volumen <input type="range" id="p-vol" min="0" max="1" step="0.05"></div>
+  <div class="row">✨ Gráficos <select id="p-q"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select><small class="muted" id="p-qn"></small></div>
   <button class="mbtn" id="p-arm">🔫 Arsenal (todas las armas)</button>
   <button class="mbtn" id="p-help">🎮 Controles</button>
   <button class="mbtn danger" id="p-exit">← Salir al Mundo 3D</button>
@@ -266,6 +335,6 @@ body.mobile #buildbar{bottom:56px}body.mobile #spect{top:30%;font-size:16px}
   <path d="M50 132 L58 148 L66 134 L74 152 L82 136 L90 155 L98 137 L106 155 L114 136 L122 152 L130 134 L138 148 L146 132" fill="none" stroke="#d8d0b8" stroke-width="5" stroke-linejoin="bevel"/>
 </svg></div>
 
-<script type="module" src="arena-caos.js?v=2026.12.20-e"></script>
+<script type="module" src="arena-caos.js?v=2026.12.20-f"></script>
 </body>
 </html>
