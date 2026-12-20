@@ -128,7 +128,7 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 #jbtn{position:absolute;right:26px;bottom:34px;width:90px;height:90px;border-radius:50%;background:var(--green);border:3px solid #fff;font-weight:900;font-size:15px;touch-action:none;box-shadow:0 5px 0 #00724a}
 .over{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}
 #frame{position:fixed;inset:0;z-index:15;background:#000}#frame iframe{width:100%;height:100%;border:0;background:#fff}
-#frame button{position:absolute;left:10px;top:10px;z-index:2}
+#frame button{position:absolute;left:10px;top:10px;z-index:2}#frame.ready #f-exit{display:none}
 #go{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:30;background:var(--panel);border:1px solid #fff5;border-left:4px solid var(--green);border-radius:var(--r);padding:12px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px #000a;max-width:94vw}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:#fff;color:#111;border-radius:var(--r);padding:10px 16px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
@@ -270,10 +270,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.20-d';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.20-e';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.20-d';
+const M3D_VERSION = '2026.12.20-e';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -542,7 +542,7 @@ function renderHub() {
 function gameHtml(id) {
   const g = byId(id); if (!g) return '<div class="wrap"><div class="empty">Ese juego ya no existe.</div></div>'; const fav = favs().includes(id), like = likes().includes(id);
   const best = (() => { try { if (g.id === 'obby') return (LS.get('m3d_obby_done', []).length) + ' niveles'; if (g.id === 'isla') { const t = Number(localStorage.getItem('m3d_best_isla')); return t ? fmtT(t) : '—'; } if (g.id === 'meteoros') { const t = Number(localStorage.getItem('m3d_best_meteor')); return t ? t.toFixed(1) + ' s' : '—'; } if (g.id === 'tycoon') return (LS.get('m3d_tycoon', {}).bought || []).length + '/7 mejoras'; } catch (e) { } return '—'; })();
-  return '<div class="wrap"><a class="crumb" id="g-back">' + svg('back', 'width:20px;height:20px') + 'Volver</a><div class="gp"><div><img class="hero" src="' + fallbackThumb(g) + '" alt="' + esc(g.name) + '"></div><div><h1>' + esc(g.name) + '</h1><div class="by">Por <b>' + (g.url ? 'la comunidad' : 'YEFREE Studios') + '</b> · ' + esc(catName(g.cat)) + '</div>' +
+  return '<div class="wrap"><a class="crumb" id="g-back">' + svg('back', 'width:20px;height:20px') + 'Volver</a><div class="gp"><div><img class="hero" src="' + fallbackThumb(g) + '" alt="' + esc(g.name) + '"></div><div><h1>' + esc(g.name) + '</h1><div class="by">Por <b>' + (g.url && !g.builtin ? 'la comunidad' : 'YEFREE Studios') + '</b> · ' + esc(catName(g.cat)) + '</div>' +
     (g.seeded ? '<div class="seed"><label for="seed">Nivel</label><input id="seed" type="number" min="1" max="999999" value="' + LS.get('m3d_seed', 1) + '"><button class="btn" id="dice" title="Nivel aleatorio" aria-label="Nivel aleatorio">' + svg('dice', 'width:20px;height:20px') + '</button><span style="color:var(--tx3);font-size:13px">1 – 999.999</span></div>' : '') +
     '<button class="playbtn" id="g-play">' + svg('play') + 'Jugar</button><div class="acts"><button class="btn ' + (fav ? 'on' : '') + '" id="g-fav">' + svg(fav ? 'star' : 'starO', 'width:20px;height:20px') + 'Favorito</button><button class="btn ' + (like ? 'on' : '') + '" id="g-like">' + svg('up', 'width:20px;height:20px') + 'Me gusta</button></div></div></div>' +
     '<div class="stats"><div><b data-pc="' + esc(g.id) + '">' + presIn(g.id) + '</b><span>Jugando ahora</span></div><div><b>' + plays(g.id) + '</b><span>Tus partidas</span></div><div><b>' + esc(best) + '</b><span>Tu progreso</span></div><div><b>' + esc(g.rw || '—') + '</b><span>Monedas</span></div></div>' +
@@ -649,7 +649,7 @@ const env = { THREE, get input() { return input; }, makeRobot, sfx, reward, toas
 function launch(id, opts) {
   const g = byId(id); if (!g) return; curOpts = opts || {};
   if (g.hidden && !user.own && !curOpts.forced) { toast('Este modo solo se abre cuando el administrador lo activa para todos.', 3200); return; }
-  if (g.url) { $('f-if').src = g.url; $('frame').classList.remove('hide'); mode.v = 'frame'; pushRecent(id); myGame = id; pubPres(); return; }
+  if (g.url) { $('frame').classList.remove('ready'); $('f-if').src = g.url; $('frame').classList.remove('hide'); mode.v = 'frame'; pushRecent(id); myGame = id; pubPres(); return; }
   if (g.id === 'caos') { enterChaos(g); return; }
   finishLaunch(g);
 }
@@ -679,6 +679,15 @@ function showEnd(o) {
   $('e-cont').onclick = () => { $('end').classList.add('hide'); ended = false; };
 }
 $('e-exit').onclick = () => exitGame(); $('p-exit').onclick = () => exitGame(); $('f-exit').onclick = () => exitGame();
+// mensajes de los juegos que se abren en el marco (Rivals: Caos Total): listo, salir y monedas ganadas
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || typeof e.data !== 'object' || mode.v !== 'frame') return;
+  if (e.source !== $('f-if').contentWindow) return;
+  const d = e.data;
+  if (d.t === 'm3d_ready') $('frame').classList.add('ready');
+  else if (d.t === 'm3d_exit') exitGame();
+  else if (d.t === 'm3d_reward') { const g = reward(Math.min(60, Number(d.n) || 0)); toast(g > 0 ? '+' + g + ' 🪙 por tu ronda en Rivals' : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D', 2600); }
+});
 $('p-res').onclick = () => setPause(false); $('p-rst').onclick = () => { setPause(false); launch(curGame.id, curOpts); };
 $('pausebtn').onclick = () => setPause(true);
 $('p-mute').onclick = () => { muted = !muted; LS.set('m3d_muted', muted); $('p-mute').textContent = 'Sonido: ' + (muted ? 'no' : 'sí'); };

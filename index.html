@@ -1871,7 +1871,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.20-d';
+        const GAME_VERSION = '2026.12.20-e';
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: {}, live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2019,7 +2019,7 @@
         }
         verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
         // ================= MUNDO 3D =================
-        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)']];
+        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)']];
         const m3dName = id => { const b = M3D_BUILTIN.find(x => x[0] === id); if (b) return b[1]; const c = ((G.cfg || {}).games3d || []).find(x => 'c_' + String(x.id).replace(/[^\w-]/g, '') === id); return c ? (c.emoji || '🎮') + ' ' + c.name : ''; };
         function goMundo3D(id, ts, seed) {
             if (!currentUserKey) { alert('Entra a tu cuenta (o como invitado) primero.'); return; }
@@ -2509,6 +2509,15 @@
                 '🛡️ Nuevas zonas seguras en el mapa: ahí no te afectan la lava, el Ojo, los rayos ni los meteoritos.',
                 '🌌 Nuevos eventos del admin: Gravedad cero, Piso resbaladizo, Invertir controles y Lluvia de meteoritos.',
                 '🎖️ Nuevo: "Admin por 60 segundos" — sobrevive lo suficiente en el Modo Caos y te ganas un mini-panel propio para hacerle travesuras (buenas) a los demás.'
+            ],
+            '2026.12.20-e': [
+                '🔫 NUEVO en el Mundo 3D: Rivals: Caos Total — shooter 3D en primera persona, todos contra todos.',
+                '🎒 167 armas con rarezas (de común a mítica): desde la Escopeta Chancla y el Lanza-Pollos hasta el Martillo del Ban.',
+                '🏗️ Mecánicas tipo Fortnite: construir paredes, rampas y pisos, cofres, escudos, tormenta que se cierra, planeador y plataformas de salto.',
+                '👑 Admin Abuse con 34 eventos en vivo: armas de agua, balas boomerang, cabezones, To Be Continued, Omae wa mou shindeiru, apagón y más.',
+                '🎬 Si no hay admin, el Director Caótico lanza un evento cada 25 segundos. Quien gana la ronda es admin durante el primer minuto de la siguiente.',
+                '🤖 Bots que rellenan la sala hasta 6 combatientes, salas de hasta 12 y opción de entrar a la sala de un amigo.',
+                '🔊 Efectos de sonido nada serios: oof, bruh, trombón triste, gritos y mucho más.'
             ]
         };
         function whatsnewCheck() {
