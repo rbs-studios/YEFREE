@@ -634,7 +634,7 @@ function spawnLoot(it) {
   m.traverse(o => { if (o.isMesh) o.castShadow = true; });
   if (it.k !== 'a') { const bm = new THREE.MeshBasicMaterial({ color: RAREZAS[rar].hex, map: beamTex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); g.add(new THREE.Mesh(beamGeo, bm)); const ring = new THREE.Mesh(lootRingGeo, new THREE.MeshBasicMaterial({ color: RAREZAS[rar].hex, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })); ring.position.y = 0.04; g.add(ring); }
   g.position.set(it.p[0], it.p[1], it.p[2]); scene.add(g);
-  LOOT.set(it.id, { id: it.id, k: it.k, w: it.w, c: it.c, n: it.n || 1, mag: it.mag, p: g.position, g, m, vy: 0, rar });
+  LOOT.set(it.id, { id: it.id, k: it.k, w: it.w, c: it.c, n: Math.max(1, it.n | 0), mag: it.mag == null ? it.mag : it.mag | 0, p: g.position, g, m, vy: 0, rar });
 }
 function removeLoot(id) { const l = LOOT.get(id); if (!l) return; scene.remove(l.g); LOOT.delete(id); PICKED.add(id); }
 function clearLoot() { for (const id of [...LOOT.keys()]) { const l = LOOT.get(id); scene.remove(l.g); } LOOT.clear(); PICKED.clear(); }
@@ -896,6 +896,8 @@ function hostRound() {
 }
 function adoptRound(r) {
   const t = nowS();
+  // llega por la red pública: los números se fuerzan a número para que nadie cuele HTML en el marcador
+  r = Object.assign({}, r, { n: r.n | 0, sd: r.sd | 0, rl: Number(r.rl) || 0, au: Number(r.au) || 0 });
   // quien entra a una sala ya empezada: adopta la ronda tal cual, con el botín del piso de esa ronda
   if (round.n === -1) { round.n = r.n; round.ph = r.ph; round.sd = r.sd; round.end = t + r.rl; round.ad = r.ad; round.an = r.an || ''; round.au = r.au > 0 ? t + r.au : 0; round.wn = r.wn || ''; round.wi = r.wi || null; spawnFloorLoot(round.sd); if (round.ph === 'end') showResults(); return; }
   round.sd = r.sd; round.ad = r.ad; round.an = r.an || ''; round.wn = r.wn || ''; round.wi = r.wi || null;
@@ -961,7 +963,7 @@ function onPing(d) {
   if (d.sh) remoteShots(d.sh, d.i);
   if (d.hb && !isHost && (d.i === hostId || !hostId || round.n === -1)) {
     if (d.r) adoptRound(d.r);
-    if (d.b && !isHost) { const seen = new Set(); for (const b of d.b) { const ba = getActor(b[0], b[1], b[13], true); seen.add(b[0]); ba.last = nowS(); ba.tp.set(b[2], b[3], b[4]); ba.tyaw = b[5]; ba.pitch = b[6]; ba.w = b[7]; ba.fl = b[8]; ba.alive = !(b[8] & 16); ba.hp = b[9]; ba.sh = b[10]; ba.k = b[11]; ba.d = b[12]; } for (const a2 of [...ACT.values()]) if (a2.isBot && !a2.sim && !seen.has(a2.id)) removeActor(a2.id); }
+    if (d.b && !isHost) { const seen = new Set(); for (const b of d.b) { const ba = getActor(b[0], b[1], b[13], true); seen.add(b[0]); ba.last = nowS(); ba.tp.set(b[2], b[3], b[4]); ba.tyaw = b[5]; ba.pitch = b[6]; ba.w = b[7]; ba.fl = b[8]; ba.alive = !(b[8] & 16); ba.hp = b[9]; ba.sh = b[10]; ba.k = b[11] | 0; ba.d = b[12] | 0; } for (const a2 of [...ACT.values()]) if (a2.isBot && !a2.sim && !seen.has(a2.id)) removeActor(a2.id); }
     if (d.ea) adoptEvents(d.ea);
   }
 }
@@ -1488,7 +1490,7 @@ function updateHUD(rdt) {
   else if (it) { const c = consPorId(it.id); nm = c.e + ' ' + c.n; mag = 'x' + it.n; }
   setT('ammo-mag', String(mag)); setT('ammo-res', res); if (MOBILE) setT('tb-ammo', mag === '∞' || mag === '🏗️' ? '' : String(mag)); setT('ammo-name', nm); setS('ammo-name', 'color', it && it.k === 'w' ? RAREZAS[ARMAS[it.w].r].c : it ? RAREZAS[(consPorId(it.id) || {}).r || 0].c : '#fff');
   const sig = me.sel + '|' + me.inv.map(x => x ? (x.k === 'w' ? x.w + ':' + x.mag : x.id + ':' + x.n) : '-').join(',');
-  if (HC.hot !== sig) { HC.hot = sig; $('hotbar').innerHTML = me.inv.map((x, i) => { let ic = '', cls = '', sub = ''; if (x && x.k === 'w') { const w = ARMAS[x.w]; ic = iconImg('w', x.w); cls = 'r' + w.r; sub = w.melee ? '' : x.mag; } else if (x) { const c = consPorId(x.id); ic = iconImg('c', x.id); cls = 'r' + c.r; sub = '×' + x.n; } return '<div class="slot ' + cls + (i === me.sel ? ' sel' : '') + '" data-s="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ic">' + ic + '</span><span class="sub">' + sub + '</span></div>'; }).join(''); }
+  if (HC.hot !== sig) { HC.hot = sig; $('hotbar').innerHTML = me.inv.map((x, i) => { let ic = '', cls = '', sub = ''; if (x && x.k === 'w') { const w = ARMAS[x.w]; ic = iconImg('w', x.w); cls = 'r' + w.r; sub = w.melee ? '' : x.mag; } else if (x) { const c = consPorId(x.id); ic = iconImg('c', x.id); cls = 'r' + c.r; sub = '×' + x.n; } return '<div class="slot ' + cls + (i === me.sel ? ' sel' : '') + '" data-s="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ic">' + ic + '</span><span class="sub">' + esc(sub) + '</span></div>'; }).join(''); }
   // progreso (recarga / consumible)
   let pg = 0, pgt = ''; if (me.reloadT > 0) { pg = 1 - me.reloadT / me.reloadMax; pgt = 'Recargando'; } else if (me.useT > 0) { pg = 1 - me.useT / me.useMax; pgt = 'Usando ' + (consPorId(me.useId) || {}).n; }
   setC('prog', 'on', pg > 0); if (pg > 0) { setS('prog-fill', 'width', (pg * 100).toFixed(0) + '%'); setT('prog-txt', pgt); }
@@ -1501,7 +1503,7 @@ function updateHUD(rdt) {
   // marcador mini
   if ((evT -= rdt) <= 0) {
     evT = 0.25; const L = scoreList(), myR = L.findIndex(x => x.me) + 1;
-    setH('lead', L.slice(0, 3).map((x, i) => '<div class="' + (x.me ? 'me' : '') + '">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(x.n) + (x.bot ? ' 🤖' : '') + ' <b>' + x.k + '</b></div>').join('') + (myR > 3 ? '<div class="me">#' + myR + ' ' + esc(user.name) + ' <b>' + me.kills + '</b></div>' : '') + '<div class="rm">Sala ' + esc(ROOM || '—') + ' · ' + L.length + ' jugadores' + (isHost ? ' · anfitrión' : '') + (netOK ? '' : ' · sin conexión') + '</div>');
+    setH('lead', L.slice(0, 3).map((x, i) => '<div class="' + (x.me ? 'me' : '') + '">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(x.n) + (x.bot ? ' 🤖' : '') + ' <b>' + esc(x.k) + '</b></div>').join('') + (myR > 3 ? '<div class="me">#' + myR + ' ' + esc(user.name) + ' <b>' + me.kills + '</b></div>' : '') + '<div class="rm">Sala ' + esc(ROOM || '—') + ' · ' + L.length + ' jugadores' + (isHost ? ' · anfitrión' : '') + (netOK ? '' : ' · sin conexión') + '</div>');
     setH('evlist', [...EVA.entries()].filter(([, e]) => e.end > t).map(([id, e]) => { const d = EVENTOS[id], tot = e.end - e.t0, p = clamp((e.end - t) / tot, 0, 1); return '<div class="ev"><span>' + d.e + ' ' + esc(d.n) + '</span><i style="width:' + (p * 100).toFixed(0) + '%"></i></div>'; }).join(''));
     // aviso de interacción
     let pr = ''; if (me.alive && !me.build) { const p = me.body.p; let best = null, bd = 2.6; for (const l of LOOT.values()) { if (l.k === 'a') continue; const d = Math.hypot(l.p.x - p.x, l.p.z - p.z); if (d < bd && Math.abs(l.p.y - p.y) < 2.2) { bd = d; best = l; } }
@@ -1528,7 +1530,7 @@ function updateHUD(rdt) {
 $('hotbar').addEventListener('pointerdown', e => { const s = e.target.closest('.slot'); if (s) { e.preventDefault(); selectSlot(Number(s.dataset.s)); } });
 function showBoard(v) { $('board').classList.toggle('on', v); if (v) renderBoard(); }
 function renderBoard() {
-  const L = scoreList(); setH('board-body', '<table><tr><th>#</th><th>Jugador</th><th>Elim.</th><th>Muertes</th></tr>' + L.map((x, i) => { const a = ACT.get(x.id), own = x.me ? user.own : a && a.own; return '<tr class="' + (x.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + (own ? '👑 ' : '') + esc(x.n) + (x.bot ? ' 🤖' : '') + (round.ad === x.id && nowS() < round.au ? ' <span class="tagadm">ADMIN</span>' : '') + '</td><td>' + x.k + '</td><td>' + x.d + '</td></tr>'; }).join('') + '</table><p>Sala ' + esc(ROOM || '—') + ' · Ronda ' + (round.n + 1) + ' · Los bots rellenan hasta 6 combatientes.</p>');
+  const L = scoreList(); setH('board-body', '<table><tr><th>#</th><th>Jugador</th><th>Elim.</th><th>Muertes</th></tr>' + L.map((x, i) => { const a = ACT.get(x.id), own = x.me ? user.own : a && a.own; return '<tr class="' + (x.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + (own ? '👑 ' : '') + esc(x.n) + (x.bot ? ' 🤖' : '') + (round.ad === x.id && nowS() < round.au ? ' <span class="tagadm">ADMIN</span>' : '') + '</td><td>' + esc(x.k) + '</td><td>' + esc(x.d) + '</td></tr>'; }).join('') + '</table><p>Sala ' + esc(ROOM || '—') + ' · Ronda ' + esc(round.n + 1) + ' · Los bots rellenan hasta 6 combatientes.</p>');
 }
 // ── panel de admin ──
 let adminRefresh = 0;
@@ -1596,7 +1598,7 @@ function showResults() {
   const coins = Math.min(60, roundCoins + (iWon ? 15 : 0) + 3);
   setH('res-t', win ? (iWon ? '🏆 ¡GANASTE LA RONDA!' : '🏆 Ganó ' + esc(win)) : 'Fin de la ronda');
   setH('res-sub', win ? '👑 ' + esc(win) + ' será el ADMIN durante el primer minuto de la próxima ronda' : 'Nadie eliminó a nadie... ¿en serio?');
-  setH('res-tab', '<tr><th>#</th><th>Jugador</th><th>Elim.</th><th>Muertes</th></tr>' + L.slice(0, 10).map((x, i) => '<tr class="' + (x.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(x.n) + (x.bot ? ' 🤖' : '') + '</td><td>' + x.k + '</td><td>' + x.d + '</td></tr>').join(''));
+  setH('res-tab', '<tr><th>#</th><th>Jugador</th><th>Elim.</th><th>Muertes</th></tr>' + L.slice(0, 10).map((x, i) => '<tr class="' + (x.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(x.n) + (x.bot ? ' 🤖' : '') + '</td><td>' + esc(x.k) + '</td><td>' + esc(x.d) + '</td></tr>').join(''));
   setH('res-coins', IN_FRAME ? '+' + coins + ' 🪙 para tu cuenta YEFREE' : 'Entra desde el Mundo 3D de YEFREE para ganar monedas');
   const cred = ['Dirigido por ' + (win || 'nadie'), 'Producido por ' + (round.an || 'el Director Caótico'), 'Guion: un pollo de goma', 'Efectos especiales: ' + N_ARMAS + ' armas ridículas', 'Ningún pato fue lastimado en esta ronda'];
   setH('res-credits', cred.map(c => '<div>' + esc(c) + '</div>').join(''));

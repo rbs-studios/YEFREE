@@ -456,7 +456,7 @@ function crfInitOnce() {
 function enterChaos(g) {
   crfInitOnce();
   $('crf-input').value = ''; $('chaos-roomfind').classList.remove('hide');
-  chaosScanHeard = {}; crfTyping = false; crfAutoFired = false;
+  chaosScanHeard = Object.create(null); crfTyping = false; crfAutoFired = false;
   chaosScanMsgFn = (t, p) => {
     if (!t.startsWith(CHAOS_POS_BASE)) return;
     const room = t.slice(CHAOS_POS_BASE.length);

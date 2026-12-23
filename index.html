@@ -611,7 +611,7 @@
         let currentUserKey = null;
         let mqttClient = null;
         let playerId = 'player_' + Math.floor(Math.random() * 1000000);
-        let remotePlayers = {};
+        let remotePlayers = Object.create(null); // sin prototipo: las claves llegan por la red (un id "__proto__" no debe tocar nada más)
         let lastMsgTime = {};
 
         let coins = 0;
@@ -1872,7 +1872,7 @@
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
         const GAME_VERSION = '2026.12.20-f';
-        const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: {}, live: true, lt: 0, busy: false, again: false };
+        const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
         const stripTxt = s => String(s == null ? '' : s).replace(/[<>"'&`]/g, '');
