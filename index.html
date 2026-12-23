@@ -626,6 +626,7 @@
         let isMyIglooPublic = true;
         let currentIglooHost = 'Invitado';
 
+        const MAX_FURN = 14; // muebles por iglú
         const PROMO_CODES = { '1234': 1, 'YEFREE2026': 500, 'YEFREEWORLD': 1000, 'YEFITO': 250 };
 
         const ROOM_NAMES = {
@@ -1002,7 +1003,7 @@
                 name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
                 color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
                 badges: cust.badges, badge: player.badge || '', stats: cust.stats,
-                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, furn: cust.furn, claimed: cust.claimed, cb: cust.cb
+                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, furn: cust.furn, claimed: cust.claimed, cb: cust.cb, tx: cust.tx
             };
             localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
         }
@@ -1038,7 +1039,7 @@
             if(redeemedCodes.includes(codeInput)) { feedback.className = "text-xs font-bold text-yellow-300"; feedback.innerText = "¡Ya canjeaste este código!"; return; }
             if (cust.redeem(codeInput, feedback)) return;
             if(PROMO_CODES[codeInput] !== undefined) {
-                coins += PROMO_CODES[codeInput]; redeemedCodes.push(codeInput); updateDisplays(); saveUserData();
+                coins += PROMO_CODES[codeInput]; redeemedCodes.push(codeInput); cust.tx['c:' + codeInput] = PROMO_CODES[codeInput]; updateDisplays(); saveUserData();
                 feedback.className = "text-xs font-bold text-green-400"; feedback.innerText = `¡Éxito! +${PROMO_CODES[codeInput]} 🪙`;
             } else { feedback.className = "text-xs font-bold text-red-400"; feedback.innerText = "Código inválido."; }
         }
@@ -1573,12 +1574,13 @@
             rbs: { name: 'Cliente RBS', icon: '🏪', color: '#7cff9a', how: 'Vincula tu cuenta con la tienda RBSGstore.' }
         });
         const BASE_COLORS = COLORS.length;
-        Object.assign(cust, { cb: {}, claimed: [], owned: [], quests: null, friends: [], furn: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
+        // cust.tx: lo que dio o costó cada cosa única ('c:'código, 'g:'regalo, 'o:'compra → monedas; un regalo de muebles guarda los muebles). Lo usa mergeSaves.
+        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [], furn: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
         const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
         cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
-        cust.reset = function () { _rs(); this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.furn = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); };
+        cust.reset = function () { _rs(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.furn = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); };
         cust.load = function (d) {
-            this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : []; this.furn = Array.isArray(d.furn) ? d.furn.slice(0, 14) : [];
+            this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : []; this.furn = Array.isArray(d.furn) ? d.furn.slice(0, MAX_FURN) : [];
             const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors();
         };
         const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
@@ -1587,7 +1589,7 @@
         cust.grid = function (list, cur, fn) { return `<div class="grid grid-cols-4 gap-1.5">` + list.map(([h, ico, nm]) => { const lk = this.lock(h), sel = cur === h; return `<button onclick="cust.${fn}('${h}')" class="rounded-xl p-1.5 text-center ${sel ? 'bg-[#ffcc00] text-[#442200]' : 'bg-[#004488] text-white'} ${lk ? 'opacity-50' : ''}"><div class="text-xl">${lk ? '🔒' : ico}</div><div class="text-[10px] font-black leading-tight">${lk ? lk : nm}</div></button>`; }).join('') + `</div>`; };
         cust.hat = function (h) { const lk = this.lock(h); if (lk) { this.toast('🔒 ' + lk); return; } player.hat = h; const s = document.getElementById('select-player-hat'); if (s) s.value = h; this.render(); };
         cust.petHat = function (h) { const lk = this.lock(h); if (lk) { this.toast('🔒 ' + lk); return; } activePet.hat = h; this.render(); };
-        cust.buy = function (id, price) { if (this.owned.includes(id)) return; if (coins < price) { this.toast('🪙 Te faltan ' + (price - coins) + ' monedas'); return; } coins -= price; this.owned.push(id); this.syncColors(); updateDisplays(); saveUserData(); sfx('buy'); this.toast('🛍️ ¡Compraste ' + (id[0] === '#' ? 'un color nuevo!' : id + '!')); this.render(); };
+        cust.buy = function (id, price) { if (this.owned.includes(id)) return; if (coins < price) { this.toast('🪙 Te faltan ' + (price - coins) + ' monedas'); return; } coins -= price; this.owned.push(id); this.tx['o:' + id] = -price; this.syncColors(); updateDisplays(); saveUserData(); sfx('buy'); this.toast('🛍️ ¡Compraste ' + (id[0] === '#' ? 'un color nuevo!' : id + '!')); this.render(); };
         // ---- Misiones diarias ----
         const QDEFS = [{ k: 'games', t: 'Juega {n} minijuegos', n: [2, 3, 4], r: 25 }, { k: 'snow', t: 'Lanza {n} bolas de nieve', n: [5, 8, 12], r: 20 }, { k: 'emote', t: 'Usa {n} emotes', n: [3, 5], r: 15 }, { k: 'rooms', t: 'Visita {n} salas distintas', n: [2, 3, 4], r: 20 }, { k: 'score', t: 'Gana {n} monedas en minijuegos', n: [30, 60], r: 30 }];
         cust.daily = function () {
@@ -1680,7 +1682,8 @@
         function friendGo(i) { const p = friendOnline(cust.friends[i]); if (!p) return; if (p.currentTab === 'casa') { currentIglooHost = p.currentIglooHost; switchTab('casa'); } else switchRoom(p.currentRoom); friendsClose(); }
         function friendsRender() { const L = document.getElementById('friends-list'); if (!L) return; L.innerHTML = cust.friends.length ? cust.friends.map((f, i) => { const p = friendOnline(f); return `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="flex-1 text-left"><div class="font-display font-black text-sm text-white">${esc(f)}</div><div class="text-[10px] text-cyan-100">${p ? '🟢 ' + (p.currentTab === 'casa' ? '🏠 iglú de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOM_NAMES[p.currentRoom] || p.currentRoom)) : '⚫ desconectado'}</div></div>${p ? `<button onclick="friendGo(${i})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">Ir</button>` : ''}<button onclick="cust.delFriend(${i})" class="text-white font-black px-1">✕</button></div>`; }).join('') : '<p class="text-xs text-cyan-200">Aún no tienes amigos agregados.</p>'; }
         // ---- Iglú: muebles que se colocan, se guardan y se ven ----
-        cust.placeFurn = function (it, fx, fy) { if (this.furn.length >= 14) { this.toast('Tu iglú está lleno (14 muebles)'); return; } this.furn.push({ e: it.emoji, n: it.name, x: fx, y: fy }); saveUserData(); sfx('buy'); };
+        const FURN_FULL = `Tu iglú está lleno (${MAX_FURN} muebles). Quita uno con 🛠️ Editar para poner otro.`;
+        cust.placeFurn = function (it, fx, fy) { if (this.furn.length >= MAX_FURN) { coins += it.price || 0; updateDisplays(); saveUserData(); this.toast(FURN_FULL + (it.price ? ' Te devolvimos ' + it.price + ' 🪙' : '')); return; } this.furn.push({ e: it.emoji, n: it.name, x: fx, y: fy }); saveUserData(); sfx('buy'); };
         cust.removeFurn = function (fx, fy) { let bi = -1, bd = .06; this.furn.forEach((f, i) => { const d = Math.hypot(f.x - fx, f.y - fy); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) { this.furn.splice(bi, 1); saveUserData(); sfx('miss'); } };
         cust.drawFurn = function (c, w, h) { let list = this.furn; if (currentIglooHost !== player.name) { const p = Object.values(remotePlayers).find(p => p.name === currentIglooHost && p.furn); list = p ? p.furn : []; } c.save(); c.font = '38px serif'; c.textAlign = 'center'; list.forEach(f => { ell(c, f.x * w, f.y * h + 14, 20, 6, 'rgba(0,30,70,.25)'); c.fillText(f.e, f.x * w, f.y * h + 10); }); c.restore(); };
         // ---- Minijuegos nuevos ----
@@ -1801,6 +1804,23 @@
             e.textContent = (t[CS.state] || t.off) + (CS.sess && CS.email ? '\nCuenta en la nube: ' + CS.email : '');
         }
         setInterval(cUI, 2000);
+        // Las monedas salen de UN guardado (base), pero códigos, regalos y compras se unen: aquí se suma o resta lo que solo pasó en el otro.
+        // Los guardados antiguos no tienen tx: se usa el valor del código, el regalo publicado o el precio de tienda. Ante la duda, a favor del jugador.
+        function settleMerge(r, base, other) {
+            const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), tx = other.tx, gifted = new Set(); let diff = 0, unknownGift = false;
+            const missing = k => (other[k] || []).filter(x => !(base[k] || []).includes(x));
+            r.tx = Object.assign({}, base.tx); r.furn = (base.furn || []).slice();
+            const settle = (k, v) => { r.tx[k] = v; if (Array.isArray(v)) r.furn.push(...v.slice(0, Math.max(0, MAX_FURN - r.furn.length))); else diff += Number(v) || 0; };
+            missing('redeemedCodes').forEach(c => { const k = 'c:' + c; settle(k, own(tx, k) ? tx[k] : own(PROMO_CODES, c) ? PROMO_CODES[c] : 0); });
+            missing('claimed').forEach(id => {
+                const k = 'g:' + id, g = (G.cfg.gifts || []).find(x => x.id === id);
+                if (own(tx, k)) settle(k, tx[k]);
+                else if (g) { if (g.kind === 'hat' || g.kind === 'color') gifted.add(g.value); settle(k, g.kind === 'coins' ? giftCoins(g) : g.kind === 'furn' ? giftFurn(g) : 0); }
+                else { unknownGift = true; r.claimed = r.claimed.filter(x => x !== id); } // no se sabe qué dio: queda sin cobrar y gClaim lo entrega si sigue publicado
+            });
+            missing('owned').forEach(id => { const k = 'o:' + id, price = own(HAT_SHOP, id) ? HAT_SHOP[id] : own(SHOP_COLORS, id) ? SHOP_COLORS[id] : 0; settle(k, own(tx, k) ? tx[k] : gifted.has(id) || unknownGift ? 0 : -price); });
+            r.coins = Math.max(0, (Number(base.coins) || 0) + diff);
+        }
         // Une dos guardados. Gana el que tiene MÁS progreso (insignias, compras, códigos...) y, si empatan, el más reciente.
         // Así una cuenta recién creada y vacía nunca pisa tu progreso real. Las listas se unen siempre.
         function mergeSaves(a, b, forceB) {
@@ -1809,6 +1829,7 @@
             const n = forceB ? b : sc(a) !== sc(b) ? (sc(a) > sc(b) ? a : b) : ((a.savedAt || 0) >= (b.savedAt || 0) ? a : b), r = Object.assign({}, n), un = (x, y) => Array.from(new Set([].concat(x || [], y || [])));
             ['redeemedCodes', 'badges', 'owned', 'friends', 'claimed'].forEach(k => r[k] = un(a[k], b[k])); r.hasCompletedTutorial = !!(a.hasCompletedTutorial || b.hasCompletedTutorial); r.cb = Object.assign({}, a.cb || {}, b.cb || {});
             const st = {}, sa = a.stats || {}, sb = b.stats || {}; new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(k => { const x = sa[k], y = sb[k]; st[k] = Array.isArray(x) || Array.isArray(y) ? un(x, y) : typeof x === 'number' || typeof y === 'number' ? Math.max(x || 0, y || 0) : (x !== undefined ? x : y); }); r.stats = st;
+            settleMerge(r, n, n === a ? b : a);
             return r;
         }
         const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
@@ -1890,11 +1911,14 @@
             const a = G.cfg.announce; if (a && a.id && (!a.until || a.until > Date.now())) { let seen = ''; try { seen = localStorage.getItem('yefree_ann_seen'); } catch (e) { } if (seen !== a.id) { try { localStorage.setItem('yefree_ann_seen', a.id); } catch (e) { } cust.toast('📢 ' + stripTxt(a.text), 9000); } }
         }
         const _mroom = musRoom; musRoom = function (room) { if (G.cfg.song && MUS.auto) { const i = MUS.L.findIndex(x => x.k === G.cfg.song); if (i >= 0) { musSet(i); return; } } _mroom(room); };
+        const giftCoins = g => Math.max(0, Math.min(1000000, Number(g.value) || 0));
+        const giftFurn = g => Array.from({ length: Math.min(10, g.qty || 1) }, () => ({ e: stripTxt(g.value).slice(0, 4), n: stripTxt(g.name) || 'Objeto', x: .2 + Math.random() * .6, y: .45 + Math.random() * .3 }));
         function applyGift(g) {
-            if (g.kind === 'coins') coins += Math.max(0, Math.min(1000000, Number(g.value) || 0));
+            cust.tx['g:' + g.id] = 0;
+            if (g.kind === 'coins') { const n = giftCoins(g); coins += n; cust.tx['g:' + g.id] = n; }
             else if (g.kind === 'badge') { const d = (G.cfg.badges || []).find(b => b.id === g.value); if (d) { BADGES[d.id] = cleanBadge(d); cust.cb[d.id] = cleanBadge(d); } cust.award(g.value); }
-            else if (g.kind === 'hat' || g.kind === 'color') { if (!cust.owned.includes(g.value)) cust.owned.push(g.value); cust.syncColors(); }
-            else if (g.kind === 'furn') for (let i = 0; i < Math.min(10, g.qty || 1) && cust.furn.length < 14; i++) cust.furn.push({ e: stripTxt(g.value).slice(0, 4), n: stripTxt(g.name) || 'Objeto', x: .2 + Math.random() * .6, y: .45 + Math.random() * .3 });
+            else if (g.kind === 'hat' || g.kind === 'color') { if (!cust.owned.includes(g.value)) { cust.owned.push(g.value); cust.tx['o:' + g.value] = 0; } cust.syncColors(); }
+            else if (g.kind === 'furn') { const f = giftFurn(g).slice(0, Math.max(0, MAX_FURN - cust.furn.length)); cust.furn.push(...f); cust.tx['g:' + g.id] = f; }
         }
         function gClaim() {
             if (!currentUserKey || !Array.isArray(cust.claimed)) return; const now = Date.now(), got = [], me = tk(player.name), me2 = cust.norm(player.name);
@@ -2276,9 +2300,10 @@
         function closeFurnitureShop() { document.getElementById('furniture-shop-modal').classList.add('hidden'); }
 
         function buyFurniture(name, emoji, price) {
+            if(cust.furn.length >= MAX_FURN) { alert(FURN_FULL + ' No se te cobró nada.'); return; }
             if(coins < price) { alert('¡No tienes suficientes monedas!'); return; }
             coins -= price; updateDisplays(); closeFurnitureShop();
-            selectedFurnitureToPlace = { name, emoji }; teleportToMyIgloo(); isEditingIgloo = true;
+            selectedFurnitureToPlace = { name, emoji, price }; teleportToMyIgloo(); isEditingIgloo = true;
             document.getElementById('edit-mode-banner').classList.remove('hidden'); saveUserData();
         }
 
