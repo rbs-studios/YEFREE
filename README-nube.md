@@ -196,7 +196,7 @@ Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
 
 **Importante**
 - No hay que ejecutar SQL nuevo.
-- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.20-f`): sube también `version.json`.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.24-a`): sube también `version.json`.
 - El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
 - Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
 
@@ -296,7 +296,7 @@ Es un juego nuevo del Mundo 3D (categoría **Deportes**). Los jugadores tienen c
 **Archivos (todos en la misma carpeta que `mundo3d.html`)**
 - `golazo.html`, `golazo.js`, los 16 archivos que empiezan con `golazo-` y terminan en `.js`, y `golazo-mini.jpg` (la imagen de la tarjeta).
 - la carpeta **`golazo/`** completa: cuerpos, animaciones, sonidos y voces (unos 11 MB; el juego baja solo lo que necesita).
-- `index.html`, `mundo3d.html` y `m3d-games.js`, que ahora incluyen la tarjeta del juego.
+- `index.html`, `mundo3d.html` y `m3d-games.js`, que ahora incluyen la tarjeta del juego, y `version.json` (versión `2026.12.24-a`). Los navegadores guardan la lista de juegos unos 10 minutos: el número de versión nuevo es lo que hace que la tarjeta aparezca enseguida.
 - No hay que ejecutar SQL nuevo.
 
 **Cómo se entra**

@@ -51,6 +51,7 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 .btn{height:34px;padding:0 14px;border-radius:var(--r);background:#393b3d;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.btn:hover{background:#4a4c4f}
 .btn.pri{background:var(--blue)}.btn.pri:hover{background:#4a72ff}
 .btn.danger{background:#5a2321}.btn.danger:hover{background:#7a2c29}
+#upd{flex:none;background:#0a7a3a;color:#fff;font-weight:700;padding:9px 14px;text-align:center}#upd:hover{background:#0c8c43}
 .shell{flex:1;display:flex;min-height:0}
 .side{width:240px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:12px 8px;overflow-y:auto;transition:width .18s}
 .side .it{display:flex;align-items:center;gap:14px;width:100%;height:42px;padding:0 12px;border-radius:var(--r);font-weight:600;font-size:16px;color:var(--tx);white-space:nowrap}
@@ -195,6 +196,7 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
       <button class="btn exit-l" id="back">Volver a YEFREE</button>
     </div>
   </header>
+  <button id="upd" class="hide">¡Hay una versión nueva de YEFREE! Toca aquí para actualizar</button>
   <div class="shell">
     <aside class="side" id="side"></aside>
     <main id="page"></main>
@@ -270,10 +272,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.20-f';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.24-a';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.20-f';
+const M3D_VERSION = '2026.12.24-a';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -371,6 +373,22 @@ function checkGo() {
   checkGo.t = setInterval(() => { n--; if (n <= 0) { clearInterval(checkGo.t); box.classList.add('hide'); if (modeNow() === 'game') exitGame(true); launch(g.id, { seed: g.seed || 1, forced: true }); } else draw(); }, 1000);
 }
 setInterval(() => { if (document.visibilityState === 'visible') loadCfg(); }, 10000);
+
+// ───────── versión nueva: compara con version.json (sin caché) ─────────
+// El navegador guarda esta página y su lista de juegos unos minutos. Si al abrirla ya hay otra más nueva, se carga sola;
+// si sale mientras estás en el menú, aparece un aviso; durante un juego no se interrumpe nada.
+const jugando = () => modeNow() === 'game' || modeNow() === 'frame';
+async function verCheck() {
+  if (jugando()) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v;
+    if (typeof v !== 'string' || v <= M3D_VERSION || qs.get('v') === v || jugando()) return; // si ya se pidió esa versión, no insiste
+    if (modeNow() !== 'hub') { const q = new URLSearchParams(location.search); q.set('v', v); location.replace(location.pathname + '?' + q); return true; }
+    $('upd').onclick = () => location.replace(location.pathname + '?v=' + encodeURIComponent(v)); $('upd').classList.remove('hide');
+  } catch (e) { }
+}
+setInterval(() => { if (document.visibilityState === 'visible') verCheck(); }, 120000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
 
 // ───────── Iconos ─────────
 const IC = {
@@ -847,8 +865,10 @@ requestAnimationFrame(frame);
 
 // ───────── arranque ─────────
 (async function boot() {
+  const nueva = verCheck();
   const goId = qs.get('go'); if (qs.get('ts')) { goSeen = Math.max(goSeen, Number(qs.get('ts')) || 0); LS.set('m3d_go_seen', goSeen); }
   let ok = true; try { await Promise.race([loadRobot(), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 25000))]); } catch (e) { ok = false; console.warn('Robot 3D no disponible:', e); }
+  if (await Promise.race([nueva, new Promise(r => setTimeout(r, 1500))])) return; // ya se está abriendo la versión nueva
   try { if (window.mqtt) { mq = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'm3d_' + Math.random().toString(16).slice(2), reconnectPeriod: 4000 });
     mq.on('connect', () => { mq.subscribe('yefree/global/admin', { qos: 1 }); mq.subscribe(PRES_TOPIC, { qos: 0 }); mq.subscribe(CHAOS_TOPIC, { qos: 0 }); if (ROOM) { try { mq.subscribe(chaosPosTopicFor(ROOM), { qos: 0 }); } catch (e) { } } pubPres(); });
     mq.on('message', (t, p) => { try { const d = JSON.parse(p.toString()); if (t === PRES_TOPIC) { if (d.i === PID) return; if (d.bye) delete PRES[d.i]; else PRES[d.i] = { n: String(d.n || '?').slice(0, 24), g: String(d.g || ''), nc: d.nc, ts: Date.now() }; presUI(); return; } if (t === CHAOS_TOPIC) { chaosQueue.push(d); djOnChaosMsg(d); return; } if (ROOM && t === chaosPosTopicFor(ROOM)) { if (d.i === PID) return; if (d.id === 'chat') { djOnChaosMsg(d); return; } chaosPeers[d.i] = d; return; } if (d.t === 'ping') loadCfg(); } catch (e) { } }); } } catch (e) { }
