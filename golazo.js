@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { PI, lim, mez, amort, angDif, hip2, qMez } from './golazo-mate.js';
 import { NP, PELVIS, PIEI, PIED, CABEZA } from './golazo-anim.js';
-import { CUERPO, cargarCuerpos, Cuerpo, pintarUniforme, Contraste, CAL, relojTela } from './golazo-cuerpo.js';
+import { CUERPO, cargarCuerpos, Cuerpo, pintarUniforme, Contraste, CAL, relojTela, texturasListas } from './golazo-cuerpo.js';
 import { Partido, FORMA, FESTEJOS } from './golazo-partido.js';
 import { asiste } from './golazo-ia.js';
 import { Estadio, crearBalon, sombraContacto } from './golazo-estadio.js';
@@ -53,7 +53,8 @@ export async function armar(cfg){
   for(const j of M.jugs){ const c=M.casa(j); j.pon(c[0],c[1],Math.atan2(M.lado(j.eq),0)); }
   G.est=new Estadio(esc,ren,M.c,{cal,hora:cfg.hora,colores:cols,butaca:cols[0]}); ren.toneMappingExposure=G.est.h.exp;
   const kt=await Promise.all([0,1].flatMap(e=>[kitTex(kitDe(cl[e],false)),kitTex(kitDe(cl[e],true))]));
-  if(G.M!==M) return; for(const j of M.jugs){ const c=cl[j.eq], ar=j.rol==='ARQ', k=ar?c.arq:c.kit; const base=k.patron==='banda'||k.patron==='liso'||k.patron==='manga'?k.c1:k.patron==='franja'?k.c2:k.c1, ti=Contraste(base), cu=new Cuerpo(j.asp,{tex:kt[j.eq*2+(ar?1:0)],num:j.num,nombre:j.nombre,tinta:ti,borde:Contraste(ti),arquero:ar,manga:ar?k.c2:null}); esc.add(cu.grupo); G.cs.push(cu); }
+  if(G.M!==M) return; for(const j of M.jugs){ const c=cl[j.eq], ar=j.rol==='ARQ', k=ar?c.arq:c.kit; const base=k.patron==='banda'||k.patron==='liso'||k.patron==='manga'?k.c1:k.patron==='franja'?k.c2:k.c1, ti=Contraste(base), cu=new Cuerpo(j.asp,{tex:kt[j.eq*2+(ar?1:0)],num:j.num,nombre:j.nombre,tinta:ti,borde:Contraste(ti),arquero:ar,manga:ar?k.c2:null,puno:k.c3||k.c2}); esc.add(cu.grupo); G.cs.push(cu); }
+  await texturasListas(); if(G.M!==M) return;
   G.grab=new Grabadora(M.jugs.length); document.documentElement.style.setProperty('--ca',cols[0]); document.documentElement.style.setProperty('--cb',cols[1]); $('sa').textContent=cl[0].sigla; $('sb').textContent=cl[1].sigla; G.ctl=G.yo>=0?M.jugs[G.yo]:null; M.manual=G.ctl?G.ctl.i:null; marcas(); CA.corte=true; G.ac=0; G.fin=false; G.repe=null; G.golInfo=null; nar.partido(M,cfg,cl); son.partido(M,cfg); G.ultMk=''; G.listo=true; }
 function limpiar(){ G.listo=false; for(const c of G.cs){ esc.remove(c.grupo); c.libera(); } G.cs=[]; if(G.est){ G.est.libera(); G.est=null; } G.M=null; G.yo=-1; G.ctl=null; $('marcas').replaceChildren(); $('rel').replaceChildren(); $('cartel').replaceChildren(); $('cele').classList.add('hide'); $('repe').classList.add('hide'); $('tan').classList.add('hide'); $('lista').classList.add('hide'); nar.calla&&nar.calla(); }
 
@@ -114,7 +115,7 @@ function saltar(){ if(!G.repe||G.repe.sal) return; G.repe.sal=true; barrido(()=>
 let ult=performance.now(), med=16, tMed=0; function cuadro(ts){ requestAnimationFrame(cuadro); const dt=Math.min(.1,(ts-ult)/1000); ult=ts; if(document.hidden) return; avanza(dt); }
 export function avanza(dt){
   G.t+=dt; mando.mando(); const M=G.M; if(!M||!G.listo||!G.est){ return; } if(!G.pausa||G.red) simula(dt); vista(dt); son.sigo=G.menu||G.repe?null:G.ctl; son.paso(dt,M,CA); ren.render(esc,cam);
-  med=mez(med,dt*1000,.04); tMed+=dt; if(AJ.cal==='auto'&&tMed>3&&!G.pausa){ tMed=0; if(med>27&&escala>.55){ escala=Math.max(.55,escala-.12); tamano(); } else if(med>30&&cal!=='baja'&&ren.shadowMap.enabled&&G.est.sol.castShadow&&escala<=.56){ G.est.sol.castShadow=false; } else if(med<17.5&&escala<1){ escala=Math.min(1,escala+.05); tamano(); } } }
+  med=mez(med,dt*1000,.04); tMed+=dt; if(AJ.cal==='auto'&&tMed>3&&!G.pausa){ tMed=0; if(med>23&&G.est.sol2&&G.est.sol2.castShadow){ G.est.sol2.castShadow=false; } else if(med>27&&escala>.55){ escala=Math.max(.55,escala-.12); tamano(); } else if(med>30&&cal!=='baja'&&ren.shadowMap.enabled&&G.est.sol.castShadow&&escala<=.56){ G.est.sol.castShadow=false; } else if(med<17.5&&escala<1){ escala=Math.min(1,escala+.05); tamano(); } } }
 function simula(dt){ const M=G.M; if(G.red&&!G.red.anf){ G.red.cliente(dt,entradas,e=>son.suceso(e,M,false)); for(const r of G.est.redes) r.paso(Math.min(dt,1/30),M.balon); if(G.golInfo&&!G.golInfo.q&&M.t-G.golInfo.t>1.5) G.golInfo.q=G.grab.copia(); nar.paso(dt,M); return; } G.ac+=dt; let n=0; while(G.ac>=PASO&&n<6){ G.ac-=PASO; n++; entradas(); G.bA=[...M.balon.p]; G.qA=[...M.balon.q]; if(G.red) G.red.mandos(); M.paso(PASO); for(const r of G.est.redes) r.paso(PASO,M.balon); sucesos(); if(G.M!==M) return; if(G.red) G.red.anfitrion(); if(G.golInfo&&!G.golInfo.q&&M.t-G.golInfo.t>1.5) G.golInfo.q=G.grab.copia(); } if(n>=6) G.ac=0; nar.paso(dt,M); }
 const _col=new THREE.Color(); function vista(dt){
   const M=G.M,a=lim((G.red&&!G.red.anf?G.red.acu:G.ac)/PASO,0,1), cs=G.cs; relojTela.value=G.t; const b=M.balon;

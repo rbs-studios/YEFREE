@@ -19,6 +19,7 @@ input,select{font:inherit;color:#fff;background:#0d1738;border:1px solid var(--l
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}.hide{display:none!important}
 .ti{font-family:"Lilita One",Impact,"Arial Black",sans-serif;font-weight:400;letter-spacing:.3px}
 /* carga */
+#vin{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 82% at 50% 48%,transparent 55%,rgba(2,6,18,.40) 100%)}
 #carga{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 30%,#17306e,#060c1f 70%);transition:opacity .5s}#carga h1{font-size:clamp(46px,12vw,104px);line-height:.9;text-align:center;color:#fff;text-shadow:0 6px 0 #0a1534}#carga h1 small{display:block;font-size:.32em;color:var(--gold);letter-spacing:2px;margin-top:8px}#barra{width:min(360px,74vw);height:12px;border-radius:9px;background:#0a1534;overflow:hidden;border:1px solid var(--line)}#barra i{display:block;height:100%;width:4%;background:linear-gradient(90deg,#25d07a,#ffc93d);transition:width .25s}#cargaT{color:var(--su);font-size:14px;min-height:20px;text-align:center;padding:0 20px}
 /* menú */
 .vel{position:fixed;inset:0;z-index:50;display:flex;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -77,7 +78,7 @@ body.tactil #pista,body.tactil #yoh .es{display:none}body.tactil #yoh{left:50%;t
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Partido de fútbol en 3D"></canvas>
+<canvas id="c" aria-label="Partido de fútbol en 3D"></canvas><div id="vin"></div>
 <div id="hud" class="hide">
   <div id="tab" class="ti"><div class="rl" id="reloj">0'</div><div class="ea" id="sa">RAY</div><div class="go" id="gol">0 - 0</div><div class="eb" id="sb">GLA</div></div>
   <div id="sub"></div><div id="guia"></div>

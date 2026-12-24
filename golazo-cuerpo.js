@@ -18,7 +18,10 @@ export async function cargarCuerpos(avance){
 }
 // ───────── texturas ─────────
 const TL=new THREE.TextureLoader(), TX={}; export const CAL={tex:1024,aniso:4};
-export function textura(u,srgb=true){ if(TX[u]) return TX[u]; const t=TL.load(u,()=>{ if(CAL.tex<1024&&t.image.width>CAL.tex){ const c=document.createElement('canvas'); c.width=c.height=CAL.tex; c.getContext('2d').drawImage(t.image,0,0,CAL.tex,CAL.tex); t.image=c; t.needsUpdate=true; } }); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=CAL.aniso; return TX[u]=t; }
+let faltan=0, avisan=[]; const llego=()=>{ if(--faltan<=0){ avisan.forEach(f=>f()); avisan=[]; } };
+/** espera pieles, caras y peinados antes de mostrar la cancha; con tope, por si la conexión es mala */
+export const texturasListas=(ms=6000)=>faltan>0?new Promise(ok=>{ avisan.push(ok); setTimeout(ok,ms); }):Promise.resolve();
+export function textura(u,srgb=true){ if(TX[u]) return TX[u]; faltan++; const t=TL.load(u,()=>{ llego(); if(CAL.tex<1024&&t.image.width>CAL.tex){ const c=document.createElement('canvas'); c.width=c.height=CAL.tex; c.getContext('2d').drawImage(t.image,0,0,CAL.tex,CAL.tex); t.image=c; t.needsUpdate=true; } },undefined,llego); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=CAL.aniso; return TX[u]=t; }
 let _tela=null;
 /** tejido de punto de la camiseta: se repite muchas veces y da el detalle de cerca */
 function tela(){ if(_tela) return _tela; const n=64,c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d'), d=x.createImageData(n,n); for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const u=(i%8)/8,v=((j+(Math.floor(i/8)%2)*4)%8)/8, h=Math.exp(-((u-.5)**2+(v-.5)**2)*14), k=(j*n+i)*4, l=198+h*-86+(Math.sin(i*1.9+j*.7)*5); d.data[k]=d.data[k+1]=d.data[k+2]=l; d.data[k+3]=255; } x.putImageData(d,0,0); _tela=new THREE.CanvasTexture(c); _tela.wrapS=_tela.wrapT=THREE.RepeatWrapping; _tela.anisotropy=CAL.aniso; return _tela; }
@@ -42,9 +45,8 @@ export async function pintarUniforme(k){
   else if(P==='puntos') torso((cx)=>{ x.fillStyle=k.c2; for(let j=0;j<24;j++) for(let i=-14;i<=14;i++){ const r=Math.max(0,(j-6)/24)*9; x.beginPath(); x.arc(cx+i*18+(j%2)*9,j*21+20,r,0,7); x.fill(); } });
   else if(P==='rombos') torso((cx)=>{ x.fillStyle=k.c2; x.globalAlpha=.85; for(let j=-1;j<12;j++) for(let i=-6;i<=6;i++) if((i+j)%2){ const X=cx+i*36,Y=j*48+20; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+36,Y+48); x.lineTo(X,Y+96); x.lineTo(X-36,Y+48); x.fill(); } x.globalAlpha=1; });
   else if(P==='manga') mangas((cx,y0)=>{ x.fillStyle=k.c2; x.fillRect(795,y0,229,153); });
-  // cuello, puños y costados
+  // cuello (los puños los pinta el sombreador, siguiendo el borde de la manga)
   x.fillStyle=k.c3||k.c2; x.lineWidth=13; x.strokeStyle=k.c3||k.c2; x.beginPath(); x.ellipse(214,8,50,72,0,0,Math.PI); x.stroke(); zona(552,0,112,40,()=>{ x.beginPath(); x.ellipse(608,6,52,28,0,0,Math.PI); x.stroke(); });
-  mangas((cx,y0)=>{ x.beginPath(); x.lineWidth=11; x.arc(cx,y0+260,152,Math.PI*1.12,Math.PI*1.88); x.stroke(); });
   // lema y escudo
   const tinta=Contraste(P==='franja'?k.c2:k.c1); x.fillStyle=tinta; x.textAlign='center'; x.textBaseline='middle'; x.font='900 44px "Arial Black",Impact,Arial,sans-serif'; const w=x.measureText(k.lema||'YEFREE').width; x.save(); x.translate(217,262); x.scale(Math.min(1,190/w),1); if(P==='rayas'||P==='mitad'||P==='rombos'||P==='puntos'){ x.lineWidth=9; x.strokeStyle=Contraste(tinta)==='#ffffff'?'#ffffff':'#10131c'; x.strokeStyle=k.c1; x.strokeText(k.lema||'YEFREE',0,0); } x.fillText(k.lema||'YEFREE',0,0); x.restore();
   escudo(x,284,206,20,k); 
@@ -72,26 +74,27 @@ export function pintarDorsal(num,nombre,color,borde){ const c=document.createEle
 // ───────── materiales ─────────
 const luzPiel=THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\tvec3 irradiance = dotNL * directLight.color;','float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\tvec3 irradiance = pow( saturate( ( dot( geometryNormal, directLight.direction ) + vec3(.30,.10,.05) ) / vec3(1.30,1.10,1.05) ), vec3(1.15,1.05,1.) ) * directLight.color;');
 export const relojTela={value:0};
-const comunVS='attribute vec4 extra;varying vec2 vEx;varying float vParte;uniform vec3 uViento;uniform float uT;\n', comunFS='varying vec2 vEx;varying float vParte;\n';
+const comunVS='attribute vec4 extra;varying vec2 vEx;varying float vParte,vPuno;uniform vec3 uViento;uniform float uT;\n', comunFS='varying vec2 vEx;varying float vParte,vPuno;uniform vec4 uPuno;\n';
 export function matPiel(tex){
   const m=new THREE.MeshStandardMaterial({map:tex,normalMap:textura('golazo/piel-normal.jpg',false),normalScale:new THREE.Vector2(.26,.26),roughness:.6,metalness:0,envMapIntensity:.8});
-  m.onBeforeCompile=s=>{ s.vertexShader='attribute vec4 extra;varying float vAo;varying float vOjo;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvAo=extra.x;vOjo=step(.05,extra.z)*step(extra.z,.12);');
+  m.onBeforeCompile=s=>{ s.vertexShader='attribute vec4 extra;varying float vAo;varying float vOjo;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvAo=extra.x;vOjo=step(.05,extra.z)*step(extra.z,.12);').replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed-=normalize(objectNormal)*extra.y*.009;'); // la piel tapada se mete bajo la ropa
     s.fragmentShader='varying float vAo;varying float vOjo;uniform float uSudor;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',luzPiel)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-uSudor*.20,.08,vOjo);')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.62,.55),vec3(.85),vOjo),1.-vAo);'); s.uniforms.uSudor=m.userData.sudor; };
   m.userData.sudor={value:0}; m.customProgramCacheKey=()=>'piel'; return m; }
 export function matTela(tex,dorsal,o={}){
   const m=new THREE.MeshStandardMaterial({map:tex||blanco(),normalMap:textura('golazo/kit-normal.jpg',false),normalScale:new THREE.Vector2(1.1,1.1),roughness:.80,metalness:0,side:THREE.DoubleSide,envMapIntensity:.7}); if(o.color) m.color.set(o.color);
-  const u=m.userData.u={uDorsal:{value:dorsal},uBarro:{value:0},uTela:{value:tela()},uViento:{value:new THREE.Vector3()},uT:relojTela,uSem:{value:Math.random()*9}};
+  const u=m.userData.u={uDorsal:{value:dorsal},uBarro:{value:0},uTela:{value:tela()},uViento:{value:new THREE.Vector3()},uT:relojTela,uSem:{value:Math.random()*9},uPuno:{value:new THREE.Vector4(0,0,0,0)}}; if(o.puno){ const c=new THREE.Color(o.puno); u.uPuno.value.set(c.r,c.g,c.b,1); }
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,u);
-    s.vertexShader=comunVS+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEx=extra.xy;vParte=extra.z*255./20.;')
-      .replace('#include <skinning_vertex>','#include <skinning_vertex>\n{ float su=extra.y*extra.y; float o1=sin(uT*13.+position.y*26.+position.x*17.), o2=sin(uT*21.+position.x*31.-position.z*23.); transformed+=uViento*su*(.75+.25*o1)+vec3(o2,0.,o1)*su*length(uViento)*.16; }');
+    s.vertexShader=comunVS+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEx=extra.xy;vParte=extra.z*255./20.;vPuno=extra.w*step(5.5,vParte)*step(vParte,6.5);')
+      .replace('#include <skinning_vertex>','#include <skinning_vertex>\n{ vec3 nn=normalize(objectNormal); bool tela=vParte>5.5; float su=tela?extra.y*extra.y:0., mete=tela?(vParte>6.5&&vParte<7.5?extra.w*.010:0.):extra.y*.008; float o1=sin(uT*13.+position.y*26.+position.x*17.), o2=sin(uT*21.+position.x*31.-position.z*23.); vec3 dv=uViento*su*(.75+.25*o1)+vec3(o2,0.,o1)*su*length(uViento)*.16; dv-=nn*min(dot(dv,nn),0.)*.94; transformed+=dv-nn*mete; }'); // el viento infla la tela hacia afuera, nunca la mete en el cuerpo
     s.fragmentShader=comunFS+'uniform sampler2D uDorsal,uTela;uniform float uBarro,uSem;float gR(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gR(i),gR(i+vec2(1,0)),f.x),mix(gR(i+vec2(0,1)),gR(i+vec2(1,1)),f.x),f.y);}\n'
       +s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       { vec2 a=vec2(vMapUv.x,1.-vMapUv.y)*1024.; vec4 d=vec4(0.);
         if(vParte<6.5&&vParte>5.5){ if(a.x>427.){ vec2 q=(a-vec2(518.,118.))/vec2(180.,200.); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) d=texture2D(uDorsal,vec2(q.x,1.-q.y)); }
           else { vec2 q=(a-vec2(122.,176.))/vec2(58.,58.); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) d=texture2D(uDorsal,vec2(q.x,(1.-q.y)*.8)); } }
         else if(vParte>6.5&&vParte<7.5){ vec2 q=(a-vec2(534.,664.))/vec2(66.,66.); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) d=texture2D(uDorsal,vec2(q.x,(1.-q.y)*.8)); }
+        if(uPuno.w>.5&&vPuno>.2){ float aw=fwidth(vPuno)*.8+.004; diffuseColor.rgb=mix(diffuseColor.rgb,uPuno.rgb*.92,smoothstep(.66-aw,.66+aw,vPuno)); }
         diffuseColor.rgb=mix(diffuseColor.rgb,d.rgb/max(d.a,.001)*.94,d.a);
         float te=vParte<7.5&&vParte>5.5?texture2D(uTela,vMapUv*46.).r:.76; diffuseColor.rgb*=.86+te*.19;
         if(uBarro>0.){ float n=gN(a*.022+uSem*7.)*.62+gN(a*.09+uSem*3.)*.38, z=vParte>6.5?.10:0.; float b=smoothstep(.80-uBarro*.42-z,.92-uBarro*.30-z,n); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.105,.075,.035),vec3(.07,.12,.03),gN(a*.05)),b*.82); }
@@ -110,7 +113,7 @@ export class Cuerpo{
   constructor(asp,equipo){
     this.asp=asp; this.E=CUERPO.esq[asp.var]; this.esc=asp.esc||1; this.P=new Float32Array(NP*3); this.R=new Float32Array(NP*4); for(let i=0;i<NP;i++) this.R[i*4+3]=1; this.mano=[0,0]; this.piso=0;
     this.piel=new PielGPU(27); this.grupo=new THREE.Group(); this.grupo.matrixAutoUpdate=false; const a=CUERPO.geo[asp.var], g=this.geo=new THREE.BufferGeometry(); for(const k in a) if(k!=='idx') g.setAttribute(k,a[k]); g.setIndex(a.idx);
-    this.mPiel=matPiel(textura('golazo/piel-'+asp.piel+'.jpg')); this.dorsal=pintarDorsal(equipo.num??'',equipo.nombre,equipo.tinta||'#fff',equipo.borde||'rgba(0,0,0,.0)'); this.mTela=matTela(equipo.tex,this.dorsal); this.arquero=!!equipo.arquero;
+    this.mPiel=matPiel(textura('golazo/piel-'+asp.piel+'.jpg')); this.dorsal=pintarDorsal(equipo.num??'',equipo.nombre,equipo.tinta||'#fff',equipo.borde||'rgba(0,0,0,.0)'); this.mTela=matTela(equipo.tex,this.dorsal,{puno:equipo.puno}); this.arquero=!!equipo.arquero;
     this.mManga=matTela(null,this.dorsal,{color:equipo.manga||'#222'}); this.mManga.normalMap=null;
     const M=this.malla=new THREE.SkinnedMesh(g,[this.mPiel,this.mTela,this.mManga]); M.bindMode='detached'; M.bind(this.piel,new THREE.Matrix4()); M.castShadow=M.receiveShadow=true; M.matrixAutoUpdate=false; M.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.25); this.grupo.add(M);
     if(asp.pelo&&CUERPO.pelo[asp.pelo]){ const e=CUERPO.pelo[asp.pelo]; this.ePelo=e; const h=new THREE.BufferGeometry(); for(const k of['position','normal','uv']) h.setAttribute(k,e.g.getAttribute(k)); h.setIndex(e.g.index); h.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.1,0),.35); this.gPelo=h; const p=this.pelo=new THREE.Mesh(h,matPelo(asp.pelo,asp.colorPelo||'#2a1b12')); p.castShadow=true; p.receiveShadow=true; p.matrixAutoUpdate=false; const t=CUERPO.ajuste[asp.var]; this.mAj=new THREE.Matrix4().set(t[0],0,0,t[1], 0,t[2],0,t[3], 0,0,t[4],t[5], 0,0,0,1); this.grupo.add(p); }
