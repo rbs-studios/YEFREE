@@ -19,6 +19,7 @@ export function piensa(M,j,dt){
   if(f==='parando'){ const v=j.vel; if(v>1){ e.dx=j.vx/v*.3;e.dz=j.vz/v*.3; } if(M.tf<.05&&M.R()<.3&&M.parada.tipo==='meta'&&j.modo==='libre'&&M.ult===j) j.actua('lamento',{tipo:'celebra',funde:.25}); return; }
   if(f==='parada') return enSaque(M,j,dt);
   const A=analiza(M); if(j.rol==='ARQ') return arquero(M,j,dt,A); if(j.modo!=='libre'){ return; }
+  if(M.modo==='entreno'&&entrena(M,j,dt,A)) return;
   if(M.dueno===j) return conBalon(M,j,dt,A);
   const ow=M.dueno||M.manos, l=A.lle[j.i];
   if(!ow){ // balón suelto
@@ -26,6 +27,12 @@ export function piensa(M,j,dt){
     if(mio||pase||A.seg[j.eq]===j&&l.t<1.1&&lo<l.t&&M.ult&&M.ult.eq!==j.eq){ const apura=lo<l.t+.9||l.t>1; va(j,l.x,l.z,apura?2:1,.12); if(l.t<.35&&j.vel<2) mira(j,b.p[0],b.p[2]); return; }
     return posicion(M,j,dt,A,M.ult?M.ult.eq===j.eq:false); }
   if(ow.eq===j.eq) return posicion(M,j,dt,A,true); return defiende(M,j,dt,A,ow); }
+
+/** entrenamiento: el compañero siempre devuelve el balón y el rival solo estorba, para practicar pases, regates y quites con calma */
+function entrena(M,j,dt,A){ const yo=M.jugs.find(k=>!k.bot), ow=M.dueno||M.manos, I=j.ia, b=M.balon, s=M.lado(j.eq); if(!yo) return false;
+  if(j.eq===yo.eq){ if(M.dueno===j){ I.ped=(I.ped||0)+dt; mira(j,yo.x,yo.z); if(I.ped>(yo.pide>0?.3:.9)&&yo.modo==='libre'){ M.orden(j,M.alto?'globo':'pase',{a:yo.i,f:.45}); I.ped=0; } return true; } I.ped=0; if(ow&&ow.eq!==j.eq){ const c=M.casa(j); va(j,c[0],c[1],1,1); mira(j,b.p[0],b.p[2]); return true; } return false; }
+  if(M.dueno===j){ I.ped=(I.ped||0)+dt; if(yo.pide>0&&I.ped>.8||I.ped>9){ I.ped=0; M.repon(.15); return true; } I.des=(I.des||0)-dt; if(I.des<=0){ I.des=1.6+M.R()*1.4; I.px=(M.R()-.5)*M.c.L*.4; I.pz=(M.R()-.5)*M.c.A*.5; } va(j,I.px,I.pz,.5,.6); return true; } I.des=I.ped=0;
+  if(!ow&&!M.paseVivo&&!M.tiroVivo) return false; const q=ow||yo; va(j,lim(q.x-s*4.5,-M.c.L/2+3,M.c.L/2-3),q.z*.8,1,1); mira(j,b.p[0],b.p[2]); return true; }
 
 /** balones altos: cabezazo, volea o chilena si están a tiro */
 function aereo(M,j,A){ if(j.cola||j.ia.aer>M.t) return; const b=M.balon; if(b.p[1]<.7&&b.v[1]<2.5) return; const p=M.predEn(.42), d=hip2(p[0]-j.x,p[2]-j.z); if(d>1.7||p[1]<.75||p[1]>2.35) return; j.ia.aer=M.t+.35; const gx=M.arcoX(j.eq), dg=hip2(gx-j.x,j.z), R=M.R; if(dg<17*M.c.k+4&&chance(M,j.eq,j.x,j.z)>.16){ M.orden(j,'tiro',{f:.4+R()*.3,z:(R()<.5?-1:1)*(1.5+R()*1.7),y:.4+R()*1.5}); return; } const propio=hip2(-gx-j.x,j.z); const riv=M.cercano(1-j.eq,j.x,j.z).d; if(p[1]>1.35&&(riv<2.2||propio<15)) M.orden(j,propio<18?'globo':'pase',{f:.5,dx:M.lado(j.eq),dz:(R()-.5)*1.2}); }
@@ -72,8 +79,8 @@ function arquero(M,j,dt,A){
   if(M.dueno===j){ I.dir=undefined; let m=null,mp=-9; for(const k of M.jugs){ if(k===j||k.eq!==j.eq||k.fuera) continue; const p=Math.min(M.cercano(1-j.eq,k.x,k.z).d,6)*.2+Math.min(M.linea(j,k,k.x,k.z),3)*.2-hip2(k.x-j.x,k.z-j.z)*.01; if(p>mp){mp=p;m=k;} } const pr=M.cercano(1-j.eq,j.x,j.z).d; if(m&&(j.dueT<M.t-.4||pr<4)) M.orden(j,pr<3?'globo':'pase',{a:m.i,f:.6}); e.dx=s*.4; return; }
   // ¿va al arco?
   const p=M.predice(), sale=(j.x-mg)*s; let pel=null; if((M.tiroVivo||b.vel()>7)&&(b.p[0]-mg)*s>-.2&&b.v[0]*s<0){ for(let i=1;i<p.length;i++){ if((p[i][0]-mg)*s<=0){ const u=(p[i-1][0]-mg)*s/((p[i-1][0]-p[i][0])*s||1), z=mez(p[i-1][2],p[i][2],u), y=mez(p[i-1][1],p[i][1],u); if(Math.abs(z)<ARCO.ancho/2+.5&&y<ARCO.alto+.45) pel={t:(i-1+u)/30,z,y}; break; } } }
-  if(pel){ if(I.tv!==M.tiroVivo||I.tvT===undefined){ I.tv=M.tiroVivo; const cerca=M.tiroVivo?lim(1-M.tiroVivo.dist/22,0,1):0; I.tvT=M.t+(.10+(1-dif)*.17)*(.8+R()*.5)+cerca*.03; const pen=M.penalEn&&M.t-M.penalEn.t<3; I.lee=!pen||R()<.27+.18*dif; I.falso=R()<.5?-1:1; }
-    if(M.t>=I.tvT){ if(!I.lee){ M.vuela(j,{dx:0,dz:I.falso*(j.rumbo?1:1)},false); I.lee=true; return; } // cruza el plano del arquero
+  if(pel){ if(I.tv!==M.tiroVivo||I.tvT===undefined){ I.tv=M.tiroVivo; const cerca=M.tiroVivo?lim(1-M.tiroVivo.dist/22,0,1):0; I.tvT=M.t+(.10+(1-dif)*.17)*(.8+R()*.5)+cerca*.03; const pen=M.penalEn&&M.t-M.penalEn.t<3; I.lee=!pen||R()<.2+.22*dif; I.falso=R()<.5?-1:1; }
+    if(M.t>=I.tvT){ if(!I.lee){ M.vuela(j,{dx:0,dz:I.falso,fijo:1},false); I.lee=true; return; } // cruza el plano del arquero
       let tk=pel.t, zk=pel.z; for(let i=1;i<p.length;i++) if((p[i][0]-j.x)*s<=.45){ tk=i/30;zk=p[i][2]; break; } const lat=zk-j.z; if(tk<.44&&M.vuela(j,{},true)) return; if(Math.abs(lat)>.15&&Math.abs(lat)<4){ e.dz=Math.sign(lat)*Math.min(1,Math.abs(lat)*1.4); e.sprint=Math.abs(lat)>1.2; } e.mira=Math.atan2(b.p[0]-j.x,b.p[2]-j.z); return; } e.mira=Math.atan2(b.p[0]-j.x,b.p[2]-j.z); return; } else I.tvT=undefined;
   const l=A.lle[j.i], riv=A.mejor[1-j.eq], comp=A.mejor[j.eq], lr=riv?A.lle[riv.i].t:9, ow=M.dueno, db=hip2(b.p[0]-j.x,b.p[2]-j.z), distArco=hip2(b.p[0]-mg,b.p[2]);
   if(!ow&&!M.manos&&M.area(l.x,l.z,j.eq)&&l.t<lr-.05&&!(M.ult&&M.ult.eq===j.eq&&M.ult!==j&&M.paseVivo&&comp!==j)){ va(j,l.x,l.z,2,.15); if(b.p[1]>1.2||b.v[1]>2||b.vel()>8){ const q=M.predEn(.3); if(hip2(q[0]-j.x,q[2]-j.z)<1.8) M.vuela(j,{},true); } return; }

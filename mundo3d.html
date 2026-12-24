@@ -381,7 +381,7 @@ const IC = {
   back: 'M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z', cl: 'M15.400 7.400 14 6l-6 6 6 6 1.400-1.400L10.800 12z', cr: 'M8.600 16.600 13.200 12 8.600 7.400 10 6l6 6-6 6z',
   dice: 'M19 3H5c-1.100 0-2 .9-2 2v14c0 1.100.9 2 2 2h14c1.100 0 2-.9 2-2V5c0-1.100-.9-2-2-2zM7.500 18c-.830 0-1.500-.670-1.500-1.500S6.670 15 7.500 15s1.500.670 1.500 1.500S8.330 18 7.500 18zm0-9C6.670 9 6 8.330 6 7.500S6.670 6 7.500 6 9 6.670 9 7.500 8.330 9 7.500 9zm4.500 4.500c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500zM16.500 18c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500zm0-9c-.830 0-1.500-.670-1.500-1.500S15.670 6 16.500 6s1.500.670 1.500 1.500S17.330 9 16.500 9z',
   people: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.8 2 2 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z',
-  obby: 'M3 17h5v4H3zM9.500 12h5v4h-5zM16 7h5v4h-5z', tycoon: 'M2 21V9l6 3V9l6 3V5h4v7h4v9z', aventura: 'M20.500 3l-.2.100L15 5.100 9 3 3.400 4.900c-.2.100-.4.300-.4.600v15a.5.5 0 0 0 .5.500l.2-.1L9 18.900l6 2.100 5.600-1.900c.2-.1.400-.3.400-.6V3.500a.5.500 0 0 0-.5-.500zM15 19l-6-2.100V5l6 2.100z', survival: 'M7 2v11h3v9l7-12h-4l4-8z', comunidad: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13z'
+  obby: 'M3 17h5v4H3zM9.500 12h5v4h-5zM16 7h5v4h-5z', tycoon: 'M2 21V9l6 3V9l6 3V5h4v7h4v9z', aventura: 'M20.500 3l-.2.100L15 5.100 9 3 3.400 4.900c-.2.100-.4.300-.4.600v15a.5.5 0 0 0 .5.500l.2-.1L9 18.900l6 2.100 5.600-1.900c.2-.1.400-.3.400-.6V3.500a.5.500 0 0 0-.5-.500zM15 19l-6-2.100V5l6 2.100z', survival: 'M7 2v11h3v9l7-12h-4l4-8z', deportes: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 7.900l3.900 2.800-1.500 4.600H9.600l-1.500-4.600zM11.400 6.900V3.600h1.200v3.300zM16.700 9.900l3.100-1 .4 1-3.200 1zM15.400 15.800l2 2.700-.9.600-1.900-2.700zM9.400 16.400l-1.900 2.700-.9-.6 2-2.700zM7 10.900l-3.200-1 .4-1 3.100 1z', comunidad: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13z'
 };
 const svg = (k, st) => '<svg viewBox="0 0 24 24"' + (st ? ' style="' + st + '"' : '') + '><path d="' + IC[k] + '"/></svg>';
 
@@ -397,6 +397,7 @@ function buildThumbs() {
   const S = Math.min(360, VW, VH); if (S < 120 || !PARTS) return;
   const idle = { move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, zoom: 0, jumpHit: false };
   GAMES.forEach(g => {
+    if (g.thumb) return; // trae su propia imagen
     try {
       const e = { THREE, input: idle, makeRobot, sfx() { }, reward: () => 0, toast() { }, hud() { }, end() { }, seed: g.seeded ? 7 : 1 }, gm = g.create(e), n = g.id === 'meteoros' ? 100 : 4;
       for (let i = 0; i < n; i++) gm.update(1 / 60); THUMB[g.id] = snap(gm.scene, gm.camera, S).toDataURL('image/jpeg', 0.86); gm.dispose();
@@ -409,7 +410,7 @@ function buildThumbs() {
   clearAll();
 }
 function fallbackThumb(g) {
-  if (THUMB[g.id]) return THUMB[g.id]; const c = document.createElement('canvas'); c.width = c.height = 300; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 300, 300); gr.addColorStop(0, g.c[0]); gr.addColorStop(1, g.c[1]); x.fillStyle = gr; x.fillRect(0, 0, 300, 300);
+  if (THUMB[g.id]) return THUMB[g.id]; if (g.thumb) return g.thumb; const c = document.createElement('canvas'); c.width = c.height = 300; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 300, 300); gr.addColorStop(0, g.c[0]); gr.addColorStop(1, g.c[1]); x.fillStyle = gr; x.fillRect(0, 0, 300, 300);
   x.fillStyle = '#fff'; x.font = '900 110px "Source Sans 3",system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(g.name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?', 150, 160); return THUMB[g.id] = c.toDataURL('image/png');
 }
 
@@ -548,7 +549,7 @@ function gameHtml(id) {
     '<div class="stats"><div><b data-pc="' + esc(g.id) + '">' + presIn(g.id) + '</b><span>Jugando ahora</span></div><div><b>' + plays(g.id) + '</b><span>Tus partidas</span></div><div><b>' + esc(best) + '</b><span>Tu progreso</span></div><div><b>' + esc(g.rw || '—') + '</b><span>Monedas</span></div></div>' +
     '<div class="tabs"><button class="' + (gtab === 'about' ? 'on' : '') + '" data-tab="about">Acerca de</button><button class="' + (gtab === 'ctl' ? 'on' : '') + '" data-tab="ctl">Controles</button></div>' +
     (gtab === 'about' ? '<div class="sec"><h3 style="margin-top:0">Descripción</h3><p>' + esc(g.desc) + '</p><h3>Cómo se juega</h3><p>' + esc(g.how || '') + '</p><h3>Recompensa</h3><p>' + esc(g.reward || 'Sin recompensa') + '. Límite diario de ' + DAILY_CAP + ' monedas en el Mundo 3D (te quedan ' + dailyLeft() + ' hoy).</p></div>'
-      : '<div class="sec"><dl class="kv"><dt>Mover</dt><dd>W A S D o flechas · joystick en móvil</dd><dt>Saltar</dt><dd>Barra espaciadora · botón SALTAR</dd><dt>Cámara</dt><dd>Arrastra con el ratón o el dedo</dd><dt>Zoom</dt><dd>Rueda del ratón</dd><dt>Pausa</dt><dd>Esc o P</dd></dl></div>') + '</div>';
+      : '<div class="sec"><dl class="kv">' + (g.ctl ? g.ctl.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') : '<dt>Mover</dt><dd>W A S D o flechas · joystick en móvil</dd><dt>Saltar</dt><dd>Barra espaciadora · botón SALTAR</dd><dt>Cámara</dt><dd>Arrastra con el ratón o el dedo</dd><dt>Zoom</dt><dd>Rueda del ratón</dd><dt>Pausa</dt><dd>Esc o P</dd>') + '</dl></div>') + '</div>';
 }
 const fmtT = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function bindGame() {
@@ -679,14 +680,14 @@ function showEnd(o) {
   $('e-cont').onclick = () => { $('end').classList.add('hide'); ended = false; };
 }
 $('e-exit').onclick = () => exitGame(); $('p-exit').onclick = () => exitGame(); $('f-exit').onclick = () => exitGame();
-// mensajes de los juegos que se abren en el marco (Rivals: Caos Total): listo, salir y monedas ganadas
+// mensajes de los juegos que se abren en el marco (Rivals: Caos Total y Golazo): listo, salir y monedas ganadas
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object' || mode.v !== 'frame') return;
   if (e.source !== $('f-if').contentWindow) return;
   const d = e.data;
   if (d.t === 'm3d_ready') $('frame').classList.add('ready');
   else if (d.t === 'm3d_exit') exitGame();
-  else if (d.t === 'm3d_reward') { const g = reward(Math.min(60, Number(d.n) || 0)); toast(g > 0 ? '+' + g + ' 🪙 por tu ronda en Rivals' : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D', 2600); }
+  else if (d.t === 'm3d_reward') { const g = reward(Math.min(60, Number(d.n) || 0)); toast(g > 0 ? '+' + g + (d.src === 'golazo' ? ' 🪙 por tu partido en Golazo' : ' 🪙 por tu ronda en Rivals') : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D', 2600); }
 });
 $('p-res').onclick = () => setPause(false); $('p-rst').onclick = () => { setPause(false); launch(curGame.id, curOpts); };
 $('pausebtn').onclick = () => setPause(true);

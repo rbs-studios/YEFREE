@@ -47,14 +47,18 @@ class VozNav{ constructor(aj){ this.aj=aj; } get hay(){ return typeof speechSynt
   corta(){ if(this.hay) speechSynthesis.cancel(); } }
 
 // ───────── qué decir ─────────
+/** nombre grabado con el que se llama a cada jugador */
+const oral=j=>DIRECTO.get(plano(j.voz||''))||nombreVoz(j.nombre);
 const LARGA=22, est0=()=>({goles:0,tiros:0,pases:0,ok:0,quites:0,regates:0,caidas:0,tCaida:-9,saltos:[],ata:0,quieto:0,paso:0,dist:0});
 export class Narrador{
   constructor(aj,son,linea){ this.aj=aj; this.son=son; this.linea=linea; this.voz=new Voz(son); this.nav=new VozNav(aj); this.bolsa=new Map(); this.R=Math.random; this.cero(); }
   cero(){ this.t=0; this.act=null; this.cola=[]; this.libre=-9; this.M=null; this.s=[]; this.tq=[0,0]; this.pos=[0,0]; this.dicho=new Map(); this.nomb={i:-1,t:-9}; this.tB=-20; this.tiro=null; this.mudez=0; this.ult=[]; this.mini=0; this.tMarc=0; this.conB=null; this.pv=null; this.barre=null; this.asi=-1; this.calma=3; this.guion=false; }
-  partido(M,cfg,cl){ this.calla(); this.cero(); this.M=M; this.cfg=cfg; this.s=M.jugs.map(est0); this.cn=cl.map(c=>CLUB_VOZ[c.id]||c.corto); this.nv=M.jugs.map(j=>j.persona?(DIRECTO.get(plano(j.voz||''))||nombreVoz(j.nombre)):j.voz||j.nombre); if(cfg.modo==='demo'){ this.M=null; return; }
+  partido(M,cfg,cl){ this.calla(); this.cero(); this.M=M; this.cfg=cfg; this.s=M.jugs.map(est0); this.cn=cl.map(c=>CLUB_VOZ[c.id]||c.corto); this.nv=M.jugs.map(oral); if(cfg.modo==='demo'){ this.M=null; return; }
     if(this.aj.voz==='grabada') this.voz.nombres([...this.nv,...this.cn]); const P=M.jugs.filter(j=>j.persona), y=P.length?P[Math.floor(this.R()*P.length)]:null;
     if(cfg.modo==='entreno'){ this.di('entreno',{p:3,cad:6}); return; } if(cfg.modo==='penales'){ this.di('penalesSolo',{p:5,cad:6}); this.di('holaPen',{q:'B',p:4,cad:8}); return; }
-    this.guion=true; const pre={fases:['previa'],cad:9}; this.di('hola_'+(cfg.hora||'noche'),{p:8,...pre}); if(this.R()<.62) this.di('duelo',{p:7,v:{c0:'c0',c1:'c1'},...pre}); if(y) this.di(y.rol==='ARQ'?'presentaArq':'presenta',{p:6,v:{y:y.i},...pre}); this.di('hola',{q:'B',p:5,...pre}); }
+    this.guion=true; const pre={fases:['previa'],cad:9,espera:cfg.enLinea?1.2:0}; this.di('hola_'+(cfg.hora||'noche'),{p:8,...pre}); if(this.R()<.62) this.di('duelo',{p:7,v:{c0:'c0',c1:'c1'},...pre}); if(y) this.di(y.rol==='ARQ'?'presentaArq':'presenta',{p:6,v:{y:y.i},...pre}); this.di('hola',{q:'B',p:5,...pre}); }
+  /** alguien entró a mitad del partido: a esa persona también hay que nombrarla */
+  refresca(){ const M=this.M; if(!M) return; const a=this.nv; this.nv=M.jugs.map(oral); if(this.aj.voz==='grabada') this.voz.nombres(this.nv.filter((n,i)=>n!==a[i])); }
   // ── utilidades
   nom(v){ const M=this.M; if(v==='c0'||v==='c1') return M.equipos&&M.equipos[+v[1]].corto||this.cn[+v[1]]; return v; }
   /** valor de una marca: para la voz, el nombre grabado; para el subtítulo, el verdadero */
@@ -124,6 +128,7 @@ export class Narrador{
       case 'cara': this.di('cara',{p:3.4+mas,v,cad:1.4}); analisis('cara',2.8,{pr:.7,siempre:1}); break;
       case 'fallo': if(e.tipo==='tiro'||H){ if(!azar(H?.75:.25)||M.fase!=='juego') break; this.di('fallo',{p:2.2+mas,v,cad:.9}); analisis('fallo',1.8,{pr:.4}); } break;
       case 'desliza': if(calmo&&H){ this.di('desliza',{p:2.1,v,cad:1}); analisis('desliza',1.8,{pr:.5}); } break;
+      case 'pide': if(H&&calmo&&!tiene()&&t-(this.dicho.get('t_pi')??-99)>22){ this.dicho.set('t_pi',t); this.di('pide',{p:1.8,v,cad:1.2,vale:()=>!tiene()}); } break;
       case 'salto': if(H) s.saltos=[...s.saltos.filter(x=>t-x<8),t]; break;
       case 'despeje': if(calmo) this.di('despeje',{p:2+mas,v,cad:.8}); break;
       case 'tiro':{ s.tiros++; this.tq[j.eq]++; this.tiro={j:j.i,t,dist:e.dist,como:e.como,pd:e.pd}; if(M.tanda) break; const lejos=e.dist>M.c.areaL+7, vuelo=e.dist/(8+22*(e.f||.5)); if(vuelo<.32&&azar(.6)) break; const g=e.como==='chilena'?'chilena':e.como==='palomita'?'palomita':e.como==='cabeza'?'cabeza':e.como==='volea'?'volea':lejos?'tiroLejos':e.como==='colocado'?'tiroColocado':'tiro'; this.di(g,{p:4+mas*.5,v,cad:.5,vale:()=>!!this.tiro&&this.tiro.t===t}); break; }
