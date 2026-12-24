@@ -42,7 +42,7 @@ export class Partido{
   // ───────── órdenes (de personas y de bots) ─────────
   orden(j,t,d={}){
     if(!j||j.fuera) return; const libre=j.modo==='libre';
-    if(t==='celebra'){ if(libre&&(this.fase!=='juego'||!this.dueno||this.dueno!==j)) this.celebra(j,d.n|0); return; }
+    if(t==='celebra'){ if((libre||j.modo==='accion'&&j.acc.tipo==='celebra'&&j.acc.t>.2)&&(this.fase!=='juego'||!this.dueno||this.dueno!==j)) this.celebra(j,d.n|0); return; }
     if(t==='tumba'){ if(j.modo!=='ragdoll'&&this.manos!==j){ const s=Math.sin(j.rumbo),c=Math.cos(j.rumbo),k=6+j.vel*5; const cerca=this.cercano(1-j.eq,j.x,j.z).d; j.tumba([[PECHO,s*k*2.4,14,c*k*2.4],[PIEI,-s*6,6,-c*6],[PIED,-s*7,5,-c*7]],.5); if(this.dueno===j) this.dueno=null; this.emite('piscinazo',{j:j.i,cerca:cerca<2.2?1:0,area:this.area(j.x,j.z,1-j.eq)?1:0}); } return; }
     if(t==='pide'){ if(!(j.pide>1.2)) this.emite('pide',{j:j.i}); j.pide=2.5; return; }
     if(this.parada&&this.parada.j===j&&this.fase==='parada'){ if(this.tf>.25&&(t==='tiro'||t==='pase'||t==='globo'||t==='centro')) this.cobra(j,t,d); return; }
@@ -138,7 +138,7 @@ export class Partido{
   brinca(j){ this.emite('salto',{j:j.i}); j.actua('cab_salto',{tipo:'salta',tc:9,av:lim(j.vel/1.4,0,4),vel:1.02,funde:.09}); if(this.dueno===j){ const b=this.balon; b.v[0]=j.vx*1.1;b.v[2]=j.vz*1.1;b.v[1]=2.6; this.tPred=-1; } }
   desliza(j){ if(this.dueno===j) this.dueno=null; j.actua('rodillas',{tipo:'desliza',t:.05,fin:2.2,vel:1.15,av:lim(j.vel/5.2,.35,1.3),funde:.12}); j.barro=Math.min(1,j.barro+.2); this.emite('desliza',{j:j.i,x:+j.x.toFixed(1),z:+j.z.toFixed(1)}); }
   regate(j,d){ if(this.dueno!==j||j.regC>0) return; const dir=this.dirDe(j,d)??j.rumbo, lat=angDif(j.rumbo,dir)>=0?1:-1; j.regT=.6; j.regC=1.6; j.turbo=.9; j.giraT={t:0,s:lat}; const s=Math.sin(j.rumbo),c=Math.cos(j.rumbo); let n=0; for(const k of this.jugs){ if(k.eq===j.eq||k.fuera||k.modo!=='libre') continue; const dx=k.x-j.x,dz=k.z-j.z,q=Math.hypot(dx,dz); if(q>2.8||dx*s+dz*c<-.4) continue; const p=.42+.38*(j.hab-.4)+(k.bot?.12-.25*this.dif:-.1); if(this.R()<p){ n++; k.pausa=.75; k.sacude(-c*lat*2.6,s*lat*2.6); if(this.R()<.22){ this.derriba(k,null,.35); k.quebrado=1; } this.emite('regate',{j:j.i,a:k.i,cae:k.quebrado?1:0}); k.quebrado=0; } } if(!n) this.emite('finta',{j:j.i}); }
-  celebra(j,n){ const f=FESTEJOS[((n%FESTEJOS.length)+FESTEJOS.length)%FESTEJOS.length]; j.actua(f[0],{tipo:'celebra',funde:.22,av:f[0]==='rodillas'?lim(j.vel/5,.6,1.2):1}); if(this.dueno===j) this.dueno=null; this.emite('celebra',{j:j.i,n:n%FESTEJOS.length}); }
+  celebra(j,n){ if(this.festeja&&this.festeja.j===j.i) this.festeja.solo=1; const f=FESTEJOS[((n%FESTEJOS.length)+FESTEJOS.length)%FESTEJOS.length]; j.actua(f[0],{tipo:'celebra',funde:.22,av:f[0]==='rodillas'?lim(j.vel/5,.6,1.2):1}); if(this.dueno===j) this.dueno=null; this.emite('celebra',{j:j.i,n:n%FESTEJOS.length}); }
 
   // ───────── arquero ─────────
   /** estirada elegida según por dónde va a pasar el balón */
@@ -201,6 +201,7 @@ export class Partido{
   // ───────── un paso ─────────
   paso(dt){
     this.t+=dt; this.tf+=dt; const b=this.balon, jugs=this.jugs, viva=this.fase==='juego'||this.fase==='gol'; this.fases(dt);
+    if(this.fase==='gol'&&this.tf>2.6&&this.festeja&&!this.festeja.solo){ const j=jugs[this.festeja.j]; if(j&&!j.bot&&j.modo==='libre'&&Math.hypot(j.ent.dx,j.ent.dz)<.1){ this.festeja.solo=1; this.celebra(j,[1,3,4,8,9,10][Math.floor(this.R()*6)]); } }
     if(this.fase==='juego') this.reloj+=dt;
     for(const j of jugs){ if(j.fuera) continue; j.noToca=Math.max(0,j.noToca-dt); j.pausa=Math.max(0,j.pausa-dt); j.pateando=Math.max(0,(j.pateando||0)-dt); j.regT=Math.max(0,(j.regT||0)-dt); j.regC=Math.max(0,(j.regC||0)-dt); j.turbo=Math.max(0,(j.turbo||0)-dt); j.pide=Math.max(0,(j.pide||0)-dt); if(j.reservaT) j.reservaT=Math.max(0,j.reservaT-dt);
       if(j.bot) piensa(this,j,dt); else if(j.auto) j.auto(this,j,dt); if(j.cola) this.intentaCola(j,dt); }

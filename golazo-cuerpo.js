@@ -74,21 +74,24 @@ export function pintarDorsal(num,nombre,color,borde){ const c=document.createEle
 // ───────── materiales ─────────
 const luzPiel=THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\tvec3 irradiance = dotNL * directLight.color;','float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\tvec3 irradiance = pow( saturate( ( dot( geometryNormal, directLight.direction ) + vec3(.30,.10,.05) ) / vec3(1.30,1.10,1.05) ), vec3(1.15,1.05,1.) ) * directLight.color;');
 export const relojTela={value:0};
+// luz suave desde la cámara para los planos cercanos: así la cara del goleador no queda a oscuras (cuesta menos que otra lámpara)
+export const luzRelleno={value:0};
+const RELL='reflectedLight.directDiffuse+=diffuseColor.rgb*uRell*vec3(1.,.97,.93)*(.2+.8*saturate(dot(normal,normalize(normalize(vViewPosition)+vec3(.30,.42,0.)))));';
 const comunVS='attribute vec4 extra;varying vec2 vEx;varying float vParte,vPuno;uniform vec3 uViento;uniform float uT;\n', comunFS='varying vec2 vEx;varying float vParte,vPuno;uniform vec4 uPuno;\n';
 export function matPiel(tex){
   const m=new THREE.MeshStandardMaterial({map:tex,normalMap:textura('golazo/piel-normal.jpg',false),normalScale:new THREE.Vector2(.26,.26),roughness:.6,metalness:0,envMapIntensity:.8});
   m.onBeforeCompile=s=>{ s.vertexShader='attribute vec4 extra;varying float vAo;varying float vOjo;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvAo=extra.x;vOjo=step(.05,extra.z)*step(extra.z,.12);').replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed-=normalize(objectNormal)*extra.y*.009;'); // la piel tapada se mete bajo la ropa
-    s.fragmentShader='varying float vAo;varying float vOjo;uniform float uSudor;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',luzPiel)
+    s.fragmentShader='varying float vAo;varying float vOjo;uniform float uSudor,uRell;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',luzPiel)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-uSudor*.20,.08,vOjo);')
-      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.62,.55),vec3(.85),vOjo),1.-vAo);'); s.uniforms.uSudor=m.userData.sudor; };
+      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.62,.55),vec3(.85),vOjo),1.-vAo);'+RELL.replace('uRell*','uRell*(.35+.65*vAo)*')); s.uniforms.uSudor=m.userData.sudor; s.uniforms.uRell=luzRelleno; };
   m.userData.sudor={value:0}; m.customProgramCacheKey=()=>'piel'; return m; }
 export function matTela(tex,dorsal,o={}){
   const m=new THREE.MeshStandardMaterial({map:tex||blanco(),normalMap:textura('golazo/kit-normal.jpg',false),normalScale:new THREE.Vector2(1.1,1.1),roughness:.80,metalness:0,side:THREE.DoubleSide,envMapIntensity:.7}); if(o.color) m.color.set(o.color);
-  const u=m.userData.u={uDorsal:{value:dorsal},uBarro:{value:0},uTela:{value:tela()},uViento:{value:new THREE.Vector3()},uT:relojTela,uSem:{value:Math.random()*9},uPuno:{value:new THREE.Vector4(0,0,0,0)}}; if(o.puno){ const c=new THREE.Color(o.puno); u.uPuno.value.set(c.r,c.g,c.b,1); }
+  const u=m.userData.u={uDorsal:{value:dorsal},uBarro:{value:0},uTela:{value:tela()},uViento:{value:new THREE.Vector3()},uT:relojTela,uRell:luzRelleno,uSem:{value:Math.random()*9},uPuno:{value:new THREE.Vector4(0,0,0,0)}}; if(o.puno){ const c=new THREE.Color(o.puno); u.uPuno.value.set(c.r,c.g,c.b,1); }
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,u);
     s.vertexShader=comunVS+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEx=extra.xy;vParte=extra.z*255./20.;vPuno=extra.w*step(5.5,vParte)*step(vParte,6.5);')
       .replace('#include <skinning_vertex>','#include <skinning_vertex>\n{ vec3 nn=normalize(objectNormal); bool tela=vParte>5.5; float su=tela?extra.y*extra.y:0., mete=tela?(vParte>6.5&&vParte<7.5?extra.w*.010:0.):extra.y*.008; float o1=sin(uT*13.+position.y*26.+position.x*17.), o2=sin(uT*21.+position.x*31.-position.z*23.); vec3 dv=uViento*su*(.75+.25*o1)+vec3(o2,0.,o1)*su*length(uViento)*.16; dv-=nn*min(dot(dv,nn),0.)*.94; transformed+=dv-nn*mete; }'); // el viento infla la tela hacia afuera, nunca la mete en el cuerpo
-    s.fragmentShader=comunFS+'uniform sampler2D uDorsal,uTela;uniform float uBarro,uSem;float gR(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gR(i),gR(i+vec2(1,0)),f.x),mix(gR(i+vec2(0,1)),gR(i+vec2(1,1)),f.x),f.y);}\n'
+    s.fragmentShader=comunFS+'uniform sampler2D uDorsal,uTela;uniform float uBarro,uSem,uRell;float gR(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gR(i),gR(i+vec2(1,0)),f.x),mix(gR(i+vec2(0,1)),gR(i+vec2(1,1)),f.x),f.y);}\n'
       +s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       { vec2 a=vec2(vMapUv.x,1.-vMapUv.y)*1024.; vec4 d=vec4(0.);
         if(vParte<6.5&&vParte>5.5){ if(a.x>427.){ vec2 q=(a-vec2(518.,118.))/vec2(180.,200.); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) d=texture2D(uDorsal,vec2(q.x,1.-q.y)); }
@@ -100,10 +103,12 @@ export function matTela(tex,dorsal,o={}){
         if(uBarro>0.){ float n=gN(a*.022+uSem*7.)*.62+gN(a*.09+uSem*3.)*.38, z=vParte>6.5?.10:0.; float b=smoothstep(.80-uBarro*.42-z,.92-uBarro*.30-z,n); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.105,.075,.035),vec3(.07,.12,.03),gN(a*.05)),b*.82); }
         if(!gl_FrontFacing) diffuseColor.rgb*=.42; }`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vParte>8.5?.42:roughnessFactor;')
-      .replace('#include <aomap_fragment>','{ float ao=vEx.x; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; reflectedLight.directDiffuse*=mix(1.,.72,1.-ao); float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*bo*.12*(vParte<8.5?1.:0.); }'); };
+      .replace('#include <aomap_fragment>','{ float ao=vEx.x; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; reflectedLight.directDiffuse*=mix(1.,.72,1.-ao); float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*bo*.12*(vParte<8.5?1.:0.); '+RELL.replace('uRell*','uRell*(.45+.55*ao)*')+' }'); };
   m.customProgramCacheKey=()=>'tela'; return m; }
 export function matPelo(id,color){ const e=CUERPO.pelo[id]; const m=new THREE.MeshStandardMaterial({map:textura('golazo/pelo-'+id+'.webp'),color,roughness:.72,metalness:0,envMapIntensity:.55,side:e.alfa?THREE.DoubleSide:THREE.FrontSide,alphaTest:e.alfa?.42:0});
-  if(e.alfa){ m.alphaToCoverage=true; m.onBeforeCompile=s=>{ s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','diffuseColor.a=smoothstep(.30,.30+max(fwidth(diffuseColor.a),.08)*1.6,diffuseColor.a); if(diffuseColor.a<.02) discard;'); }; m.customProgramCacheKey=()=>'pelo'; } return m; }
+  if(e.alfa) m.alphaToCoverage=true;
+  m.onBeforeCompile=s=>{ s.uniforms.uRell=luzRelleno; s.fragmentShader='uniform float uRell;\n'+s.fragmentShader.replace('#include <aomap_fragment>',RELL); if(e.alfa) s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','diffuseColor.a=smoothstep(.30,.30+max(fwidth(diffuseColor.a),.08)*1.6,diffuseColor.a); if(diffuseColor.a<.02) discard;'); };
+  m.customProgramCacheKey=()=>e.alfa?'pelo':'pelo2'; return m; }
 
 // ───────── esqueleto de three sin objetos por hueso ─────────
 export class PielGPU extends THREE.Skeleton{ constructor(n){ const b=[],inv=[]; for(let i=0;i<n;i++){ b.push(new THREE.Bone()); inv.push(new THREE.Matrix4()); } super(b,inv); } update(){ if(this.boneTexture) this.boneTexture.needsUpdate=true; } }
