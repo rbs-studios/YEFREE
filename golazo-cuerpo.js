@@ -100,7 +100,7 @@ export function matTela(tex,dorsal,o={}){
         if(uPuno.w>.5&&vPuno>.2){ float aw=fwidth(vPuno)*.8+.004; diffuseColor.rgb=mix(diffuseColor.rgb,uPuno.rgb*.92,smoothstep(.66-aw,.66+aw,vPuno)); }
         diffuseColor.rgb=mix(diffuseColor.rgb,d.rgb/max(d.a,.001)*.94,d.a);
         float te=vParte<7.5&&vParte>5.5?texture2D(uTela,vMapUv*46.).r:.76; diffuseColor.rgb*=.86+te*.19;
-        if(uBarro>0.){ float n=gN(a*.022+uSem*7.)*.62+gN(a*.09+uSem*3.)*.38, z=vParte>6.5?.10:0.; float b=smoothstep(.80-uBarro*.42-z,.92-uBarro*.30-z,n); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.105,.075,.035),vec3(.07,.12,.03),gN(a*.05)),b*.82); }
+        if(uBarro>0.){ vec2 h=a*vec2(1.,.55); float g=gN(a*.55+uSem)*.5+gN(a*1.3)*.5, n=gN(h*.017+uSem*7.)*.50+gN(h*.052+uSem*3.)*.30+gN(h*.17+uSem)*.20, z=vParte>6.5?.07:0.; float b=smoothstep(.73-uBarro*.34-z,.98-uBarro*.30-z,n+(g-.5)*.16)*(.62+.38*g); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.42,.24)+mix(vec3(.050,.034,.014),vec3(.022,.040,.010),smoothstep(.35,.7,gN(a*.03+uSem))),b*.80); }
         if(!gl_FrontFacing) diffuseColor.rgb*=.42; }`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vParte>8.5?.42:roughnessFactor;')
       .replace('#include <aomap_fragment>','{ float ao=vEx.x; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=ao; reflectedLight.directDiffuse*=mix(1.,.72,1.-ao); float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*bo*.12*(vParte<8.5?1.:0.); '+RELL.replace('uRell*','uRell*(.45+.55*ao)*')+' }'); };
