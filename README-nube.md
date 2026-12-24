@@ -289,6 +289,63 @@ Es un juego nuevo del Mundo 3D (categoría **Acción**). El Modo Caos de la fies
 
 ---
 
+## ⚽ Golazo: Fútbol Ragdoll — partidos con relator en vivo (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Deportes**). Los jugadores tienen cuerpo humano y físico: chocan, tropiezan y caen de verdad. Un relator con voz cuenta en español lo que va pasando.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `golazo.html`, `golazo.js`, los 16 archivos que empiezan con `golazo-` y terminan en `.js`, y `golazo-mini.jpg` (la imagen de la tarjeta).
+- la carpeta **`golazo/`** completa: cuerpos, animaciones, sonidos y voces (unos 11 MB; el juego baja solo lo que necesita).
+- `index.html`, `mundo3d.html` y `m3d-games.js`, que ahora incluyen la tarjeta del juego.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Golazo: Fútbol Ragdoll**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **⚽ Golazo: Fútbol Ragdoll**.
+
+**Qué se puede jugar**
+- **Partido** contra bots: 3, 5 o 7 por equipo, cuatro dificultades, ocho equipos inventados, de día, de tarde o de noche. Si termina empatado hay gol de oro y después penales.
+- **En línea**: creas una sala y compartes el código o el enlace. También hay *Partida rápida*. Los puestos libres los ocupan bots y se puede entrar con el partido empezado. Si se va quien creó la sala, el partido sigue.
+- **Penales**: pateas y atajas, a cinco tiros.
+- **Entrenar**: una lista te va enseñando cada movimiento.
+
+**Controles**
+
+| Acción | Teclado y ratón |
+|---|---|
+| Correr / a toda velocidad / caminar | WASD o flechas / Shift / C |
+| Pegarle a la pelota (mantener = más fuerza) | J o clic izquierdo |
+| Tiro colocado con efecto | X + J |
+| Pase / globo o centro | K o clic derecho / L |
+| Quitar la pelota / barrida | E / F |
+| Saltar y cabecear | Espacio |
+| Volea, palomita o chilena | J con la pelota en el aire (de espaldas al arco sale la chilena) |
+| Atajar | G toma al arquero; dirección + Espacio |
+| Regate / pedir la pelota | R / Z |
+| Deslizarse por el pasto / dejarse caer | Shift + C / T |
+| Celebrar | teclas 1 a 0 |
+| Cambiar de jugador / cámara / pausa | Q / V / P |
+
+En el celular aparecen palanca y botones. También funciona con mando.
+
+**El relator**
+- Escucha lo mismo que mueve el marcador: pases, quites, tiros, atajadas, caídas, goles. Antes de decir cada frase comprueba que siga siendo verdad, y una jugada importante interrumpe a otra menor. Una segunda voz analiza las jugadas y las repeticiones.
+- Dice los nombres: hay 306 grabados. Si el nombre de alguien no está, usa el más parecido, y en *Mi jugador* cada persona puede elegir cómo la llaman. En el texto siempre aparece el nombre verdadero.
+- En *Ajustes* se cambia el volumen, se elige la voz del aparato o se deja solo el texto.
+- Las voces están hechas con inteligencia artificial. El juego lo avisa en *Ajustes*: ese aviso tiene que quedarse.
+
+**Monedas**: por ganar 24, por empatar 16, por perder 11, más 5 por gol, 4 por asistencia, 2 por atajada y 1 por quite, hasta 60 por partido. Con tiempos de 1 minuto se paga el 60 %. Los penales pagan 16 si ganas y 8 si pierdes. El entrenamiento no paga. Todo cuenta para el límite diario del Mundo 3D, y solo se cobra si entras desde el Mundo 3D.
+
+**Limitaciones honestas**
+- Igual que Rivals, usa una red pública sin contraseña y no hay un servidor que vigile: alguien que sepa programar podría hacer trampa o molestar en una sala. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- El partido en línea lo calcula el equipo de quien creó la sala. Si su conexión es mala, todos lo notan.
+- No hay fuera de juego ni cambios de jugadores.
+- En equipos lentos el juego baja solo la calidad. También se puede poner *Gráficos: Baja* en *Ajustes*.
+
+De dónde salen los cuerpos, las animaciones y las voces, y con qué licencia: `golazo/CREDITOS.md`.
+
+---
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).

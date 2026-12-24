@@ -16,7 +16,7 @@ const PELOS=[...new Set([...PELO_M,...PELO_F])], VARS=[...VAR_M,...VAR_F], ahora
 let NOMC=null; const clips=()=>NOMC||(NOMC=Object.keys(CLIP));
 /** ficha de una persona tal como la acepta el juego */
 function ficha(o){ const a=o&&o.asp||{}, v=VARS.find(x=>x[0]===a.var)||VARS[0]; return {id:idOk(o&&o.id)?o.id:'',nombre:txt(o&&o.nombre,16)||'Jugador',eq:ent(o&&o.eq,0,1),pos:uno(o&&o.pos,['campo','arq'],'campo'),num:ent(o&&o.num,1,99,10),voz:uno(o&&o.voz,NOMBRES_VOZ,''),asp:{var:v[0],piel:uno(a.piel,v[1],v[1][0]),pelo:uno(a.pelo,PELOS,'corto'),colorPelo:uno(a.colorPelo,COLOR_PELO,COLOR_PELO[0]),esc:1}}; }
-function ajustesSala(c){ c=c||{}; const a=CLUB[c.clubs&&c.clubs[0]]?c.clubs[0]:'rayos', b=CLUB[c.clubs&&c.clubs[1]]&&c.clubs[1]!==a?c.clubs[1]:a==='mar'?'rayos':'mar'; return {n:uno(ent(c.n,3,7,5),[3,5,7],5),dur:uno(ent(c.dur,60,240,120),[60,120,240],120),dif:uno(num(c.dif,0,1,.55),[.3,.55,.78,1],.55),hora:uno(c.hora,['dia','tarde','noche'],'noche'),clubs:[a,b],semilla:ent(c.semilla,0,2e9,1)}; }
+function ajustesSala(c){ c=c||{}; const K=(Array.isArray(c.clubs)?c.clubs:[]).map(String), a=CLUB[K[0]]?K[0]:'rayos', b=CLUB[K[1]]&&K[1]!==a?K[1]:a==='mar'?'rayos':'mar'; return {n:uno(ent(c.n,3,7,5),[3,5,7],5),dur:uno(ent(c.dur,60,240,120),[60,120,240],120),dif:uno(num(c.dif,0,1,.55),[.3,.55,.78,1],.55),hora:uno(c.hora,['dia','tarde','noche'],'noche'),clubs:[a,b],semilla:ent(c.semilla,0,2e9,1)}; }
 
 // ───────── fotos del partido en binario ─────────
 /** estado completo en unos 200 bytes. ack: por cada persona remota, el último mando que se alcanzó a usar y hace cuánto */
