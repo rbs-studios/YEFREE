@@ -35,6 +35,7 @@ export function leerAnim(b){
       else { const m=[0,1,2,3].map(k=>Q[i*52+4+k]/32767); qMez(FQ,d,I,0,m,0,.5); } }
     for(let k=0;k<3;k++) FR[i*3+k]=Rr[i*3+k]/4000;
   }
+  for(const [nom,nc,,,ini] of h.clips){ const g={lado45:45,corre45:45,lado135:135,lado45i:-45,corre45i:-45,lado135i:-135}[nom]; if(g){ const r=[0,0,0,1]; qEje(r,0,0,1,0,g*Math.PI/180); for(let i=0;i<nc;i++) qMul(FQ,(ini+i)*NP*4,r,0,FQ,(ini+i)*NP*4); } }
   for(const [nom,nc,dt,lazo,ini,t] of h.clips) CLIP[nom]={nom,n:nc,dt,lazo,ini,dur:(nc-1)*dt,toque:t.map(a=>({t:a[0],x:a[1],y:a[2],z:a[3],parte:a[4]})),avance:[FR[(ini+nc-1)*3]-FR[ini*3],FR[(ini+nc-1)*3+2]-FR[ini*3+2]]};
 }
 export class Pose{ constructor(){ this.q=new Float32Array(NP*4); this.r=new Float32Array(3); for(let i=0;i<NP;i++) this.q[i*4+3]=1; }
@@ -47,6 +48,8 @@ export function muestra(o,c,t,esp){
   else for(let p=0;p<NP;p++) qMez(q,p*4,FQ,A+p*4,FQ,B+p*4,u);
   const x=(c.ini+a)*3,y=(c.ini+b)*3; o.r[0]=mez(FR[x],FR[y],u)*(esp?-1:1); o.r[1]=mez(FR[x+1],FR[y+1],u); o.r[2]=mez(FR[x+2],FR[y+2],u); return o;
 }
+/** paso de costado: lado +1 hacia la izquierda del jugador, -1 hacia la derecha */
+export function muestraLado(o,nom,fase,lado){ let f=fase-Math.floor(fase); const dos=f>=.5; if(dos) f-=.5; const c=CLIP[(lado>0)!==dos?nom:nom+'i'], t=f*2*(c.n-1), a=Math.min(Math.floor(t),c.n-1), b=Math.min(a+1,c.n-1),u=t-a,A=(c.ini+a)*NP*4,B=(c.ini+b)*NP*4,q=o.q; if(dos) for(let p=0;p<NP;p++){ const s=ESPEJO[p]*4,d=p*4; qMez(q,d,FQ,A+s,FQ,B+s,u); q[d+1]*=-1; q[d+2]*=-1; } else for(let p=0;p<NP;p++) qMez(q,p*4,FQ,A+p*4,FQ,B+p*4,u); o.r[0]=o.r[2]=0; o.r[1]=mez(FR[(c.ini+a)*3+1],FR[(c.ini+b)*3+1],u); return o; }
 export function raizClip(o,c,t,esp){ const f=lim(t/c.dt,0,c.n-1),a=Math.floor(f),b=Math.min(a+1,c.n-1),u=f-a,x=(c.ini+a)*3,y=(c.ini+b)*3; o[0]=mez(FR[x],FR[y],u)*(esp?-1:1); o[1]=mez(FR[x+1],FR[y+1],u); o[2]=mez(FR[x+2],FR[y+2],u); return o; }
 export function mezclaPose(o,a,b,t){ for(let p=0;p<NP*4;p+=4) qMez(o.q,p,a.q,p,b.q,p,t); for(let k=0;k<3;k++) o.r[k]=mez(a.r[k],b.r[k],t); return o; }
 /** mezcla por partes: w[p] = cuánto manda b en cada parte */
