@@ -11,6 +11,12 @@ Estos los usa el juego y no vienen en esta carpeta (respeta mayúsculas y minús
 ## Mundo 3D
 `mundo3d.html` + `m3d-games.js` + `robot.glb` + `yefree-nervious.png` (todo en la misma carpeta que `index.html`). Ver `README-nube.md`, sección «Mundo 3D».
 
+## Página para crear la cuenta
+`welcome/index.html` se abre en `/YEFREE/welcome/`. Crea cuentas o entra con una existente, y abre el juego ya dentro. Usa las mismas cuentas que la entrada del juego, que sigue igual. La dirección y la clave pública de Supabase están también ahí: si las cambias en `index.html`, cámbialas en los dos sitios.
+
+## Google Analytics
+`analitica.js` mide las visitas de todas las páginas y qué juegos se abren (evento `select_content`). El ID de medición (`G-…`) está en `ANALITICA_ID`, en la primera línea de código del archivo; si lo dejas vacío, no se envía nada. En copias locales tampoco.
+
 ## Publicar en GitHub Pages
 Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
 Tu sitio quedará en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.

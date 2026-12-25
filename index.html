@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>YEFREE · Mundo Social e Iglús</title>
+    <script src="analitica.js" defer></script>
     <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1346,7 +1347,7 @@
         function mgOpen() { document.getElementById('mg-modal').classList.remove('hidden'); mgMenu(); }
         function mgClose() { MG.id = null; cancelAnimationFrame(MG.raf); document.getElementById('mg-modal').classList.add('hidden'); }
         function mgMenu() { MG.id = null; cancelAnimationFrame(MG.raf); document.getElementById('mg-menu').classList.remove('hidden'); document.getElementById('mg-play').classList.add('hidden'); document.getElementById('mg-title').innerText = '🎮 Minijuegos'; }
-        function mgStart(id) { cancelAnimationFrame(MG.raf); MG.id = id; MG.last = 0; MG.st = MGG[id].i(); document.getElementById('mg-menu').classList.add('hidden'); document.getElementById('mg-play').classList.remove('hidden'); document.getElementById('mg-title').innerText = MGG[id].t; document.getElementById('mg-hint').innerText = MGG[id].h; MG.raf = requestAnimationFrame(mgLoop); }
+        function mgStart(id) { window.medirJuego?.('juego_2d', id); cancelAnimationFrame(MG.raf); MG.id = id; MG.last = 0; MG.st = MGG[id].i(); document.getElementById('mg-menu').classList.add('hidden'); document.getElementById('mg-play').classList.remove('hidden'); document.getElementById('mg-title').innerText = MGG[id].t; document.getElementById('mg-hint').innerText = MGG[id].h; MG.raf = requestAnimationFrame(mgLoop); }
         function mgLoop(now) {
             if (!MG.id) return; const dt = Math.min(.05, MG.last ? (now - MG.last) / 1000 : 0); MG.last = now; const s = MG.st, g = MGG[MG.id], c = mgCv().getContext('2d');
             if (!s.over) g.u(s, dt); g.r(c, s);
@@ -2555,6 +2556,19 @@
             body.innerHTML = `<ul class="space-y-1.5">` + notes.map(n => `<li class="text-white text-sm font-semibold bg-[#002244] rounded-xl p-2">${n}</li>`).join('') + `</ul>`;
             document.getElementById('whatsnew-modal').classList.remove('hidden');
         }
+        // ---- Entrada desde welcome/ : esa página ya inició sesión y deja la llave (nunca la contraseña) para que el juego siga con su entrada normal ----
+        function welcomeResume() {
+            if (!/[?&]welcome=1/.test(location.search)) return;
+            let w = null; try { w = JSON.parse(sessionStorage.getItem('yefree_welcome') || 'null'); sessionStorage.removeItem('yefree_welcome'); } catch (e) { }
+            try { history.replaceState(null, '', location.pathname); } catch (e) { }
+            if (!w || !w.raw || !w.sess || Date.now() - w.t > 120000 || currentUserKey || !cloudOn() || cust.norm(w.raw.split('@')[0]) === cust.OWNER_NORM) return;
+            skipIntroVideo();
+            const user = document.getElementById('auth-email'), pass = document.getElementById('auth-password'), real = cAuth;
+            user.value = w.raw; pass.value = '-'; // la entrada exige algo escrito; no se envía a ningún lado
+            cAuth = async () => ({ ok: true, s: w.sess });
+            handleLogin().finally(() => { cAuth = real; pass.value = ''; });
+        }
+        window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
 </body>
