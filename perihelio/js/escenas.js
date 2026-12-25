@@ -22,7 +22,7 @@ export function enPlano(m, n, c, h, N, ang = .6) { // órbita redonda en el plan
 }
 const adelanta = (m, dt) => { if (!(dt > 0)) return; const a = m.activa; m.activa = null; m.avanza(dt); m.activa = a; }; // corre el reloj del mundo sin mover la nave del jugador
 export function sobreLugar(m, n, c, { la, lo, hora = 22.5, h = 3e5, rumbo = 100 }) { // en órbita sobre un lugar, a cierta hora solar, viajando hacia `rumbo` grados
-  la *= RAD; lo *= RAD; const lon = t => { const [, l] = aLatLon(Q.desgira(orientacion(c, t), alSol(c, t))); return ((lo - l) / TAU * 24 + 12 + 48) % 24; }, dia = c.id === 'tierra' ? 86400 : Math.abs(c.rot) * 86400, falta = ((hora - lon(m.t)) % 24 + 24) % 24; adelanta(m, falta / 24 * dia);
+  la *= RAD; lo *= RAD; const lon = t => { const [, l] = aLatLon(Q.desgira(orientacion(c, t), alSol(c, t))); return ((lo - l) / TAU * 24 + 12 + 48) % 24; }, h0 = lon(m.t), ritmo = ((lon(m.t + 900) - h0 + 36) % 24 - 12) / 900, dia = 24 / Math.abs(ritmo); /* horas de Sol por segundo: en Venus el Sol va al revés */ adelanta(m, (((hora - h0) / ritmo) % dia + dia) % dia);
   const Y = c.ejeY || Y0, u = Q.gira(orientacion(c, m.t), latlon(la, lo)), e = V.norma(V.cruz(Y, u)), nor = V.cruz(u, e), r = rumbo * RAD, p = V.mas(V.por(e, Math.sin(r)), V.por(nor, Math.cos(r))), R = c.r + h; n.c = c; n.r = V.por(u, R); n.v = V.por(p, Math.sqrt(c.mu / R)); n.estado = 'vuelo'; quieta(m, n, p); m.mete(n); m.aRiel(n); return n;
 }
 export function esperaFase(m, e, ang) { // espera a que una nave en órbita quede a `ang` radianes después del mediodía
