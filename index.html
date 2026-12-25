@@ -1887,7 +1887,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.23-a';
+        const GAME_VERSION = '2026.12.25-a';
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: {}, live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2035,7 +2035,7 @@
         }
         verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
         // ================= MUNDO 3D =================
-        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)']];
+        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial']];
         const m3dName = id => { const b = M3D_BUILTIN.find(x => x[0] === id); if (b) return b[1]; const c = ((G.cfg || {}).games3d || []).find(x => 'c_' + String(x.id).replace(/[^\w-]/g, '') === id); return c ? (c.emoji || '🎮') + ' ' + c.name : ''; };
         function goMundo3D(id, ts, seed) {
             if (!currentUserKey) { alert('Entra a tu cuenta (o como invitado) primero.'); return; }
@@ -2592,6 +2592,23 @@
                 '🎨 Interfaz nueva: el inventario y la lista de bajas muestran la silueta real de cada arma, y hay tipografía y barras nuevas.',
                 '🔊 Los sonidos de muerte ya no se repiten: el que suena no puede volver a salir en las 4 muertes siguientes.',
                 '⚙️ Nuevo ajuste de gráficos (alta, media, baja) en el menú de Rivals para equipos más lentos.'
+            ],
+            '2026.12.24-a': [
+                '⚽ NUEVO en el Mundo 3D: Golazo: Fútbol Ragdoll — partidos de 3, 5 o 7 por equipo con jugadores que chocan, tropiezan y se caen como muñecos de trapo.',
+                '🎙️ Un relator con voz cuenta en vivo lo que pasa en la cancha: pases, barridas, atajadas, postes y goles, con el nombre de cada jugador.',
+                '🎮 Controles para correr, caminar, pasar, patear con efecto, quitar la pelota, barrerse, saltar, cabecear, hacer chilenas, deslizarse y atajar.',
+                '🕺 Diez festejos para tus goles, y cada gol se repite en cámara lenta.',
+                '👥 Juega contra bots o con amigos en una sala con código. También hay penales y entrenamiento.',
+                '🪙 Cada partido da hasta 60 monedas si entras desde el Mundo 3D.',
+                '🔄 Al entrar al Mundo 3D ahora siempre se abre la última versión.'
+            ],
+            '2026.12.25-a': [
+                '🚀 NUEVO en el Mundo 3D: Perihelio: Simulador Espacial — arma tu cohete, despega y recorre el sistema solar completo, a escala real.',
+                '🔧 Taller con 50 piezas: cabinas, tanques, motores, paracaídas, patas, paneles solares y más. Guarda tus propios diseños.',
+                '🌍 Mundos hechos con mapas de sondas espaciales: camina en la Luna, aterriza en Marte, cruza los anillos de Saturno o alcanza un cometa.',
+                '☄️ Meteoros en la noche de la Tierra, asteroides con rocas de cerca y un cometa con su cola.',
+                '🛰️ 16 misiones con monedas, desde el primer salto hasta pasar rozando el Sol. ¿No sabes cómo llegar? El copiloto vuela por ti.',
+                '🎵 Música de Joacoteck X, control de misión por radio y un botón para poner tus propias canciones.'
             ]
         };
         function whatsnewCheck() {

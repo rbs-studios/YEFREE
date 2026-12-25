@@ -196,7 +196,7 @@ Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
 
 **Importante**
 - No hay que ejecutar SQL nuevo.
-- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.23-a`): sube también `version.json`.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-a`): sube también `version.json`.
 - El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
 - Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
 
@@ -286,6 +286,120 @@ Es un juego nuevo del Mundo 3D (categoría **Acción**). El Modo Caos de la fies
 - 4 sonidos del ZIP no tenían un nombre claro (`akh.mp3`, `echo3b.mp3`, `cave11_0QWMESM.mp3`, `tmp_7901-951678082.mp3`) y no los puedo escuchar, así que suenan al azar como "sonido misterioso" cuando un admin trolea. Si me dices qué son, los pongo donde mejor encajen.
 - En celular funciona con controles táctiles, pero se juega mejor en computador. El robot es un modelo detallado: en equipos lentos o celulares viejos conviene poner los gráficos en *Baja*.
 - Los modelos de las armas están hechos por código a partir de piezas (cajas, cilindros, perfiles), no esculpidos a mano en un programa 3D: se ven limpios y distintos entre sí, pero de cerca se nota que son formas geométricas.
+
+---
+
+## ⚽ Golazo: Fútbol Ragdoll — partidos con relator en vivo (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Deportes**). Los jugadores tienen cuerpo humano y físico: chocan, tropiezan y caen de verdad. Un relator con voz cuenta en español lo que va pasando.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `golazo.html`, `golazo.js`, los 16 archivos que empiezan con `golazo-` y terminan en `.js`, y `golazo-mini.jpg` (la imagen de la tarjeta).
+- la carpeta **`golazo/`** completa: cuerpos, animaciones, sonidos y voces (unos 11 MB; el juego baja solo lo que necesita).
+- `index.html`, `mundo3d.html` y `m3d-games.js`, que ahora incluyen la tarjeta del juego, y `version.json` (versión `2026.12.24-a`). Los navegadores guardan la lista de juegos unos 10 minutos: el número de versión nuevo es lo que hace que la tarjeta aparezca enseguida.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Golazo: Fútbol Ragdoll**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **⚽ Golazo: Fútbol Ragdoll**.
+
+**Qué se puede jugar**
+- **Partido** contra bots: 3, 5 o 7 por equipo, cuatro dificultades, ocho equipos inventados, de día, de tarde o de noche. Si termina empatado hay gol de oro y después penales.
+- **En línea**: creas una sala y compartes el código o el enlace. También hay *Partida rápida*. Los puestos libres los ocupan bots y se puede entrar con el partido empezado. Si se va quien creó la sala, el partido sigue.
+- **Penales**: pateas y atajas, a cinco tiros.
+- **Entrenar**: una lista te va enseñando cada movimiento.
+
+**Controles**
+
+| Acción | Teclado y ratón |
+|---|---|
+| Correr / a toda velocidad / caminar | WASD o flechas / Shift / C |
+| Pegarle a la pelota (mantener = más fuerza) | J o clic izquierdo |
+| Tiro colocado con efecto | X + J |
+| Pase / globo o centro | K o clic derecho / L |
+| Quitar la pelota / barrida | E / F |
+| Saltar y cabecear | Espacio |
+| Volea, palomita o chilena | J con la pelota en el aire (de espaldas al arco sale la chilena) |
+| Atajar | G toma al arquero; dirección + Espacio |
+| Regate / pedir la pelota | R / Z |
+| Deslizarse por el pasto / dejarse caer | Shift + C / T |
+| Celebrar | teclas 1 a 0 |
+| Cambiar de jugador / cámara / pausa | Q / V / P |
+
+En el celular aparecen palanca y botones. También funciona con mando.
+
+**El relator**
+- Escucha lo mismo que mueve el marcador: pases, quites, tiros, atajadas, caídas, goles. Antes de decir cada frase comprueba que siga siendo verdad, y una jugada importante interrumpe a otra menor. Una segunda voz analiza las jugadas y las repeticiones.
+- Dice los nombres: hay 306 grabados. Si el nombre de alguien no está, usa el más parecido, y en *Mi jugador* cada persona puede elegir cómo la llaman. En el texto siempre aparece el nombre verdadero.
+- En *Ajustes* se cambia el volumen, se elige la voz del aparato o se deja solo el texto.
+- Las voces están hechas con inteligencia artificial. El juego lo avisa en *Ajustes*: ese aviso tiene que quedarse.
+
+**Monedas**: por ganar 24, por empatar 16, por perder 11, más 5 por gol, 4 por asistencia, 2 por atajada y 1 por quite, hasta 60 por partido. Con tiempos de 1 minuto se paga el 60 %. Los penales pagan 16 si ganas y 8 si pierdes. El entrenamiento no paga. Todo cuenta para el límite diario del Mundo 3D, y solo se cobra si entras desde el Mundo 3D.
+
+**Limitaciones honestas**
+- Igual que Rivals, usa una red pública sin contraseña y no hay un servidor que vigile: alguien que sepa programar podría hacer trampa o molestar en una sala. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- El partido en línea lo calcula el equipo de quien creó la sala. Si su conexión es mala, todos lo notan.
+- No hay fuera de juego ni cambios de jugadores.
+- En equipos lentos el juego baja solo la calidad. También se puede poner *Gráficos: Baja* en *Ajustes*.
+
+De dónde salen los cuerpos, las animaciones y las voces, y con qué licencia: `golazo/CREDITOS.md`.
+
+---
+
+## 🚀 Perihelio: Simulador Espacial — cohetes y todo el sistema solar (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Simulación**). Armas un cohete pieza por pieza, despegas de una base en el Caribe, entras en órbita y aterrizas en otros mundos. Los tamaños, las distancias, la gravedad y las órbitas son los de verdad.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `perihelio.html` y `perihelio-mini.jpg` (la imagen de la tarjeta).
+- la carpeta **`perihelio/`** completa: código, mapas, relieve, música y voces. Pesa unos 100 MB, pero cada persona baja solo lo que usa: cerca de 8 MB para empezar y el resto cuando viaja a cada mundo.
+- `index.html`, `mundo3d.html` y `m3d-games.js`, que ahora incluyen la tarjeta del juego, y `version.json` (versión `2026.12.25-a`).
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Perihelio: Simulador Espacial**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🚀 Perihelio: Simulador Espacial**.
+
+**Qué se puede hacer**
+- **Misiones**: 16, desde el primer salto hasta pasar rozando el Sol. Hay que volver a casa desde la órbita, acoplarse a una estación, pisar la Luna, llegar a Marte, romper un meteorito que va hacia la Tierra, cruzar los anillos de Saturno y alcanzar la cola de un cometa.
+- **Taller**: 50 piezas y 7 cohetes listos para volar o modificar. Muestra si el cohete alcanza para llegar.
+- **Exploración libre**: eliges una nave y un mundo, y apareces ahí, en órbita o en el suelo. Están los 8 planetas, Plutón, 21 lunas, los asteroides Ceres, Vesta, Eros y Bennu, y 3 cometas.
+- **Mapa** en 3D con tu órbita, para planear maniobras. El **copiloto** puede hacer el viaje solo.
+- **Astronauta**: sale de la nave, camina, salta y planta la bandera de YEFREE.
+- Tres dificultades: Fácil, Normal y Realista. La partida guarda todas las naves que dejaste en el espacio.
+
+**Controles**
+
+| Acción | Teclado y ratón |
+|---|---|
+| Inclinar la nave / girar sobre sí misma | WASD o flechas / Q y E |
+| Más y menos potencia / máxima y apagar | R y F / Z y X |
+| Siguiente etapa (también lanza) | Espacio |
+| Estabilizador / hacia dónde apunta | T / teclas 1 a 7 |
+| Patas / paracaídas / paneles / luces | G / P / B / N |
+| Propulsores de giro / moverse de lado | C / I J K L U O |
+| Mapa / copiloto / cámara | M / Y / V |
+| Tiempo más lento y más rápido | , y . |
+| Ocultar la interfaz / pausa | H / Esc |
+| Mirar alrededor / acercar | arrastrar / rueda |
+
+En el celular aparecen palanca, barra de potencia y botones; al tocar la esfera se elige hacia dónde apunta la nave. También funciona con mando. Si los instrumentos se ven muy grandes o muy chicos, su tamaño se cambia en *Ajustes*.
+
+**Monedas**: cada misión paga entre 15 y 60 la primera vez. La misión del día vuelve a pagar aunque ya la hayas cumplido. La exploración libre no paga. Todo cuenta para el límite diario del Mundo 3D, y solo se cobra si entras desde el Mundo 3D.
+
+**Música**
+- Suenan cuatro canciones de Joacoteck X y cinco compuestas para el juego.
+- Con el botón **Mi música** cada persona puede poner sus propios mp3. Se quedan en su navegador y nadie más los escucha.
+- Para quitar una canción: borra su línea en la lista `PISTAS` de `perihelio/js/sonido.js` y su mp3 de `perihelio/musica/`.
+- La voz de control de misión está hecha con inteligencia artificial. El juego lo avisa en *Controles y créditos*: ese aviso tiene que quedarse.
+
+**Limitaciones honestas**
+- Es para una persona: no se ve a otros jugadores.
+- La partida se guarda en el navegador de cada persona, no en la nube. Si alguien borra los datos del navegador, la pierde.
+- Necesita un equipo con gráficos 3D modernos (WebGL 2). En equipos lentos baja sola la calidad; también se puede poner *Baja* en *Ajustes*.
+- Los mapas de los mundos son reales, pero de cerca las rocas, los cráteres chicos y la textura del suelo los inventa el juego.
+
+De dónde salen los mapas, la música y las voces, y con qué licencia: `perihelio/CREDITOS.md`.
 
 ---
 
