@@ -362,7 +362,7 @@ Es un juego nuevo del Mundo 3D (categoría **Simulación**). Armas un cohete pie
 
 **Qué se puede hacer**
 - **Misiones**: 16, desde el primer salto hasta pasar rozando el Sol. Hay que volver a casa desde la órbita, acoplarse a una estación, pisar la Luna, llegar a Marte, romper un meteorito que va hacia la Tierra, cruzar los anillos de Saturno y alcanzar la cola de un cometa.
-- **Taller**: 47 piezas y 7 cohetes listos para volar o modificar. Muestra si el cohete alcanza para llegar.
+- **Taller**: 50 piezas y 7 cohetes listos para volar o modificar. Muestra si el cohete alcanza para llegar.
 - **Exploración libre**: eliges una nave y un mundo, y apareces ahí, en órbita o en el suelo. Están los 8 planetas, Plutón, 21 lunas, los asteroides Ceres, Vesta, Eros y Bennu, y 3 cometas.
 - **Mapa** en 3D con tu órbita, para planear maniobras. El **copiloto** puede hacer el viaje solo.
 - **Astronauta**: sale de la nave, camina, salta y planta la bandera de YEFREE.
@@ -383,7 +383,7 @@ Es un juego nuevo del Mundo 3D (categoría **Simulación**). Armas un cohete pie
 | Ocultar la interfaz / pausa | H / Esc |
 | Mirar alrededor / acercar | arrastrar / rueda |
 
-En el celular aparecen palanca, barra de potencia y botones. También funciona con mando.
+En el celular aparecen palanca, barra de potencia y botones; al tocar la esfera se elige hacia dónde apunta la nave. También funciona con mando. Si los instrumentos se ven muy grandes o muy chicos, su tamaño se cambia en *Ajustes*.
 
 **Monedas**: cada misión paga entre 15 y 60 la primera vez. La misión del día vuelve a pagar aunque ya la hayas cumplido. La exploración libre no paga. Todo cuenta para el límite diario del Mundo 3D, y solo se cobra si entras desde el Mundo 3D.
 
