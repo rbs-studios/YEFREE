@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ARMAS, RAREZAS, consPorId } from './arena-armas.js?v=2026.12.20-f';
+import { ARMAS, RAREZAS, consPorId } from './arena-armas.js?v=2026.12.25-e';
+import { compactar } from './arena-lote.js?v=2026.12.25-e';
 
 const PI = Math.PI;
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -423,6 +424,15 @@ export function modeloArma(_THREE, wi) {
   if (!CACHE.has(wi)) CACHE.set(wi, buildWeapon(wi));
   const src = CACHE.get(wi), c = src.clone(); c.userData = Object.assign({}, src.userData); return c;
 }
+// versión para el mundo (botín y manos de los demás): se ve igual con muchas menos llamadas de dibujo.
+// "estilo" es una función opcional que cambia los materiales antes de fundir (armas de agua o de oro).
+const CACHE_M = new Map();
+function delMundo(clave, modelo, estilo) {
+  if (!CACHE_M.has(clave)) { const m = modelo(); if (estilo) estilo(m); CACHE_M.set(clave, compactar(m, true)); }
+  return CACHE_M.get(clave).clone();
+}
+export function armaMundo(wi, nombreEstilo, estilo) { return delMundo('w' + wi + '|' + (estilo ? nombreEstilo : ''), () => modeloArma(THREE, wi), estilo); }
+export function consumibleMundo(id) { return delMundo('c' + id, () => modeloConsumible(THREE, id)); }
 export function firmaArma(wi) { const g = CACHE.get(wi) || (CACHE.set(wi, buildWeapon(wi)), CACHE.get(wi)); let v = 0, n = 0; const box = new THREE.Box3().setFromObject(g); g.traverse(o => { if (o.isMesh) { v += o.geometry.attributes.position.count; n++; } }); return v + ':' + n + ':' + box.getSize(new THREE.Vector3()).toArray().map(x => x.toFixed(3)).join(','); }
 
 // ───────── consumibles ─────────

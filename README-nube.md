@@ -196,7 +196,7 @@ Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
 
 **Importante**
 - No hay que ejecutar SQL nuevo.
-- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-a`): sube también `version.json`.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-e`): sube también `version.json`.
 - El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
 - Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
 
@@ -249,10 +249,10 @@ Es un quinto espacio del Mundo 3D, pero **oculto**: no aparece en el buscador ni
 Es un juego nuevo del Mundo 3D (categoría **Acción**). El Modo Caos de la fiesta sigue igual que antes: esto es aparte y más grande.
 
 **Archivos que hay que subir (todos en la misma carpeta que `mundo3d.html`)**
-- `arena-caos.html`, `arena-caos.js`, `arena-armas.js`, `arena-mundo.js`, `arena-modelos.js` y `arena-robot.js` (los dos últimos son nuevos en la versión `2026.12.20-f`)
+- `arena-caos.html`, `arena-caos.js`, `arena-armas.js`, `arena-mundo.js`, `arena-modelos.js`, `arena-robot.js` y `arena-lote.js` (este último es nuevo en la versión `2026.12.25-e`; sin él Rivals no abre)
 - `robot.glb` (ya lo tienes del Mundo 3D) y **`robot-lite.glb`** (nuevo: una copia del mismo robot con menos detalle para los personajes que están lejos)
 - la carpeta **`fx/`** completa, con los 57 sonidos que me pasaste (tal cual, con los mismos nombres). Sin esa carpeta el juego funciona, pero sin los sonidos meme (los disparos sí suenan, porque se generan solos).
-- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.20-f`).
+- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.25-e`).
 
 **Cómo se entra**
 - Desde el Mundo 3D: tarjeta **Rivals: Caos Total**.
@@ -410,4 +410,5 @@ Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que 
 - 🍕 **Pizzería YEFREE**: un sexto minijuego (botón 🎮 Juegos). Arma los pedidos tocando los ingredientes en el orden que pide cada cliente antes de que se le acabe la paciencia.
 - 🏆 **Logros**: panel nuevo (botón 🏆 en el menú o en el juego) con el progreso real de cada insignia — cuánto te falta, no solo si la tienes o no.
 - 🔥 **Racha diaria**: al entrar cada día ganas más monedas si vienes seguido (hasta 60 🪙 al 7º día). Se guarda en tu cuenta, así que viaja entre dispositivos igual que tus monedas.
-- ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos.
+- ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos (quita la nieve, los focos de la disco, los brillos, las animaciones y el confeti; Rivals usa gráficos *Baja* si no elegiste otros).
+- 🔑 **Recargar sin volver a entrar**: la sesión se recuerda solo en esa pestaña. Se borra al cerrarla o al tocar *Salir*, y la contraseña nunca se guarda.

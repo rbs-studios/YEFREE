@@ -1,11 +1,13 @@
 // ═══════════════════════════════════════════════════════════════════════
 //  RIVALS: CAOS TOTAL — el robot de YEFREE como personaje jugable
 //  Carga robot.glb una vez, une sus 49 piezas por extremidad y material
-//  (pocas llamadas de dibujo por robot) y crea robots con articulaciones.
+//  y crea robots con articulaciones. Cada robot es UNA sola malla: las seis
+//  articulaciones mueven sus vértices como huesos.
 // ═══════════════════════════════════════════════════════════════════════
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { hornear, fundir, materialVertices } from './arena-lote.js?v=2026.12.25-e';
 
 // misma clasificación de piezas que usa el Mundo 3D
 const WHITE = new Set([0, 6, 3, 2, 1, 8, 4, 14, 30, 27, 19, 24, 25, 34, 12, 13, 40]), VISOR = new Set([18, 16]), EYES = new Set([42, 44]), GOLD = new Set([5, 7, 47, 48]), ANT = new Set([41, 43]);
@@ -48,7 +50,9 @@ function preparar(gltf) {
   }
   // centro de la mano (para empuñar armas y para el brazo en primera persona)
   const hand = side => { const v = new THREE.Vector3(); let n = 0, minY = Infinity; for (const p of groups[side] || []) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) minY = Math.min(minY, a.getY(i)); } for (const p of groups[side] || []) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i += 3) if (a.getY(i) < minY + 0.11) { v.x += a.getX(i); v.y += a.getY(i); v.z += a.getZ(i); n++; } } return n ? v.multiplyScalar(1 / n) : new THREE.Vector3(0, -0.42, 0.08); };
-  return { groups, handL: hand('armL'), handR: hand('armR') };
+  const r = { cuerpo: cuerpoEntero(groups), handL: hand('armL'), handR: hand('armR') };
+  r.groups = { armL: groups.armL, armR: groups.armR }; // sueltos solo hacen falta los brazos de la primera persona
+  return r;
 }
 const cargar = url => new Promise(res => new GLTFLoader().load(url, g => { try { res(preparar(g)); } catch (e) { console.warn('No pude preparar ' + url, e); res(null); } }, undefined, e => { console.warn('No pude cargar ' + url, e); res(null); }));
 // primero la versión liviana (~20 mil triángulos, carga rápido y se usa de lejos);
@@ -67,24 +71,49 @@ function meshesFor(grp, acc, eye, set) {
   return g;
 }
 const JOINTS = ['torso', 'head', 'armL', 'armR', 'legL', 'legR'];
+// funde las seis partes en una geometría; aTinte marca lo que toma el color del jugador (1) o de los ojos (2)
+function cuerpoEntero(groups) {
+  const geos = [];
+  JOINTS.forEach((j, hueso) => {
+    for (const p of groups[j] || []) {
+      const mat = p.kind === 'acc' ? accent(0xffffff) : p.kind === 'eye' ? eyeMat(0xffffff) : MAT[p.kind];
+      const g = hornear(p.geo, mat, new THREE.Matrix4().makeTranslation(...PIV[j])), n = g.attributes.position.count;
+      const si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = hueso; sw[i * 4] = 255; }
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true));
+      g.setAttribute('aTinte', new THREE.BufferAttribute(new Float32Array(n).fill(p.kind === 'acc' ? 1 : p.kind === 'eye' ? 2 : 0), 1));
+      geos.push(g);
+    }
+  });
+  return fundir(geos);
+}
+const PIEL = new Map();
+function piel(acc, eye) {
+  const k = acc + '|' + eye;
+  if (!PIEL.has(k)) PIEL.set(k, materialVertices(null, {
+    uniforms: { uAcc: { value: new THREE.Color(acc) }, uEye: { value: new THREE.Color(eye) } },
+    cabecera: 'attribute float aTinte; uniform vec3 uAcc, uEye;\n',
+    codigo: ' if (aTinte > 1.5) { vColor *= uEye; vEm *= uEye; } else if (aTinte > 0.5) vColor *= uAcc;\n'
+  }));
+  return PIEL.get(k);
+}
+// caja de visibilidad holgada: cubre los brazos estirados y el evento de cabezones (cabeza ×3)
+const ESFERA = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.9);
 // robot completo (mira hacia +z, mide 1 unidad): devuelve sus articulaciones y setLod(0 cerca | 1 lejos)
 export function crearRobot(acc, eye) {
-  const root = new THREE.Group(), J = {}, L0 = {}, L1 = {};
-  for (const k of JOINTS) { const piv = new THREE.Group(); piv.position.fromArray(PIV[k]); L1[k] = meshesFor(k, acc, eye, TPL.lite); piv.add(L1[k]); root.add(piv); J[k] = piv; }
-  let lod = 1, built = TPL.full === TPL.lite, cur = { acc, eye };
-  if (built) for (const k of JOINTS) L0[k] = L1[k];
-  const R = {
+  const root = new THREE.Group(), J = {}, cur = { acc, eye };
+  for (const k of JOINTS) { const piv = new THREE.Bone(); piv.position.fromArray(PIV[k]); root.add(piv); J[k] = piv; }
+  const esq = new THREE.Skeleton(JOINTS.map(k => J[k]), JOINTS.map(k => new THREE.Matrix4().makeTranslation(-PIV[k][0], -PIV[k][1], -PIV[k][2])));
+  const malla = new THREE.SkinnedMesh(TPL.lite.cuerpo, piel(acc, eye)); malla.bind(esq, new THREE.Matrix4()); malla.boundingSphere = ESFERA; malla.castShadow = malla.receiveShadow = true; root.add(malla);
+  malla.onBeforeRender = () => esq.update(); // al salir de la zona con sombras, three.js dejaría el esqueleto un cuadro atrasado
+  let lod = 1; const pintar = () => { malla.material = piel(cur.acc, cur.eye); };
+  return {
     root, J,
-    setLod(l) {
-      if (l === 0 && !built && TPL.full) { for (const k of JOINTS) { L0[k] = meshesFor(k, cur.acc, cur.eye, TPL.full); L0[k].visible = false; J[k].add(L0[k]); } built = true; }
-      if (!built) l = 1; if (l === lod) return; lod = l;
-      if (L0.torso !== L1.torso) for (const k of JOINTS) { L0[k].visible = l === 0; L1[k].visible = l === 1; }
-    },
+    setLod(l) { if (!TPL.full) l = 1; if (l === lod) return; lod = l; malla.geometry = (l === 0 ? TPL.full : TPL.lite).cuerpo; },
     get lod() { return lod; },
-    setAccent(c) { cur.acc = c; root.traverse(o => { if (o.isMesh && o.userData.kind === 'acc') o.material = accent(c); }); },
-    setEye(c) { cur.eye = c; root.traverse(o => { if (o.isMesh && o.userData.kind === 'eye') o.material = eyeMat(c); }); }
+    setAccent(c) { cur.acc = c; pintar(); },
+    setEye(c) { cur.eye = c; pintar(); },
+    dispose() { esq.dispose(); }
   };
-  return R;
 }
 // sólo un brazo (para verlo en primera persona); devuelve { group, hand } en unidades del robot
 export function brazoRobot(side, acc) { const g = meshesFor(side, acc, 0xffb82e, TPL.full || TPL.lite); g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); return { group: g, hand: (side === 'armL' ? TPL.handL : TPL.handR).clone() }; }

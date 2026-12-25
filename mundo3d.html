@@ -276,10 +276,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.25-a';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.25-e';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.25-d';
+const M3D_VERSION = '2026.12.25-e';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -319,7 +319,8 @@ function sfx(n) {
 // ───────── three: renderer ─────────
 const canvas = $('gl'); let renderer, cur = null;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { $('fail').style.display = 'flex'; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.autoClear = false;
+const LOWFX = (() => { try { return !!JSON.parse(localStorage.getItem('yefree-settings') || '{}').lowfx; } catch (e) { return false; } })(); // Ajustes → Reducir efectos
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LOWFX ? 1 : 2)); renderer.autoClear = false;
 let VW = innerWidth, VH = innerHeight; const spr = $('spr'), sx = spr.getContext('2d');
 function resize() { VW = innerWidth; VH = innerHeight; renderer.setSize(VW, VH, false); const r = Math.min(devicePixelRatio || 1, 2); spr.width = VW * r; spr.height = VH * r; sx.setTransform(r, 0, 0, r, 0, 0); if (cur && cur.composer) cur.composer.setSize(VW, VH); }
 addEventListener('resize', resize); resize();
@@ -479,7 +480,7 @@ function crfInitOnce() {
 function enterChaos(g) {
   crfInitOnce();
   $('crf-input').value = ''; $('chaos-roomfind').classList.remove('hide');
-  chaosScanHeard = {}; crfTyping = false; crfAutoFired = false;
+  chaosScanHeard = Object.create(null); crfTyping = false; crfAutoFired = false;
   chaosScanMsgFn = (t, p) => {
     if (!t.startsWith(CHAOS_POS_BASE)) return;
     const room = t.slice(CHAOS_POS_BASE.length);
