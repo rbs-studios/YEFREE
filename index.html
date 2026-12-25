@@ -4,6 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>YEFREE · Mundo Social e Iglús</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="marca/icono-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="marca/icono-48.png">
+    <link rel="apple-touch-icon" href="marca/icono-180.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YEFREE">
+    <meta property="og:title" content="YEFREE · Mundo Social e Iglús">
+    <meta property="og:description" content="Juega, chatea y decora tu iglú con tus amigos en el navegador.">
+    <meta property="og:image" content="https://rbs-studios.github.io/YEFREE/marca/logo.jpg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta name="twitter:card" content="summary">
+    <script src="analitica.js" defer></script>
     <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -101,7 +113,7 @@
         
         <div id="play-sound-prompt" onclick="startIntroWithAudio()" class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-4 z-[72] p-4 text-center cursor-pointer">
             <div>
-                <h3 class="font-display font-black text-3xl sm:text-4xl text-[#ffcc00] mb-2">🎬 YEFREE</h3>
+                <img src="marca/logo-480.jpg" width="480" height="480" alt="YEFREE" class="w-[min(18rem,45vh)] h-auto mx-auto rounded-3xl shadow-2xl mb-4">
                 <p class="text-sm text-cyan-200">Toca en cualquier parte para iniciar la intro</p>
             </div>
             <div class="cp-button text-[#442200] font-display font-black px-8 py-4 rounded-2xl text-lg shadow-2xl animate-bounce pointer-events-none">
@@ -118,7 +130,7 @@
     <!-- PANTALLA DE LOGIN / REGISTRO -->
     <div id="auth-overlay" class="fixed inset-0 bg-[#001833]/95 backdrop-blur-lg z-50 flex items-center justify-center p-4">
         <div class="cp-box w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 space-y-4 text-center shadow-2xl">
-            <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-[#ffcc00] text-[#442200] font-display font-black text-3xl sm:text-4xl rounded-3xl border-4 border-[#663300] shadow-lg mb-1">Y</div>
+            <img src="marca/logo-480.jpg" width="480" height="480" alt="YEFREE" class="w-32 h-32 sm:w-40 sm:h-40 mx-auto rounded-3xl shadow-lg mb-1 [@media(max-height:480px)]:hidden">
             <h2 class="font-display font-black text-2xl sm:text-3xl text-white tracking-wide">¡Bienvenido a YEFREE!</h2>
             <p class="text-xs text-cyan-200">Ingresa tu usuario para conectarte al multijugador.</p>
             <p id="auth-resume" class="hidden text-sm font-bold text-[#ffcc00]"></p>
@@ -145,7 +157,7 @@
     <div id="main-home-menu" class="fixed inset-0 bg-[#001833] z-40 hidden flex flex-col p-4 sm:p-6 overflow-y-auto">
         <div class="flex flex-wrap justify-between items-center bg-[#003366] p-3 sm:p-4 rounded-3xl border-4 border-[#002244] shadow-xl gap-3 mb-4 sm:mb-6">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#ffcc00] text-[#442200] font-display font-black text-2xl sm:text-3xl rounded-2xl flex items-center justify-center border-2 border-[#663300]">Y</div>
+                <img src="marca/icono-192.jpg" width="192" height="192" alt="" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl shrink-0">
                 <div>
                     <h1 class="font-display font-black text-lg sm:text-2xl text-white">YEFREE DASHBOARD</h1>
                     <div class="flex items-center gap-2">
@@ -240,7 +252,7 @@
     <header class="h-14 sm:h-16 bg-[#004488] border-b-4 border-[#002244] px-3 sm:px-4 flex items-center justify-between z-30 shadow-lg shrink-0">
         <div class="flex items-center gap-2 sm:gap-4">
             <div class="flex items-center gap-1.5 cursor-pointer" onclick="returnToHomeMenu()">
-                <span class="w-8 h-8 sm:w-10 sm:h-10 bg-[#ffcc00] text-[#442200] font-display font-black text-xl sm:text-2xl rounded-xl sm:rounded-2xl flex items-center justify-center border-2 border-[#663300]">Y</span>
+                <img src="marca/icono-192.jpg" width="192" height="192" alt="" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl shrink-0">
                 <span class="font-display font-black text-lg sm:text-2xl tracking-wide text-white">YEFREE</span>
             </div>
             <nav class="hidden md:flex items-center gap-2 font-display font-extrabold text-sm">
@@ -1361,7 +1373,7 @@
         function mgOpen() { document.getElementById('mg-modal').classList.remove('hidden'); mgMenu(); }
         function mgClose() { MG.id = null; cancelAnimationFrame(MG.raf); document.getElementById('mg-modal').classList.add('hidden'); }
         function mgMenu() { MG.id = null; cancelAnimationFrame(MG.raf); document.getElementById('mg-menu').classList.remove('hidden'); document.getElementById('mg-play').classList.add('hidden'); document.getElementById('mg-title').innerText = '🎮 Minijuegos'; }
-        function mgStart(id) { cancelAnimationFrame(MG.raf); MG.id = id; MG.last = 0; MG.st = MGG[id].i(); document.getElementById('mg-menu').classList.add('hidden'); document.getElementById('mg-play').classList.remove('hidden'); document.getElementById('mg-title').innerText = MGG[id].t; document.getElementById('mg-hint').innerText = MGG[id].h; MG.raf = requestAnimationFrame(mgLoop); }
+        function mgStart(id) { window.medirJuego?.('juego_2d', id); cancelAnimationFrame(MG.raf); MG.id = id; MG.last = 0; MG.st = MGG[id].i(); document.getElementById('mg-menu').classList.add('hidden'); document.getElementById('mg-play').classList.remove('hidden'); document.getElementById('mg-title').innerText = MGG[id].t; document.getElementById('mg-hint').innerText = MGG[id].h; MG.raf = requestAnimationFrame(mgLoop); }
         function mgLoop(now) {
             if (!MG.id) return; const dt = Math.min(.05, MG.last ? (now - MG.last) / 1000 : 0); MG.last = now; const s = MG.st, g = MGG[MG.id], c = mgCv().getContext('2d');
             if (!s.over) g.u(s, dt); g.r(c, s);
@@ -1887,7 +1899,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.25-c';
+        const GAME_VERSION = '2026.12.25-e';
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2596,6 +2608,9 @@
                 '🪙 Cada partido da hasta 60 monedas si entras desde el Mundo 3D.',
                 '🔄 Al entrar al Mundo 3D ahora siempre se abre la última versión.'
             ],
+            '2026.12.25-d': [
+                '🤖 YEFREE tiene logo nuevo: el robot, en la pantalla de inicio y en la pestaña del navegador.'
+            ],
             '2026.12.25-a': [
                 '🚀 NUEVO en el Mundo 3D: Perihelio: Simulador Espacial — arma tu cohete, despega y recorre el sistema solar completo, a escala real.',
                 '🔧 Taller con 50 piezas: cabinas, tanques, motores, paracaídas, patas, paneles solares y más. Guarda tus propios diseños.',
@@ -2607,13 +2622,14 @@
             '2026.12.25-b': [
                 '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.'
             ],
-            '2026.12.25-c': [
+            '2026.12.25-e': [
                 '⚡ Rivals: Caos Total dibuja muchas menos piezas por imagen y se ve igual.',
                 '💬 Escribir W, A, S o D en el chat ya no mueve a tu personaje. Con Esc sales del chat.',
                 '🔑 Si recargas la página sigues en tu cuenta. Al cerrar la pestaña o tocar Salir, se cierra.',
                 '🖥️ "Reducir efectos" ahora también quita la nieve, los focos de la disco, los brillos y las animaciones.',
                 '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.',
-                '⚽ También es nuevo en el Mundo 3D: Golazo: Fútbol Ragdoll, con relator en vivo, penales y salas para jugar con amigos.'
+                '⚽ También es nuevo en el Mundo 3D: Golazo: Fútbol Ragdoll, con relator en vivo, penales y salas para jugar con amigos.',
+                '🤖 YEFREE tiene logo nuevo: el robot, en la pantalla de inicio y en la pestaña del navegador.'
             ]
         };
         function whatsnewCheck() {
@@ -2626,6 +2642,19 @@
             body.innerHTML = `<ul class="space-y-1.5">` + notes.map(n => `<li class="text-white text-sm font-semibold bg-[#002244] rounded-xl p-2">${n}</li>`).join('') + `</ul>`;
             document.getElementById('whatsnew-modal').classList.remove('hidden');
         }
+        // ---- Entrada desde welcome/ : esa página ya inició sesión y deja la llave (nunca la contraseña) para que el juego siga con su entrada normal ----
+        function welcomeResume() {
+            if (!/[?&]welcome=1/.test(location.search)) return;
+            let w = null; try { w = JSON.parse(sessionStorage.getItem('yefree_welcome') || 'null'); sessionStorage.removeItem('yefree_welcome'); } catch (e) { }
+            try { history.replaceState(null, '', location.pathname); } catch (e) { }
+            if (!w || !w.raw || !w.sess || Date.now() - w.t > 120000 || currentUserKey || !cloudOn() || cust.norm(w.raw.split('@')[0]) === cust.OWNER_NORM) return;
+            skipIntroVideo();
+            const user = document.getElementById('auth-email'), pass = document.getElementById('auth-password'), real = cAuth;
+            user.value = w.raw; pass.value = '-'; // la entrada exige algo escrito; no se envía a ningún lado
+            cAuth = async () => ({ ok: true, s: w.sess });
+            handleLogin().finally(() => { cAuth = real; pass.value = ''; });
+        }
+        window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
 </body>
