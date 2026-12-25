@@ -412,3 +412,43 @@ Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que 
 - 🔥 **Racha diaria**: al entrar cada día ganas más monedas si vienes seguido (hasta 60 🪙 al 7º día). Se guarda en tu cuenta, así que viaja entre dispositivos igual que tus monedas.
 - ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos (quita la nieve, los focos de la disco, los brillos, las animaciones y el confeti; Rivals usa gráficos *Baja* si no elegiste otros).
 - 🔑 **Recargar sin volver a entrar**: la sesión se recuerda solo en esa pestaña. Se borra al cerrarla o al tocar *Salir*, y la contraseña nunca se guarda.
+
+---
+
+## 🫥 Escondite Caótico — conviértete en un mueble (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Acción**). Unos se convierten en objetos del mapa y otros los buscan con un lanzador de confeti. A quien encuentran pasa a buscar.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `escondite.html`, `escondite.js`, los ocho archivos que empiezan con `escondite-` y terminan en `.js`, y `escondite-mini.jpg` (la imagen de la tarjeta).
+- También usa archivos que ya estaban: `arena-robot.js`, `arena-lote.js`, `robot.glb`, `robot-lite.glb`, `FancyDay.mp3`, `PhsychoDumb.mp3`, dos sonidos de `fx/` y la carpeta `marca/`.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Escondite Caótico**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🫥 Escondite Caótico**.
+
+**Qué se puede jugar**
+- **Jugar ya**: contra bots, en fácil, normal o difícil. Puedes elegir si la primera ronda la pasas escondido o buscando.
+- **En línea**: creas una sala y compartes el código o el enlace, o usas *Partida rápida*. Caben 12 personas y los bots completan. Se puede entrar con la partida empezada. Si se va quien creó la sala, otra persona sigue dirigiendo.
+- **Tres mapas**: Pizzería YEFREE, Plaza Nevada y Fábrica de Robots. En cada ronda faltan unas cosas y aparecen otras, para que nadie se los aprenda de memoria.
+- **12 eventos caóticos**, uno cada medio minuto más o menos: baile obligatorio, muebles embrujados, apagón, cambio de disfraz, disfraces gigantes, encogidos, gravedad lunar, estornudo, cambio de lugar, piso enjabonado, el chismoso y buscadores congelados. En una sala se pueden apagar.
+
+**Controles**
+
+| Acción | Teclado y ratón |
+|---|---|
+| Mover / saltar | WASD o flechas / Espacio |
+| Convertirte en lo que miras | E o clic |
+| Girar / chiflar / dejar una copia | R / C / Q |
+| Disparar confeti / radar (si buscas) | clic / Q o clic derecho |
+| Frases rápidas / pausa | 1 a 8 o T / P |
+
+En el celular te mueves con el dedo izquierdo, miras con el derecho y los botones están a la derecha.
+
+**Monedas** (por ronda, hasta 20): escondido, 1 cada 12 segundos sin que te encuentren, 6 si te salvas y 1 por cada chiflido (hasta 4); buscando, 3 por jugar y 4 por cada persona encontrada. Todo cuenta para el límite diario del Mundo 3D y solo se cobra si entras desde ahí.
+
+**Limitaciones honestas**
+- Igual que Rivals y Golazo, usa una red pública sin contraseña y no hay un servidor que vigile: alguien que sepa programar podría ver dónde están los escondidos o molestar en una sala. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- Solo se puede hablar con frases ya escritas, no hay chat libre.
+- En equipos lentos el juego baja solo la calidad. También se puede poner *Gráficos: Baja* en *Ajustes*.
