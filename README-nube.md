@@ -196,7 +196,7 @@ Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
 
 **Importante**
 - No hay que ejecutar SQL nuevo.
-- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.24-a`): sube también `version.json`.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-a`): sube también `version.json`.
 - El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
 - Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
 
@@ -343,6 +343,63 @@ En el celular aparecen palanca y botones. También funciona con mando.
 - En equipos lentos el juego baja solo la calidad. También se puede poner *Gráficos: Baja* en *Ajustes*.
 
 De dónde salen los cuerpos, las animaciones y las voces, y con qué licencia: `golazo/CREDITOS.md`.
+
+---
+
+## 🚀 Perihelio: Simulador Espacial — cohetes y todo el sistema solar (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Simulación**). Armas un cohete pieza por pieza, despegas de una base en el Caribe, entras en órbita y aterrizas en otros mundos. Los tamaños, las distancias, la gravedad y las órbitas son los de verdad.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `perihelio.html` y `perihelio-mini.jpg` (la imagen de la tarjeta).
+- la carpeta **`perihelio/`** completa: código, mapas, relieve, música y voces. Pesa unos 100 MB, pero cada persona baja solo lo que usa: cerca de 8 MB para empezar y el resto cuando viaja a cada mundo.
+- `index.html`, `mundo3d.html` y `m3d-games.js`, que ahora incluyen la tarjeta del juego, y `version.json` (versión `2026.12.25-a`).
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Perihelio: Simulador Espacial**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🚀 Perihelio: Simulador Espacial**.
+
+**Qué se puede hacer**
+- **Misiones**: 16, desde el primer salto hasta pasar rozando el Sol. Hay que volver a casa desde la órbita, acoplarse a una estación, pisar la Luna, llegar a Marte, romper un meteorito que va hacia la Tierra, cruzar los anillos de Saturno y alcanzar la cola de un cometa.
+- **Taller**: 47 piezas y 7 cohetes listos para volar o modificar. Muestra si el cohete alcanza para llegar.
+- **Exploración libre**: eliges una nave y un mundo, y apareces ahí, en órbita o en el suelo. Están los 8 planetas, Plutón, 21 lunas, los asteroides Ceres, Vesta, Eros y Bennu, y 3 cometas.
+- **Mapa** en 3D con tu órbita, para planear maniobras. El **copiloto** puede hacer el viaje solo.
+- **Astronauta**: sale de la nave, camina, salta y planta la bandera de YEFREE.
+- Tres dificultades: Fácil, Normal y Realista. La partida guarda todas las naves que dejaste en el espacio.
+
+**Controles**
+
+| Acción | Teclado y ratón |
+|---|---|
+| Inclinar la nave / girar sobre sí misma | WASD o flechas / Q y E |
+| Más y menos potencia / máxima y apagar | R y F / Z y X |
+| Siguiente etapa (también lanza) | Espacio |
+| Estabilizador / hacia dónde apunta | T / teclas 1 a 7 |
+| Patas / paracaídas / paneles / luces | G / P / B / N |
+| Propulsores de giro / moverse de lado | C / I J K L U O |
+| Mapa / copiloto / cámara | M / Y / V |
+| Tiempo más lento y más rápido | , y . |
+| Ocultar la interfaz / pausa | H / Esc |
+| Mirar alrededor / acercar | arrastrar / rueda |
+
+En el celular aparecen palanca, barra de potencia y botones. También funciona con mando.
+
+**Monedas**: cada misión paga entre 15 y 60 la primera vez. La misión del día vuelve a pagar aunque ya la hayas cumplido. La exploración libre no paga. Todo cuenta para el límite diario del Mundo 3D, y solo se cobra si entras desde el Mundo 3D.
+
+**Música**
+- Suenan cuatro canciones de Joacoteck X y cinco compuestas para el juego.
+- Con el botón **Mi música** cada persona puede poner sus propios mp3. Se quedan en su navegador y nadie más los escucha.
+- Para quitar una canción: borra su línea en la lista `PISTAS` de `perihelio/js/sonido.js` y su mp3 de `perihelio/musica/`.
+- La voz de control de misión está hecha con inteligencia artificial. El juego lo avisa en *Controles y créditos*: ese aviso tiene que quedarse.
+
+**Limitaciones honestas**
+- Es para una persona: no se ve a otros jugadores.
+- La partida se guarda en el navegador de cada persona, no en la nube. Si alguien borra los datos del navegador, la pierde.
+- Necesita un equipo con gráficos 3D modernos (WebGL 2). En equipos lentos baja sola la calidad; también se puede poner *Baja* en *Ajustes*.
+- Los mapas de los mundos son reales, pero de cerca las rocas, los cráteres chicos y la textura del suelo los inventa el juego.
+
+De dónde salen los mapas, la música y las voces, y con qué licencia: `perihelio/CREDITOS.md`.
 
 ---
 
