@@ -1,7 +1,7 @@
 // Google Analytics 4 para todas las páginas de YEFREE.
 // Pega aquí el ID de medición (Analytics → Administrar → Flujos de datos → Web). Es público: puede estar en el código.
-// Mientras esté vacío no se carga ni se envía nada.
-const ANALITICA_ID = '';
+// Si se deja vacío, no se carga ni se envía nada.
+const ANALITICA_ID = 'G-3GX7XMM3FS';
 
 (() => {
   // Solo mide el sitio publicado, así las pruebas en local no ensucian los datos.
