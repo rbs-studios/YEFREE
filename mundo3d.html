@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#232527">
 <title>YEFREE · Mundo 3D</title>
+<script src="analitica.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -668,6 +669,7 @@ const env = { THREE, get input() { return input; }, makeRobot, sfx, reward, toas
 function launch(id, opts) {
   const g = byId(id); if (!g) return; curOpts = opts || {};
   if (g.hidden && !user.own && !curOpts.forced) { toast('Este modo solo se abre cuando el administrador lo activa para todos.', 3200); return; }
+  window.medirJuego?.('juego_3d', id);
   if (g.url) { $('frame').classList.remove('ready'); $('f-if').src = g.url; $('frame').classList.remove('hide'); mode.v = 'frame'; pushRecent(id); myGame = id; pubPres(); return; }
   if (g.id === 'caos') { enterChaos(g); return; }
   finishLaunch(g);
