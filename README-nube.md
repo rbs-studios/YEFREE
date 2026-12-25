@@ -503,6 +503,27 @@ En el celular te mueves con el dedo izquierdo, miras con el derecho y los botone
 
 ---
 
+## 🕵️ El Impostor de la Pizzería (nuevo)
+
+Juego 3D de 4 a 8 cocineros, dentro del Mundo 3D. Todos preparan pizzas y uno las sabotea. Se juega en línea o contra bots. La Pizzería YEFREE de siempre no cambia.
+
+**Archivos que hay que subir** (no hace falta crear nada en Supabase)
+- `impostor.html`, `impostor.css`, `impostor.js` y los que empiezan con `impostor-` (`mapa`, `logica`, `bots`, `escena`, `red`, `sonido`), más `impostor-mini.jpg`, la imagen de la tarjeta.
+- Usa además archivos que ya estaban: el robot de Rivals y tres canciones de Joacoteck X.
+
+**Cómo se gana**
+- Los cocineros ganan si entregan todos los pedidos o si expulsan al impostor.
+- El impostor gana si la pizzería pierde sus cinco estrellas, si se acaba el turno o si quedan muy pocos cocineros.
+
+**Para ajustarlo**: la cantidad de pizzas, los tiempos y los sabotajes están al comienzo de `impostor-logica.js`.
+
+**Limitaciones honestas**
+- Las salas en línea usan el mismo servidor público que el resto del Mundo 3D, sin contraseña. Alguien con conocimientos técnicos podría espiar quién es el impostor o falsear una partida.
+- El chat tapa insultos, enlaces y números largos, pero ningún filtro es perfecto.
+- Si se va quien creó la sala, otra persona sigue la partida sola. Puede haber unos segundos de pausa.
+
+---
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).

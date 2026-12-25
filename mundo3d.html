@@ -722,7 +722,7 @@ addEventListener('message', e => {
   if (d.t === 'm3d_ready') $('frame').classList.add('ready');
   else if (d.t === 'm3d_cuenta?' || d.t === 'm3d_buy') { const item = typeof d.item === 'string' ? d.item : '', ok = d.t === 'm3d_buy' ? compraMarco(item) : undefined; e.source.postMessage({ t: 'm3d_cuenta', coins: getCoins(), left: dailyLeft(), owned: comprados().filter(x => /^(kart|rueda):/.test(x)), item, ok }, location.origin); }
   else if (d.t === 'm3d_exit') exitGame();
-  else if (d.t === 'm3d_reward') { const g = reward(Math.min(60, Number(d.n) || 0)); toast(g > 0 ? '+' + g + ({ golazo: ' 🪙 por tu partido en Golazo', perihelio: ' 🪙 por tu misión en Perihelio', torre: ' 🪙 por tu torre en Torre de Robots', escondite: ' 🪙 por tu ronda en Escondite Caótico', kart: ' 🪙 por tu carrera en YEFREE Kart' }[d.src] || ' 🪙 por tu ronda en Rivals') : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D', 2600); }
+  else if (d.t === 'm3d_reward') { const g = reward(Math.min(60, Number(d.n) || 0)); toast(g > 0 ? '+' + g + ({ golazo: ' 🪙 por tu partido en Golazo', perihelio: ' 🪙 por tu misión en Perihelio', torre: ' 🪙 por tu torre en Torre de Robots', escondite: ' 🪙 por tu ronda en Escondite Caótico', impostor: ' 🪙 por tu partida en El Impostor', kart: ' 🪙 por tu carrera en YEFREE Kart' }[d.src] || ' 🪙 por tu ronda en Rivals') : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D', 2600); }
 });
 $('p-res').onclick = () => setPause(false); $('p-rst').onclick = () => { setPause(false); launch(curGame.id, curOpts); };
 $('pausebtn').onclick = () => setPause(true);
