@@ -52,9 +52,10 @@ void main(){ float ms = clamp((uv.x-.5/64.)*64./63.,0.,1.)*1.3-.3, h = clamp((uv
 
 // ───── luz sobre superficies ─────
 export const GLSL_LUZ = GLSL_AIRE + GLSL_TRANS + `
-uniform vec3 uSol, uSolE, uCen, uDif, uDifE, uTenue, uSuT; uniform float uR0; uniform int uAire; uniform vec4 uEcl[3]; uniform vec4 uSomN; uniform mat4 uSomM; uniform sampler2DShadow tSomN; uniform samplerCube tNub; uniform mat3 uNubR; uniform vec4 uNubP; uniform highp sampler3D tVol; uniform vec3 uBaseN; uniform sampler2D tSonda; uniform vec4 uFue[2]; uniform vec3 uFueC[2]; vec3 gOla = vec3(0.); float gRug = .1;
-// luz del cielo en una dirección (sonda en mapa octaédrico)
-vec3 cieloD(vec3 d, float l){ vec3 v = d/(abs(d.x)+abs(d.y)+abs(d.z)); vec2 e = v.z < 0. ? (1.-abs(v.yx))*sign(v.xy) : v.xy; return textureLod(tSonda, e*.5+.5, l).rgb; }
+uniform vec3 uSol, uSolE, uCen, uDif, uDifE, uTenue, uSuT; uniform float uR0; uniform int uAire; uniform vec4 uEcl[3]; uniform vec4 uSomN; uniform mat4 uSomM; uniform sampler2DShadow tSomN; uniform samplerCube tNub; uniform mat3 uNubR; uniform vec4 uNubP; uniform highp sampler3D tVol; uniform vec3 uBaseN; uniform highp sampler3D tSonda; uniform mat3 uCieM; uniform vec4 uFue[2]; uniform vec3 uFueC[2]; uniform vec4 uFocP[4]; uniform vec3 uFocD[4]; uniform int uFocN; vec3 gOla = vec3(0.); float gRug = .1;
+// luz del cielo en una dirección: mapa octaédrico con el cenit en el centro, así la costura queda bajo el suelo; cada capa es más borrosa (4 y 5: luz difusa)
+vec2 aOcta(vec3 v){ v /= abs(v.x)+abs(v.y)+abs(v.z); return (v.z < 0. ? (1.-abs(v.yx))*vec2(v.x < 0. ? -1. : 1., v.y < 0. ? -1. : 1.) : v.xy)*.5+.5; }
+vec3 cieloD(vec3 d, float l){ return textureLod(tSonda, vec3(aOcta(uCieM*d), (min(l,5.)+.5)/6.), 0.).rgb; }
 // fracción del disco solar que deja ver otro cuerpo
 float eclipseM(vec3 P){ float v = 1.; for(int i=0;i<3;i++){ if(uEcl[i].w <= 0.) continue; vec3 q = uEcl[i].xyz-P; float d = length(q), b = dot(q,uSol); if(b <= 0.) continue; float a = uEcl[i].w/d, th = length(q-uSol*b)/d; v *= mix(max(0., 1.-a*a/(uAng*uAng)), 1., smoothstep(abs(a-uAng), a+uAng, th)); } return v; }
 float eclipse(vec3 p){ return 1.; }
@@ -66,13 +67,14 @@ float sombraNave(vec3 P){ if(uSomN.x <= 0.) return 1.; vec4 q = uSomM*vec4(P,1.)
 float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 float visG(float nl, float nv, float a){ float k = a*.5; return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k)); }
 // luz del fuego de los motores y de los focos de la base
-vec3 fuegoE(vec3 P, vec3 n){ vec3 E = vec3(0.); for(int i=0;i<2;i++){ if(uFueC[i].r+uFueC[i].g+uFueC[i].b <= 0.) continue; vec3 q = uFue[i].xyz-P; float d2 = dot(q,q), l = sqrt(d2); E += uFueC[i]*max(0.,dot(n,q)/l*.85+.15)/(d2+uFue[i].w*uFue[i].w); } return E; }
+vec3 fuegoE(vec3 P, vec3 n){ vec3 E = vec3(0.); for(int i=0;i<2;i++){ if(uFueC[i].r+uFueC[i].g+uFueC[i].b <= 0.) continue; vec3 q = uFue[i].xyz-P; float d2 = dot(q,q), l = sqrt(d2); E += uFueC[i]*max(0.,dot(n,q)/l*.85+.15)/(d2+uFue[i].w*uFue[i].w); }
+  for(int i=0;i<uFocN;i++){ vec3 q = uFocP[i].xyz-P; float d2 = dot(q,q); q /= sqrt(d2); E += vec3(1.,.965,.89)*(uFocP[i].w*max(0.,dot(n,q)*.94+.06)*smoothstep(.5,.9,-dot(q,uFocD[i]))/(d2+30.)); } return E; } // también los focos de la base
 vec3 luzSuelo(vec3 P, vec3 vw, vec3 up, vec3 n, vec3 al, float agua, vec2 so, float bri){
   vec3 E = solEn(P); float so1 = so.x*sombraNave(P), m0 = max(dot(n,uSol),0.), mv = max(dot(n,vw),.03); vec3 dif = uDifE*max(dot(n,uDif),0.) + uSuT*(.5+.5*dot(n,vw)); // uSuT: luz de las estrellas
   if(uAire == 0){ float ca = clamp(dot(vw,uSol),-1.,1.), a = acos(ca), L = clamp(1.-a*.55,0.,1.), f = mix(m0, 1.7*m0/(m0+mv), L)*(1.+.55*exp(-a/.11)); return al/PI*(E*f*so1 + dif*so.y + uSolE*1.2e-5 + fuegoE(P,n)); }
   vec3 S = cieloE(P,n)*so.y, c = al/PI*(E*m0*so1 + S + dif + fuegoE(P,n)); if(agua < .02) return c;
   // agua: brillo del Sol, reflejo del cielo y color del fondo
-  vec3 na = gOla, h = normalize(uSol+vw); float nv = max(dot(na,vw),.03), nl = max(dot(na,uSol),0.), rg = gRug, F = .02+.98*pow(1.-nv,5.)/(1.+rg*9.); vec3 R = reflect(-vw,na); float ru = dot(R,up); if(ru < .02) R = normalize(R+up*(.04-ru)); vec3 cw = al/PI*(E*max(dot(up,uSol),0.)*so1+S)*.92*(1.-F) + cieloD(R, 1.+rg*7.)*F; float a2 = max(rg*rg,.0009), Fh = .02+.98*pow(1.-max(dot(h,vw),0.),5.); cw += E*so1*nl*ggx(max(dot(na,h),0.),a2)*visG(max(nl,.03),nv,a2)*Fh; return mix(c, cw, agua); }
+  vec3 na = gOla, h = normalize(uSol+vw); float nv = max(dot(na,vw),.03), nl = max(dot(na,uSol),0.), rg = gRug, F = .02+.98*pow(1.-nv,5.)/(1.+rg*9.); vec3 R = reflect(-vw,na); float ru = dot(R,up), rm = .04+rg*1.7; if(ru < rm) R = normalize(R+up*(rm-ru)); /* con oleaje, el mar lejano refleja cielo más alto */ vec3 cw = al/PI*(E*max(dot(up,uSol),0.)*so1+S)*.92*(1.-F) + cieloD(R, 1.+rg*7.)*F; float a2 = max(rg*rg,.0009), Fh = .02+.98*pow(1.-max(dot(h,vw),0.),5.); cw += E*so1*nl*ggx(max(dot(na,h),0.),a2)*visG(max(nl,.03),nv,a2)*Fh; return mix(c, cw, agua); }
 `;
 
 // ───── tablas en JavaScript ─────

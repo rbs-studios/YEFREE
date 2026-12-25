@@ -35,6 +35,9 @@ export function haciaPequeno(m, n, D, { d = 1.2e5, v = 60, falla = 400, ang = .7
   const { p, v: vd } = relativa(D, m.t), S = V.norma(V.por(p, -1)), T = V.norma(V.sin(vd, S)), N = V.cruz(S, T), u = V.mas(V.por(S, Math.cos(ang)), V.por(T, Math.sin(ang))); n.c = POR.sol; n.r = V.mas(p, V.mas(V.por(u, d), V.por(N, falla))); n.v = V.mas(vd, V.por(u, -v)); n.estado = 'vuelo'; quieta(m, n, V.por(u, -1)); m.mete(n); m.aRiel(n); return n;
 }
 export function posada(m, n, c, la, lo) { ponEnSuelo(m, n, c, la, lo); if (n.patas.length) { m.callado = true; m.tren(n, true); m.callado = false; for (const p of n.patas) p.des = 1; n.dcom = null; ponEnSuelo(m, n, c, la, lo); } if (n.paneles.length && !c.atm) m.paneles(n, true); m.mete(n); return n; }
+export function lugarLibre(m, c, la, lo, sep = 70) { // un sitio al lado de otro si ya hay una nave posada ahí
+  const u = latlon(la, lo), x = V.perp(u), y = V.cruz(u, x), L = m.naves.filter(n => n.c === c && n.estado === 'fija' && n.fijo).map(n => V.por(V.norma(n.fijo.p), c.r)); for (let k = 0; k < 60; k++) { const d = sep * Math.sqrt(k), a = k * 2.39996, p = V.norma(V.mas(V.por(u, c.r), V.mas(V.por(x, d * Math.cos(a)), V.por(y, d * Math.sin(a))))), P = V.por(p, c.r); if (L.every(q => V.dist(q, P) > sep * .8)) return aLatLon(p); } return [la, lo];
+}
 export function sitioDia(c, t, elev = 32 * RAD, lat = 6 * RAD) { // un punto donde sea de mañana, con el Sol a `elev` de altura
   const s = Q.desgira(orientacion(c, t), alSol(c, t)), [la, lo] = aLatLon(s); return [limita(la * .5 + lat, -1, 1), lo - (Math.PI / 2 - elev)];
 }

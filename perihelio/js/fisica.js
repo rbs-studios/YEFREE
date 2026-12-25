@@ -14,10 +14,12 @@ const CD = { ojiva: [.05, .24, .10], proa: [.06, .24, .11], capsula: [.32, .78, 
 const cdDe = p => CD[p.t.forma] || (p.t.forma === 'lunar' ? CD.domo : CD.plano);
 const SB = 5.670374e-8;
 
+// oleaje: subida del agua en metros y balanceo en radianes (igual para la física y para lo que se ve)
+export const ola = t => .15 * Math.sin(t * .83) + .07 * Math.sin(t * 1.47 + 1.3), mece = t => [.045 * Math.sin(t * .71 + .4) + .02 * Math.sin(t * 1.31), .04 * Math.sin(t * .59 + 2) + .018 * Math.sin(t * 1.13 + 1)];
 export class Mundo {
   constructor(dif = 'normal') { this.t = 0; this.dif = DIFS[dif]; this.difId = dif; this.naves = []; this.activa = null; this.oyentes = []; this.altura = () => 0; this.agua = () => false; this.trampas = {}; this.warp = 1; this.control = null; this.restosMax = 14; this.sacude = 0; }
   on(f) { this.oyentes.push(f); } emite(k, d = {}) { if (this.callado) return; for (const f of this.oyentes) f(k, d); }
-  mete(n) { this.naves.push(n); return n; } quita(n) { this.naves = this.naves.filter(x => x !== n); if (this.activa === n) this.activa = null; }
+  mete(n) { if (!this.naves.includes(n)) this.naves.push(n); return n; } quita(n) { this.naves = this.naves.filter(x => x !== n); if (this.activa === n) this.activa = null; }
 
   // ── estados ──
   aRiel(n) { n.estado = 'riel'; n.k = { r: n.r.slice(), v: n.v.slice(), t: this.t }; n.plan = null; this.prevé(n); }
@@ -25,7 +27,7 @@ export class Mundo {
   aVuelo(n) { n.estado = 'vuelo'; }
   sincroniza(n, t = this.t) { // estado exacto en el tiempo t según cómo esté guardada
     if (n.estado === 'riel') { if (n.k.t !== t || n.tS !== t) { const s = propaga(n.k.r, n.k.v, t - n.k.t, n.c.mu); n.r = s.p; n.v = s.v; n.tS = t; } }
-    else if (n.estado === 'fija') { const q = orientacion(n.c, t), W = velGiro(n.c); n.r = Q.gira(q, n.fijo.p); n.v = V.cruz(W, n.r); n.q = Q.por(q, n.fijo.q); }
+    else if (n.estado === 'fija') { const q = orientacion(n.c, t), W = velGiro(n.c); n.r = Q.gira(q, n.fijo.p); n.v = V.cruz(W, n.r); n.q = Q.por(q, n.fijo.q); if (n.fijo.t != null) { const t0 = n.fijo.t, u = V.norma(n.r), a = mece(t), b = mece(t0), x = V.norma(V.cruz(n.c.ejeY || [0, 1, 0], u)), z = V.cruz(x, u); V.agrega(n.r, u, ola(t) - ola(t0)); n.q = Q.norma(Q.por(Q.por(Q.eje(x, a[0] - b[0]), Q.eje(z, a[1] - b[1])), n.q)); } }
     return n;
   }
   fija(n) { const q = orientacion(n.c, this.t); n.fijo = { p: Q.desgira(q, n.r), q: Q.por(Q.inv(q), n.q) }; n.estado = 'fija'; n.w = [0, 0, 0]; }
@@ -134,7 +136,7 @@ export class Mundo {
       }
       if (t.rejilla) { if (p.des < .1) continue; const S = t.rejilla.S * p.des, s = Math.hypot(ux, uy, uz), q = .5 * rho * s; const kx = limita(-(tau[2] / Math.max(av[2], 1)) * Math.sign(a[1]) || 0, -1, 1), kz = limita((tau[0] / Math.max(av[0], 1)) * Math.sign(a[1]) || 0, -1, 1); p.giro = kx * .3; F([-ux * q * S * 2.2 + kx * q * s * S * .5, -uy * q * S * .55, -uz * q * S * 2.2 + kz * q * s * S * .5], a); continue; }
       if (t.para && p.des > 0) { // paracaídas: tira hacia atrás
-        const s = Math.hypot(ux, uy, uz), cda = t.para.cda * p.esc * p.esc * (p.des < 1 ? .035 * Math.min(1, p.des * 2.5) : .035 + .965 * p.desQ), f = Math.min(.5 * rho * s * cda, n.masa * .8 / h, n.masa * 42 / Math.max(s, 1) / n.paras.length); p.tens = f * s; F([-ux * f, -uy * f, -uz * f], [a[0], a[1] + .6, a[2]]); }
+        const s = Math.hypot(ux, uy, uz), cda = t.para.cda * p.esc * p.esc * (p.des < 1 ? .035 * Math.min(1, p.des * 2.5) : .035 + .965 * p.desQ), f = Math.min(.5 * rho * s * cda, n.masa * .8 / h, n.masa * 42 / Math.max(s, 1) / n.paras.length); p.tens = f * s; F([-ux * f, -uy * f, -uz * f], [a[0], a[1] + (p.como === 'lad' ? limita((n.y1 - n.com[1] - a[1]) * .8, .6, 4) : .6), a[2]]); } /* las cuerdas de los laterales se juntan más arriba: si no, la cabina colgaría de cabeza */
       if (p.como === 'lad' && t.lado) { const s = Math.hypot(ux, uy, uz); let cda = .5 * p.d * p.l; if (t.panel) cda += t.panel.S * p.des * .9; if (t.pata) cda += p.des * t.pata.largo * .25; const f = .5 * rho * s * cda; F([-ux * f, -uy * f, -uz * f], a); if (t.panel && p.des > .3 && qd > 900 && !this.trampas.dano) this.rompe(n, p, 'viento'); continue; }
       // cuerpos alargados: resistencia de frente, sustentación de la punta y arrastre de costado
       const un = ux * e[0] + uy * e[1] + uz * e[2], lx = ux - un * e[0], ly = uy - un * e[1], lz = uz - un * e[2], ul = Math.hypot(lx, ly, lz), L = p.l, aa = Math.abs(un); let Ar = p.Aarr, Ab = p.Aaba, D = Math.max(p.d, p.dt), Lh = L; const co = Math.PI / 4 * (p.d * p.d - p.dt * p.dt); let cf = cdDe(p), yF = L / 2;
@@ -173,15 +175,15 @@ export class Mundo {
     for (const p of n.partes) {
       const L = this.puntos(p), pr = p.p, base = [pr[0] - n.com[0], pr[1] - n.com[1], pr[2] - n.com[2]]; const cf = V.mas(f0, Q.gira(qr, base)), rc = V.largo(cf); if (rc - c.r - h0 > Math.max(p.l, p.d) + (p.t.pata ? p.t.pata.largo : 0) + 5 + Math.abs(sob) * .3) continue;
       if (ag && h0 <= .5) { // flota: empuje hacia arriba según lo hundido
-        const pro = c.r - rc + Math.min(p.d, p.l) * .5, al = Math.max(.3, Math.min(p.d, p.l)), s = limita(pro / al, 0, 1); if (s > 0) { const vol = p.t.lado ? .02 : Math.PI / 4 * p.d * p.d * p.l * (p.t.motor && !p.t.sol ? .15 : .85), up = V.por(n.r, 1 / R), a = Q.gira(n.q, base), vp = V.mas(n.v, V.cruz(Q.gira(n.q, w), a)), vr = V.menos(vp, V.cruz(W, V.mas(n.r, a))), sv = V.largo(vr); if (sv > p.t.tol * 1.9 * kT && s < .9 && !this.trampas.dano) { puntos.push([p, sv]); }
-          const g = c.g, B = 1025 * vol * s * g, D = Math.min(.5 * 1025 * sv * Math.max(p.d * p.l, .3) * .7 * s, mT * .5 / h / Math.max(1, n.partes.length * .25)), f = [up[0] * B - vr[0] * D, up[1] * B - vr[1] * D, up[2] * B - vr[2] * D]; V.agrega(F, f); const fl = Q.desgira(n.q, f), tl = V.cruz(base, fl); V.agrega(Ml, tl); const am = Math.min(n.I[0], n.I[2]) * .15; Ml[0] -= w[0] * am; Ml[1] -= w[1] * n.I[1] * .15; Ml[2] -= w[2] * am; aguaT += s; } continue;
+        const pro = c.r + ola(this.t) - rc + Math.min(p.d, p.l) * .5, al = Math.max(.3, Math.min(p.d, p.l)), s = limita(pro / al, 0, 1), dt = p.dt || p.d; if (s > 0) { if (p.t.forma === 'capsula') V.agrega(base, p.e, p.l * .4); /* la cabina flota derecha, con el escudo abajo */ const vol = p.t.lado ? .02 : Math.PI / 12 * (p.d * p.d + p.d * dt + dt * dt) * p.l * (p.t.motor && !p.t.sol ? .15 : .9), up = V.por(n.r, 1 / R), a = Q.gira(n.q, base), vp = V.mas(n.v, V.cruz(Q.gira(n.q, w), a)), vr = V.menos(vp, V.cruz(W, V.mas(n.r, a))), sv = V.largo(vr); if (sv > p.t.tol * 1.9 * kT && s < .9 && !this.trampas.dano) { puntos.push([p, sv]); }
+          const g = c.g, B = 1025 * vol * s * g, D = Math.min(.5 * 1025 * sv * Math.max(p.d * p.l, .3) * .7 * s, mT * .5 / h / Math.max(1, n.partes.length * .25)), f = [up[0] * B - vr[0] * D, up[1] * B - vr[1] * D, up[2] * B - vr[2] * D]; V.agrega(F, f); const fl = Q.desgira(n.q, f), tl = V.cruz(base, fl); V.agrega(Ml, tl); const am = Math.min(n.I[0], n.I[2]) * .9 * s; Ml[0] -= w[0] * am; Ml[1] -= w[1] * n.I[1] * .5 * s; Ml[2] -= w[2] * am; aguaT += s; } continue;
       }
       for (const k of L) {
         const q = Q.gira(p.q, k), a = [base[0] + q[0], base[1] + q[1], base[2] + q[2]], pf = V.mas(f0, Q.gira(qr, a)), rp = V.largo(pf), u = [pf[0] / rp, pf[1] / rp, pf[2] / rp], hs = this.altura(c, u), pen = c.r + hs - rp; if (pen <= 0) continue; puntos.push([p, 0, k, a, u, pen]); N++;
       }
     }
-    if (aguaT) { n.toca = 1; n.agua = true; const v = V.largo(V.menos(n.v, V.cruz(W, n.r))); if (v < .8 && V.largo(w) < .1) { n.quieta = (n.quieta || 0) + h; if (n.quieta > 3) this.posa(n, true); } else n.quieta = 0; for (const [p, s] of puntos) if (s && n.partes.includes(p)) { this.rompe(n, p, 'golpe', s); break; } return F; }
-    n.agua = false; if (!N) { n.quieta = 0; if (n.ancla && this.t - n.ancla < 5 && !this.quiereMoverse(n)) V.agrega(F, Q.gira(qc, u0), -mT * .12); return F; } n.toca = N; const nor = this.normal(c, u0), nw = Q.gira(qc, nor), wI = Q.gira(n.q, w), g = c.g, kk = mT * Math.max(g, 1.2), M = Math.max(1, Math.min(N, 6)); let vmax = 0;
+    if (aguaT) { n.toca = 1; n.agua = true; const v = V.largo(V.menos(n.v, V.cruz(W, n.r))); if (!(n.mojada > this.t - 6)) this.emite('chapuzon', { nave: n, v }); n.mojada = this.t; this.sueltaParas(n); if (v < .8 && V.largo(w) < .16) { n.quieta = (n.quieta || 0) + h; if (n.quieta > 3) this.posa(n, true); } else n.quieta = 0; for (const [p, s] of puntos) if (s && n.partes.includes(p)) { this.rompe(n, p, 'golpe', s); break; } return F; }
+    n.agua = false; if (!N) { n.quieta = 0; if (n.ancla && this.t - n.ancla < 5 && !this.quiereMoverse(n)) V.agrega(F, Q.gira(qc, u0), -mT * .12); return F; } n.toca = N; this.sueltaParas(n); const nor = this.normal(c, u0), nw = Q.gira(qc, nor), wI = Q.gira(n.q, w), g = c.g, kk = mT * Math.max(g, 1.2), M = Math.max(1, Math.min(N, 6)); let vmax = 0;
     for (const [p, , k, a, u, pen] of puntos) {
       const aw = Q.gira(n.q, a), vp = V.menos(V.mas(n.v, V.cruz(wI, aw)), V.cruz(W, V.mas(n.r, aw))), vn = V.punto(vp, nw), pata = k[3] === 1, rueda = k[3] === 2; vmax = Math.max(vmax, -vn);
       const tol = p.t.tol * kT * (pata ? 1.15 : 1); if (-vn > tol && !this.trampas.dano) { if (!peor || -vn / tol > peor[1]) peor = [p, -vn / tol, -vn]; }
@@ -203,7 +205,7 @@ export class Mundo {
   }
   bajoDe(n) { const k = n.trenOn ? 1 : 0; if (n._ybk === k && n._ybn === n.partes.length) return n._yb; let y = Infinity; for (const p of n.partes) { const d = p.des; if (p.t.pata) { p.des = k; p._pt = null; } for (const q of this.puntos(p)) y = Math.min(y, p.p[1] + Q.gira(p.q, q)[1]); if (p.t.pata) { p.des = d; p._pt = null; } } n._ybk = k; n._ybn = n.partes.length; return n._yb = y; } // punto más bajo de la nave con las patas como están
   normal(c, u) { const k = c.r > 1e5 ? 2 / c.r : .5 / c.r * Math.max(1, c.r / 2e3), a = Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0], x = V.norma(V.cruz(a, u)), z = V.cruz(u, x), h = (s, t) => this.altura(c, V.norma([u[0] + (x[0] * s + z[0] * t) * k, u[1] + (x[1] * s + z[1] * t) * k, u[2] + (x[2] * s + z[2] * t) * k])), e = 2 * k * c.r, dx = (h(1, 0) - h(-1, 0)) / e, dz = (h(0, 1) - h(0, -1)) / e; return V.norma([u[0] - x[0] * dx - z[0] * dz, u[1] - x[1] * dx - z[1] * dz, u[2] - x[2] * dx - z[2] * dz]); }
-  posa(n, agua) { this.fija(n); n.quieta = 0; n.enAgua = agua; const [la, lo] = aLatLon(n.fijo.p); if (!n.posadaEn || n.posadaEn.c !== n.c.id || this.t - (n.posadaEn.t || 0) > 20) { n.posadaEn = { c: n.c.id, la, lo, t: this.t, agua }; this.emite('posada', { nave: n, c: n.c, la, lo, agua }); } }
+  posa(n, agua) { this.fija(n); n.quieta = 0; n.enAgua = agua; if (agua) n.fijo.t = this.t; const [la, lo] = aLatLon(n.fijo.p); if (!n.posadaEn || n.posadaEn.c !== n.c.id || this.t - (n.posadaEn.t || 0) > 20) { n.posadaEn = { c: n.c.id, la, lo, t: this.t, agua }; this.emite('posada', { nave: n, c: n.c, la, lo, agua }); } }
   aplasta(n) { this.explota(n, [0, 0, 0], 8, n.v); this.emite('perdida', { nave: n, por: 'presion' }); this.quita(n); }
 
   // ── roturas ──
@@ -227,7 +229,8 @@ export class Mundo {
     if (n.estado === 'riel') { this.sincroniza(n); this.aVuelo(n); } if (n.estado === 'fija') this.suelta(n); const lado = !!p.t.seph, dir = lado ? Q.gira(n.q, p.x) : V.por(Q.gira(n.q, p.e), p.como === 'arr' ? 1 : -1), pos = Q.gira(n.q, V.menos(p.p, n.com)), o = corta(n, p.i); if (!o) return null; const m1 = n.masa, m2 = o.masa, dv = lado ? 3.2 : 1.6; V.agrega(o.v, dir, dv * m1 / (m1 + m2)); V.agrega(n.v, dir, -dv * m2 / (m1 + m2)); if (lado) { o.w = V.mas(o.w, Q.desgira(o.q, V.por(V.cruz(Q.gira(n.q, [0, 1, 0]), dir), -.10))); } o.vida = 0; o.resto = !o.mandos.length; o.motores.forEach(m => { if (!m.t.sol) m.act = false; }); this.mete(o); this.emite('separa', { nave: n, otra: o, r: V.mas(n.r, pos), v: n.v.slice(), dir, d: p.d, lado }); return o;
   }
   sueltaCofia(n, p) { p.cofia = false; const M = TAU * p.cof.r * p.cof.h * 9; p.m -= M; n.perfil(); n._pesa = true; this.emite('cofia', { nave: n, p, cof: p.cof }); }
-  abrePara(n, p) { if (p.des > 0) return; const a = aire(n.c, V.largo(n.r) - n.c.r); if (a.d < 1e-5) { this.emite('aviso', { txt: 'Sin aire el paracaídas no se infla. Se abrirá solo cuando haya atmósfera.' }); } p.des = .001; p.arma = true; }
+  abrePara(n, p) { if (p.des > 0 || p.usado) return; const a = aire(n.c, V.largo(n.r) - n.c.r); if (a.d < 1e-5) { this.emite('aviso', { txt: 'Sin aire el paracaídas no se infla. Se abrirá solo cuando haya atmósfera.' }); } p.des = .001; p.arma = true; }
+  sueltaParas(n) { for (const p of n.paras) if (p.des > .05) { this.emite('paraSuelta', { nave: n, p, des: p.des, desQ: p.desQ }); p.des = p.desQ = 0; p.arma = false; p.usado = true; } } // al tocar el suelo o el agua se corta y la tela cae a un lado
   tren(n, v = !n.trenOn) { n.trenOn = v; n.patas.forEach(p => { p.obj = v ? 1 : 0; }); if (n.patas.length) this.emite('patas', { nave: n, v }); }
   paneles(n, v) { n.panelOn = v ?? !n.panelOn; n.paneles.forEach(p => { p.obj = n.panelOn ? 1 : 0; }); if (n.paneles.length) this.emite('paneles', { nave: n, v: n.panelOn }); }
 
@@ -236,7 +239,7 @@ export class Mundo {
     const dt = Math.min(h, 60); for (const p of n.patas) if (p.obj != null && p.des !== p.obj) p.des = limita(p.des + Math.sign(p.obj - p.des) * dt / 1.8, 0, 1); for (const p of n.paneles) if (p.obj != null && p.des !== p.obj) p.des = limita(p.des + Math.sign(p.obj - p.des) * dt / 4, 0, 1); for (const p of n.aletas) if (p.t.rejilla && p.obj != null) p.des = limita(p.des + Math.sign(p.obj - p.des) * dt / 1.2, 0, 1);
     for (const p of n.paras) if (p.arma) { const A = n.aire || aire(n.c, V.largo(n.r) - n.c.r); if (n.estado === 'vuelo' && A.d > 1e-4) { const q = n.qd || 0, sob = n.sobre != null && V.largo(n.r) - n.c.r < 24000 ? n.sobre : V.largo(n.r) - n.c.r; if (p.des < .02 && sob > 1500 && (q > 2e4 || V.largo(n.v) > 450 + V.largo(V.cruz(velGiro(n.c), n.r)))) continue; /* armado: espera a que no sea peligroso */ if (p.des < .4) { p.des = Math.min(.4, p.des + dt / 1.5); if (p.des >= .4 && !p.av) { p.av = 1; this.emite('para', { nave: n, p, k: 1 }); } } if (this.dif.calor && q > 42000 && p.des > .1 && !this.trampas.dano) { this.emite('aviso', { txt: '¡El paracaídas se rompió! Ibas demasiado rápido.' }); this.rompe(n, p, 'viento'); return; } if (p.des >= .4 && p.des < 1 && sob < 1800 && q < 9000) { p.des = 1; this.emite('para', { nave: n, p, k: 2 }); } if (p.des >= 1) p.desQ = Math.min(1, p.desQ + dt / 2.6); } if (n.estado === 'fija' && p.des > 0) { p.des = 0; p.desQ = 0; p.arma = false; p.usado = true; } }
     // energía en kJ
-    let g = 0; for (const p of n.partes) { if (p.t.rtg) g += p.t.rtg; if (p.t.panel && p.des > .9) { const s = posAbs(n.c, this.t), S = V.mas(s, n.r), d = V.largo(S), f = Math.pow(1.496e11 / d, 2); if (n._som == null || (n._sk = (n._sk || 0) + 1) % 30 === 0) n._som = this.sombra(n); g += p.t.panel.S * .3 * f * n._som * .8; } } if (n.mandos.length) g -= .006 + n.mandos.length * .004; n.gen = g; n.ener = limita(n.ener + g * h, 0, n.enerMax);
+    let g = 0; for (const p of n.partes) { if (p.t.rtg) g += p.t.rtg; if (p.t.panel && p.des > .9) { const s = posAbs(n.c, this.t), S = V.mas(s, n.r), d = V.largo(S), f = Math.pow(1.496e11 / d, 2); if (n._som == null || (n._sk = (n._sk || 0) + 1) % 30 === 0) n._som = this.sombra(n); g += p.t.panel.S * .3 * f * n._som * .8; } } if (n.mandos.length) g -= .006 + n.mandos.length * .004; n.gen = g; n.ener = n.t0 == null && n.estado === 'fija' && n.c.id === 'tierra' ? n.enerMax : limita(n.ener + g * h, 0, n.enerMax); // en la plataforma la corriente viene de la torre
     const H = V.largo(n.r) - n.c.r; if (H > n.max.h) n.max.h = H;
   }
   sombra(n) { const s = V.por(V.norma(V.mas(posAbs(n.c, this.t), n.r)), -1), b = V.punto(n.r, s); if (b > 0) return 1; const d2 = V.largo2(n.r) - b * b; return d2 > n.c.r * n.c.r ? 1 : 0; }

@@ -41,6 +41,6 @@ export class Nubes {
   }
   tam(w, h) { if (this.w === w && this.h === h) return; const mo = this.mo; if (this.c) { mo.borra(this.c); mo.borra(this.d); mo.borraMarco(this.f); } this.w = w; this.h = h; this.c = mo.tex({ w, h, f: 'rgba16f' }); this.d = mo.tex({ w, h, f: 'r16f' }); this.f = mo.marco([this.c, this.d]); }
   un(est, aire, R) { const lu = est.luz || {}; return { uDif: lu.uDif || [0, 1, 0], uDifE: lu.uDifE || [0, 0, 0], ...est.u, ...aire.un, uAng: .0047, uCenK: V.por(est.E.r, -.001), uSol: est.S, uSolE: est.solE, uNubR: R, tNub: this.cubo, tVol: this.vol, uT: (est.E.t % 86400), uClima: this.clima, uBaseN: this.base || [0, 1, 0] }; }
-  capa(est, aire, R, A, FB, lejos, mez) { const mo = this.mo; mo.est({}); mo.en(FB); mo.usa(this.pC, { ...this.un(est, aire, R), tEsc: A, uLejos: lejos ? 1 : 0, uMez: mez }); mo.llena(); }
-  volumen(est, aire, R, n, mez) { const mo = this.mo; mo.est({}); mo.en(this.f); mo.usa(this.pV, { ...this.un(est, aire, R), uN: n, uSem: 0, uMez: mez, uAlz: est.E.alza || 0 }); mo.llena(); return this; }
+  capa(est, aire, R, A, FB, lejos, mez) { const mo = this.mo; mo.est({}); mo.en(FB); mo.usa(this.pC, { ...this.un(est, aire, R), tEsc: A, uLejos: lejos ? 1 : 0, uMez: mez }); mo.llena(); if (this.pC.mudo) this.lista = false; }
+  volumen(est, aire, R, n, mez) { const mo = this.mo; mo.est({}); mo.en(this.f); mo.usa(this.pV, { ...this.un(est, aire, R), uN: n, uSem: 0, uMez: mez, uAlz: est.E.alza || 0 }); mo.llena(); if (this.pV.mudo) { this.lista = false; return null; } return this; }
 }

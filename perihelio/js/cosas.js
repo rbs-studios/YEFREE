@@ -16,10 +16,10 @@ export class Cosas {
   dibuja(est, VP, cerca) {
     const E = est.E, c = E.c, t = E.t, cam = E.r; if (!cerca) return; const H = this.men.hielo(c, cam, t), L = this.men.piedras(c, cam, t).concat(H, this.esquirlas(c, cam)); this.men.nHielo = H.length; if (L.length) this.men.dibujaRocas(est, VP, L); const B = this.astro.cerca(c, cam, t); if (B.length) { const F = this.astro.tela(), N = this.J.naves3d; N.sueltos(est, VP, B.map(b => ({ m: F.palo, M: b.M }))); N.sueltos(est, VP, B.map(b => ({ m: F.tela, M: b.M })), { letrero: [1, 1.3, .075, .42], tinta: [.93, .9, .82, 1] }); }
   }
-  suelo(est, VP) { this.piedras.dibuja(est, VP); } // antes que las naves, para que las huellas y sombras queden debajo
+  suelo(est, VP) { this.piedras.dibuja(est, VP); this.J.efectos.espuma(est, VP, this.J.vuelo.aLaVista || []); } // antes que las naves, para que las huellas y sombras queden debajo
   brillos(est) { this.men.brilla(est); }
   // ── caminata ──
-  puedeSalir(n) { return n && (n.astro || (n.trip - (n.fuera || 0) > 0 && !(n.emp > 0) && (n.estado === 'fija' || !(n.c.atm && V.largo(n.r) - n.c.r < n.c.atm.alto)) && !this.astro.puede(n))); }
+  puedeSalir(n) { return n && (n.astro || (n.trip - (n.fuera || 0) > 0 && !(n.emp > 0) && !(n.estado === 'fija' && n.enAgua) && (n.estado === 'fija' || !(n.c.atm && V.largo(n.r) - n.c.r < n.c.atm.alto)) && !this.astro.puede(n))); }
   eva(n) { if (n.astro) return this.astro.entra(n); return !!this.astro.sale(n); }
   // ── puertos ──
   unida(n) { return n && !n.astro && n.puertos.length && uniones(n).length > 0; }
