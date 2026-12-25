@@ -24,13 +24,13 @@ export class Partida {
 
   // ───────── avanzar ─────────
   avanza(dt) {
-    if (this.acabo) this.tFin += dt;
+    if (this.acabo) { this.tFin += dt; this.aterriza(dt); }
     // el reloj se acerca de a poco al de quien dirige
     if (Math.abs(this.err) > 0.6) { this.T += this.err; this.err = 0; } else if (this.err) { const k = lim(this.err, -dt * 0.06, dt * 0.06); this.err -= k; dt = Math.max(0, dt + k); }
     this.acu += Math.min(dt, 2.5); let n = 0;
     while (this.acu >= PASO && n < 150) { this.acu -= PASO; n++; this.tic(); }
     if (this.T > T_CIMA - 1.5 && !this.avisoCima) { this.avisoCima = true; this.X.suceso({ t: 'cima' }); }
-    this.lejos(); this.tFoto += dt; if (this.tFoto >= CADA && this.X.fotos) { this.tFoto %= CADA; const b = this.foto(); if (b) this.X.fotos(b); }
+    if (!this.acabo) this.lejos(); this.tFoto += dt; if (this.tFoto >= CADA && this.X.fotos) { this.tFoto %= CADA; const b = this.foto(); if (b) this.X.fotos(b); }
     if (this.jefe && !this.acabo) this.revisaFin();
   }
   tic() {
@@ -77,6 +77,12 @@ export class Partida {
   }
   orden() { return this.jug.slice().sort((a, b) => (b.vivo - a.vivo) || b.tCae - a.tCae || b.maxY - a.maxY).map(j => j.i); }
   termina(orden) { if (this.acabo) return; this.acabo = orden; this.tFin = 0; this.X.fin(orden); }
+
+  /** la torre queda quieta y quien ganó termina de caer sobre lo que tenga debajo; si no hay nada, lo sostiene un globo */
+  aterriza(dt) {
+    const j = this.jug[this.acabo[0]]; if (!j || !j.vivo) return; j.vx = j.vz = 0; j.mareo = j.empujando = false; if (!j.aire) return;
+    const p = this.N.suelo(j.x, j.z, j.y - 14, j.y + 0.6, this.T, 0.3); if (!p) { j.globo = true; return; } const y = this.N.altura(p, this.T); j.vy = Math.min(0, j.vy) - 25 * dt; j.y = Math.max(y, j.y + j.vy * dt); if (j.y <= y) { j.vy = 0; j.aire = j.globo = false; }
+  }
 
   // ───────── red: fotos de posición ─────────
   /** 7 bytes de encabezado y 14 por robot. Encima de algo que se mueve se manda el lugar en reposo, para que nadie se vea flotando */
