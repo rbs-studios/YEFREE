@@ -2556,6 +2556,19 @@
             body.innerHTML = `<ul class="space-y-1.5">` + notes.map(n => `<li class="text-white text-sm font-semibold bg-[#002244] rounded-xl p-2">${n}</li>`).join('') + `</ul>`;
             document.getElementById('whatsnew-modal').classList.remove('hidden');
         }
+        // ---- Entrada desde welcome/ : esa página ya inició sesión y deja la llave (nunca la contraseña) para que el juego siga con su entrada normal ----
+        function welcomeResume() {
+            if (!/[?&]welcome=1/.test(location.search)) return;
+            let w = null; try { w = JSON.parse(sessionStorage.getItem('yefree_welcome') || 'null'); sessionStorage.removeItem('yefree_welcome'); } catch (e) { }
+            try { history.replaceState(null, '', location.pathname); } catch (e) { }
+            if (!w || !w.raw || !w.sess || Date.now() - w.t > 120000 || currentUserKey || !cloudOn() || cust.norm(w.raw.split('@')[0]) === cust.OWNER_NORM) return;
+            skipIntroVideo();
+            const user = document.getElementById('auth-email'), pass = document.getElementById('auth-password'), real = cAuth;
+            user.value = w.raw; pass.value = '-'; // la entrada exige algo escrito; no se envía a ningún lado
+            cAuth = async () => ({ ok: true, s: w.sess });
+            handleLogin().finally(() => { cAuth = real; pass.value = ''; });
+        }
+        window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
 </body>

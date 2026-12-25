@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crea tu cuenta · YEFREE</title>
+<meta name="description" content="Crea tu cuenta de YEFREE o entra con la que ya tienes.">
+<meta name="theme-color" content="#8fd3f7">
+<script src="../analitica.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--cielo:#8fd3f7;--nieve:#eef8ff;--sombra:#c9e6f7;--tinta:#003366;--suave:#34597d;--sol:#ffcc00;--madera:#663300;--error:#b3261e}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;background:var(--cielo);color:var(--tinta);font:400 17px/1.45 Outfit,system-ui,sans-serif;overflow-x:hidden}
+.mundo{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1fr minmax(0,430px) 1fr;grid-template-rows:1fr auto 1fr;overflow:hidden}
+.nieve{position:absolute;inset:auto 0 0;width:100%;height:42%}
+
+/* El robot con su cartel, igual que se ve en la plaza */
+.robot{position:absolute;right:calc(50% + 235px);bottom:13%;width:340px;display:flex;flex-direction:column;align-items:center}
+.cartel{max-width:100%;padding:2px 16px;border-radius:12px;background:#002244;color:#fff;font:800 24px/1.4 "Baloo 2",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.figura{width:340px;height:340px;background:url(../sprite.png) 0 0/400% 300%;margin-top:-34px}
+.robot.camina{transform:translateX(140vw);transition:transform 1.5s ease-in}
+.robot.camina .figura{background-image:url(../sprite-walk.png);animation:paso .5s steps(1) infinite}
+@keyframes paso{0%{background-position:0 50%}25%{background-position:33.333% 50%}50%{background-position:66.667% 50%}75%{background-position:100% 50%}}
+
+main{position:relative;grid-area:2/2;margin:24px 0;padding:30px 32px 26px;background:#fff;border:4px solid var(--tinta);border-radius:28px;box-shadow:0 10px 0 var(--tinta)}
+h1{font:800 36px/1.05 "Baloo 2",system-ui,sans-serif;letter-spacing:-.01em}
+.intro{margin-top:6px;color:var(--suave)}
+form{margin-top:20px;display:grid;gap:16px}
+label{display:block;font-weight:600;margin-bottom:5px}
+input{width:100%;height:50px;padding:0 14px;font:600 18px Outfit,system-ui,sans-serif;color:var(--tinta);background:var(--nieve);border:2px solid #7ba7c9;border-radius:12px}
+input[aria-invalid=true]{border-color:var(--error)}
+:focus-visible{outline:3px solid #0055a5;outline-offset:2px}
+.clave{position:relative}.clave input{padding-right:92px}
+.ver{position:absolute;right:5px;top:5px;height:40px;padding:0 12px;border-radius:8px}
+.nota{margin-top:5px;font-size:15px;color:var(--suave)}
+.fallo{margin-top:5px;font-size:15px;font-weight:600;color:var(--error)}
+button{font:600 16px Outfit,system-ui,sans-serif;color:#0055a5;background:none;border:0;cursor:pointer}
+.entrar{height:56px;border-radius:16px;font:800 21px "Baloo 2",system-ui,sans-serif;color:#442200;background:var(--sol);border:3px solid var(--madera);box-shadow:0 5px 0 var(--madera)}
+.entrar:active{transform:translateY(4px);box-shadow:0 1px 0 var(--madera)}
+.entrar:disabled{cursor:wait;filter:saturate(.5)}
+.otras{margin-top:20px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between}
+.otras button,.otras a{min-height:44px;padding:0;display:inline-flex;align-items:center;font-size:16px;font-weight:600;color:#0055a5;text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:1090px){
+  .mundo{display:block;padding:0 16px 32px}
+  .nieve{height:72%}
+  .robot{position:relative;right:auto;bottom:auto;width:100%;padding-top:16px}
+  .cartel{font-size:20px}
+  .figura{width:190px;height:190px;margin-top:-18px}
+  main{max-width:430px;margin:-8px auto 0;padding:22px 20px 16px}
+  h1{font-size:31px}
+}
+@media (prefers-reduced-motion:reduce){.robot.camina{transform:none;transition:none}.robot.camina .figura{animation:none;background-image:url(../sprite.png)}}
+</style>
+</head>
+<body>
+<div class="mundo">
+  <svg class="nieve" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#c9e6f7" d="M0 90C180 10 360 20 560 80s420 60 640-30v260H0z"/><path fill="#eef8ff" d="M0 170c220-60 420-40 640 0s380 30 560-20v250H0z"/></svg>
+  <div class="robot" id="robot" aria-hidden="true"><div class="cartel" id="cartel">Tu nombre</div><div class="figura"></div></div>
+  <main>
+    <h1 id="titulo">Crea tu cuenta de YEFREE</h1>
+    <p class="intro" id="intro">Tus monedas y objetos te siguen a cualquier dispositivo.</p>
+    <form id="f" novalidate>
+      <div>
+        <label for="u" id="u-l">Nombre de jugador</label>
+        <input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="u-n u-e">
+        <p class="nota" id="u-n">Todos lo verán. No uses tu nombre real.</p>
+        <p class="fallo" id="u-e" role="alert" hidden></p>
+      </div>
+      <div>
+        <label for="p">Contraseña</label>
+        <div class="clave"><input id="p" name="password" type="password" autocomplete="new-password" aria-describedby="p-n p-e"><button class="ver" id="ver" type="button" aria-pressed="false">Mostrar</button></div>
+        <p class="nota" id="p-n">Mínimo 6 caracteres. Guárdala bien: no se puede recuperar.</p>
+        <p class="fallo" id="p-e" role="alert" hidden></p>
+      </div>
+      <p class="fallo" id="g-e" role="alert" hidden></p>
+      <button class="entrar" id="ok">Crear cuenta y jugar</button>
+    </form>
+    <div class="otras"><button type="button" id="cambia">Ya tengo cuenta</button><a href="../index.html">Ir a la entrada del juego</a></div>
+  </main>
+</div>
+<script>
+// Las cuentas son las mismas del juego. Si cambias de proyecto de Supabase, cambia estos datos aquí y en CLOUD (index.html).
+const NUBE = {
+  url: 'https://pcllhvfmqyeiuonubbqh.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA',
+  domain: 'yefree.users'
+};
+const RESERVADO = 'joacoteckx'; // el OWNER entra por el juego, que comprueba su clave
+const $ = id => document.getElementById(id);
+let creando = true, ocupado = false;
+
+// Igual que cEmail en index.html: un jugador sin correo usa uno interno.
+const correo = n => n.includes('@') ? n.toLowerCase() : n.toLowerCase().replace(/[^a-z0-9]/g, '_') + '@' + NUBE.domain;
+
+function pon(id, texto) { $(id + '-e').textContent = texto; $(id + '-e').hidden = !texto; if (id !== 'g') $(id).setAttribute('aria-invalid', String(!!texto)); }
+const limpia = () => ['u', 'p', 'g'].forEach(k => pon(k, ''));
+const cartel = () => { $('cartel').textContent = $('u').value.trim().split('@')[0] || 'Tu nombre'; };
+
+function modo(crear) {
+  creando = crear; limpia();
+  document.title = (crear ? 'Crea tu cuenta' : 'Entra a tu cuenta') + ' · YEFREE';
+  $('titulo').textContent = crear ? 'Crea tu cuenta de YEFREE' : 'Entra a YEFREE';
+  $('intro').textContent = crear ? 'Tus monedas y objetos te siguen a cualquier dispositivo.' : 'Sigue donde lo dejaste.';
+  $('u-l').textContent = crear ? 'Nombre de jugador' : 'Nombre de jugador o correo';
+  $('u-n').hidden = $('p-n').hidden = !crear;
+  $('p').autocomplete = crear ? 'new-password' : 'current-password';
+  $('ok').textContent = crear ? 'Crear cuenta y jugar' : 'Entrar y jugar';
+  $('cambia').textContent = crear ? 'Ya tengo cuenta' : 'Crear una cuenta nueva';
+}
+
+function revisa(n, c) {
+  if (!n) pon('u', 'Escribe tu nombre de jugador.');
+  else if (n.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '') === RESERVADO) pon('u', 'Este nombre está reservado. Su dueño entra desde la entrada del juego.');
+  else if (creando && !/^[A-Za-z0-9_]{3,16}$/.test(n)) pon('u', 'Usa de 3 a 16 letras sin tilde, números o guion bajo (_).');
+  if (!c) pon('p', 'Escribe tu contraseña.');
+  else if (creando && c.length < 6) pon('p', 'Usa al menos 6 caracteres.');
+  const malo = ['u', 'p'].find(k => !$(k + '-e').hidden);
+  if (malo) $(malo).focus();
+  return !malo;
+}
+
+async function pide(ruta, datos) {
+  const r = await fetch(NUBE.url + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: NUBE.key, Authorization: 'Bearer ' + NUBE.key }, body: JSON.stringify(datos), signal: AbortSignal.timeout(15000) });
+  let j = null; try { j = await r.json(); } catch (e) { }
+  return { ok: r.ok && !!(j && j.access_token), estado: r.status, j: j || {} };
+}
+
+function explica(r) {
+  const m = String(r.j.msg || r.j.message || r.j.error_description || '') + ' ' + String(r.j.error_code || '');
+  if (r.estado === 429) return pon('g', 'Hubo demasiados intentos. Espera unos minutos y prueba otra vez.');
+  if (r.estado >= 500) return pon('g', 'Las cuentas no responden ahora. Prueba otra vez en unos minutos.');
+  if (creando && /already|registered|exists/i.test(m)) return pon('u', 'Ese nombre ya tiene cuenta. Elige otro, o toca «Ya tengo cuenta» si es tuyo.');
+  if (creando && /password/i.test(m)) return pon('p', 'Esa contraseña es muy débil. Usa una más larga.');
+  if (!creando && /invalid/i.test(m)) return pon('p', 'El nombre o la contraseña no coinciden.');
+  pon('g', creando ? 'No se pudo crear la cuenta. Prueba desde la entrada del juego.' : 'No se pudo entrar. Prueba desde la entrada del juego.');
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); if (ocupado) return; limpia();
+  const n = $('u').value.trim(), c = $('p').value.trim(); if (!revisa(n, c)) return;
+  ocupado = true; $('ok').disabled = $('cambia').disabled = true; $('ok').textContent = creando ? 'Creando tu cuenta…' : 'Entrando…';
+  let dentro = false;
+  try {
+    const datos = { email: correo(n), password: c };
+    const r = await pide(creando ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', datos);
+    if (!r.ok) { explica(r); return; }
+    const s = r.j;
+    // El juego recoge esto al abrir (welcomeResume en index.html) y lo borra. Nunca incluye la contraseña.
+    sessionStorage.removeItem('yefree_session'); sessionStorage.removeItem('yefree_handoff');
+    sessionStorage.setItem('yefree_welcome', JSON.stringify({ raw: n, t: Date.now(), sess: { at: s.access_token, rt: s.refresh_token, uid: s.user.id, exp: Date.now() + (s.expires_in || 3600) * 1000 - 60000 } }));
+    dentro = true; $('ok').textContent = '¡Vamos!'; $('robot').classList.add('camina');
+    setTimeout(() => { location.href = '../index.html?welcome=1'; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1100);
+  } catch (err) {
+    pon('g', 'No hay conexión. Revisa tu internet y prueba otra vez.');
+  } finally {
+    if (!dentro) { ocupado = false; $('ok').disabled = $('cambia').disabled = false; $('ok').textContent = creando ? 'Crear cuenta y jugar' : 'Entrar y jugar'; }
+  }
+});
+$('cambia').onclick = () => { modo(!creando); $('u').focus(); };
+$('ver').onclick = () => { const ve = $('p').type === 'password'; $('p').type = ve ? 'text' : 'password'; $('ver').textContent = ve ? 'Ocultar' : 'Mostrar'; $('ver').setAttribute('aria-pressed', String(ve)); };
+$('u').addEventListener('input', cartel);
+// Al volver con el botón Atrás, la página puede reaparecer a mitad de la entrada.
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); else cartel(); });
+new Image().src = '../sprite-walk.png';
+</script>
+</body>
+</html>
