@@ -4,6 +4,7 @@
 //  contacto por vértice, vegetación instanciada con viento y detalles a mano.
 // ═══════════════════════════════════════════════════════════════════════
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { compactar, Lote } from './arena-lote.js?v=2026.12.25-e';
 
 export const HALF = 72;            // la isla mide 144 × 144 m
 export const CELL = 4;             // celda de construcción (estilo Fortnite)
@@ -126,8 +127,9 @@ export function crearMundo(THREE, scene, opts) {
   const cliffMat = new THREE.MeshStandardMaterial({ map: rockTex(), color: 0xc8baa4, roughness: 0.95 });
   const cliffG = new THREE.BoxGeometry(HALF * 2, 6, HALF * 2); cliffG.translate(0, -3.02, 0); worldUV(cliffG, 8); const cliff = new THREE.Mesh(cliffG, cliffMat); cliff.receiveShadow = true; scene.add(cliff);
   // labio de pasto y rocas colgando del borde
-  const lipMat = new THREE.MeshStandardMaterial({ color: 0x4fa64e, roughness: 0.9 });
-  for (const [sx, sz, w, d] of [[0, -1, HALF * 2 + 0.6, 0.6], [0, 1, HALF * 2 + 0.6, 0.6], [-1, 0, 0.6, HALF * 2 + 0.6], [1, 0, 0.6, HALF * 2 + 0.6]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, d), lipMat); m.position.set(sx * HALF, -0.22, sz * HALF); m.receiveShadow = true; scene.add(m); }
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0x4fa64e, roughness: 0.9 }), lips = [];
+  for (const [sx, sz, w, d] of [[0, -1, HALF * 2 + 0.6, 0.6], [0, 1, HALF * 2 + 0.6, 0.6], [-1, 0, 0.6, HALF * 2 + 0.6], [1, 0, 0.6, HALF * 2 + 0.6]]) { const g = new THREE.BoxGeometry(w, 0.5, d); g.translate(sx * HALF, -0.22, sz * HALF); lips.push(g); }
+  { const m = new THREE.Mesh(mergeGeometries(lips), lipMat); m.receiveShadow = true; scene.add(m); }
   const under = new THREE.Mesh(new THREE.ConeGeometry(HALF * 1.02, 46, 9, 4), cliffMat); under.rotation.x = Math.PI; under.position.y = -29; under.rotation.y = 0.3;
   { const p = under.geometry.attributes.position, R = mulberry(11); for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > -22 && y < 22) { p.setX(i, p.getX(i) * (0.9 + R() * 0.2)); p.setZ(i, p.getZ(i) * (0.9 + R() * 0.2)); } } under.geometry.computeVertexNormals(); }
   deco.add(under);
@@ -188,13 +190,16 @@ export function crearMundo(THREE, scene, opts) {
   }
   // PLATAFORMAS DE SALTO (te lanzan al cielo con planeador)
   const padMat = new THREE.MeshStandardMaterial({ color: 0x2b3140, roughness: 0.4, metalness: 0.6 }), padGlow = new THREE.MeshStandardMaterial({ color: 0x3dff9a, emissive: 0x3dff9a, emissiveIntensity: 2.2, roughness: 0.4 });
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const x = sx * 24, z = sz * 24; pads.push({ x, z, y: 0 });
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 0.22, 32), padMat); base.position.y = 0.11; base.receiveShadow = true; base.castShadow = true; g.add(base);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.07, 8, 40), padGlow); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.24; g.add(ring);
-    const chev = new THREE.Group(); for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.9 - i * 0.25, 0.05, 6, 3, Math.PI), padGlow); c.rotation.x = -Math.PI / 2; c.position.set(0, 0.25, 0.2 - i * 0.25); chev.add(c); } g.add(chev);
-    scene.add(g); anim.push(t => { ring.scale.setScalar(1 + Math.sin(t * 4 + x) * 0.05); chev.children.forEach((c, i) => { c.position.y = 0.25 + ((t * 0.8 + i / 3) % 1) * 1.4; c.scale.setScalar(1 - ((t * 0.8 + i / 3) % 1) * 0.4); }); });
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pads.push({ x: sx * 24, z: sz * 24, y: 0 });
+  { // las 4 plataformas comparten malla: base, anillo y las 3 flechas que suben
+    const baseG = new THREE.CylinderGeometry(1.9, 2.1, 0.22, 32); baseG.translate(0, 0.11, 0);
+    const base = new Lote(scene, baseG, padMat, 4, { sombra: true, recibe: true }), ring = new Lote(scene, new THREE.TorusGeometry(1.55, 0.07, 8, 40), padGlow, 4), chev = [0, 1, 2].map(i => new Lote(scene, new THREE.TorusGeometry(0.9 - i * 0.25, 0.05, 6, 3, Math.PI), padGlow, 4));
+    const mt = new THREE.Matrix4(), ps = new THREE.Vector3(), qr = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), es = new THREE.Vector3();
+    for (const p of pads) base.poner(mt.makeTranslation(p.x, 0, p.z)); base.listo();
+    anim.push(t => {
+      ring.vaciar(); for (const p of pads) ring.poner(mt.compose(ps.set(p.x, 0.24, p.z), qr, es.setScalar(1 + Math.sin(t * 4 + p.x) * 0.05))); ring.listo();
+      chev.forEach((c, i) => { const k = (t * 0.8 + i / 3) % 1; c.vaciar(); for (const p of pads) c.poner(mt.compose(ps.set(p.x, 0.25 + k * 1.4, p.z + 0.2 - i * 0.25), qr, es.setScalar(1 - k * 0.4))); c.listo(); });
+    });
   }
 
   // ───── vegetación y detalles (con colisión en troncos y rocas grandes) ─────
@@ -271,7 +276,7 @@ export function crearMundo(THREE, scene, opts) {
     const bot = new THREE.Mesh(bg, isleRock); bot.rotation.x = Math.PI; bot.position.y = -s * 0.85 - 0.6; g.add(bot);
     for (let k = 0; k < 2; k++) { const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(s * (0.12 + DR() * 0.1), 0), isleRock); rk.position.set((DR() - 0.5) * s * 1.6, -s * (0.8 + DR() * 1.2), (DR() - 0.5) * s * 1.6); g.add(rk); }
     for (let k = 0; k < 3; k++) { const tx = (DR() - 0.5) * s, tz = (DR() - 0.5) * s, sc = 0.8 + DR(); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.26 * sc, 2 * sc, 6), isleTrunk); tr.position.set(tx, 0.6 + sc, tz); g.add(tr); const t = new THREE.Mesh(leafG, isleLeaf); t.position.set(tx, 1.2 + 2.2 * sc, tz); t.scale.setScalar(sc * 1.1); g.add(t); }
-    g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); deco.add(g); const ph = DR() * 6; anim.push(t => { g.position.y = y + Math.sin(t * 0.3 + ph) * 1.5; });
+    g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); const isla = compactar(g); isla.position.copy(g.position); deco.add(isla); const ph = DR() * 6; anim.push(t => { isla.position.y = y + Math.sin(t * 0.3 + ph) * 1.5; }); // cada isla, una sola malla
   }
   scene.add(deco);
 
