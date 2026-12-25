@@ -4,7 +4,7 @@
 //  contacto por vértice, vegetación instanciada con viento y detalles a mano.
 // ═══════════════════════════════════════════════════════════════════════
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { compactar, Lote } from './arena-lote.js?v=2026.12.25-e';
+import { compactar, Lote } from './arena-lote.js?v=2026.12.25-f';
 
 export const HALF = 72;            // la isla mide 144 × 144 m
 export const CELL = 4;             // celda de construcción (estilo Fortnite)
