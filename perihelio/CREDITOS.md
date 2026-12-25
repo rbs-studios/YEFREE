@@ -51,7 +51,7 @@ Deimos, las lunas de Urano y las formas de Eros y Bennu llegaron a través del p
 
 ## Letras
 
-B612 y B612 Mono (Airbus, ENAC, Intactile Design) y Michroma (Vernon Adams), con licencia SIL Open Font.
+B612 (Airbus, ENAC, Intactile Design) y Michroma (Vernon Adams), con licencia SIL Open Font.
 
 ## Licencia de d3-celestial
 
