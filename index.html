@@ -615,7 +615,7 @@
         let currentUserKey = null;
         let mqttClient = null;
         let playerId = 'player_' + Math.floor(Math.random() * 1000000);
-        let remotePlayers = {};
+        let remotePlayers = Object.create(null); // sin prototipo: las claves llegan por la red (un id "__proto__" no debe tocar nada más)
         let lastMsgTime = {};
 
         let coins = 0;
@@ -1887,8 +1887,8 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.25-a';
-        const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: {}, live: true, lt: 0, busy: false, again: false };
+        const GAME_VERSION = '2026.12.25-c';
+        const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
         const stripTxt = s => String(s == null ? '' : s).replace(/[<>"'&`]/g, '');
@@ -2579,12 +2579,6 @@
                 '🤖 Bots que rellenan la sala hasta 6 combatientes, salas de hasta 12 y opción de entrar a la sala de un amigo.',
                 '🔊 Efectos de sonido nada serios: oof, bruh, trombón triste, gritos y mucho más.'
             ],
-            '2026.12.23-a': [
-                '⚡ Rivals: Caos Total dibuja muchas menos piezas por imagen y se ve igual.',
-                '💬 Escribir W, A, S o D en el chat ya no mueve a tu personaje. Con Esc sales del chat.',
-                '🔑 Si recargas la página sigues en tu cuenta. Al cerrar la pestaña o tocar Salir, se cierra.',
-                '🖥️ "Reducir efectos" ahora también quita la nieve, los focos de la disco, los brillos y las animaciones.'
-            ],
             '2026.12.20-f': [
                 '🤖 Rivals: Caos Total ahora se juega con el robot de YEFREE: tú, tus amigos y los bots son robots con tu color, y en primera persona ves sus brazos sujetando el arma.',
                 '🔫 Cada una de las 167 armas tiene su propio modelo 3D (no hay dos iguales), con pintura según rareza: las míticas brillan.',
@@ -2609,6 +2603,17 @@
                 '☄️ Meteoros en la noche de la Tierra, asteroides con rocas de cerca y un cometa con su cola.',
                 '🛰️ 16 misiones con monedas, desde el primer salto hasta pasar rozando el Sol. ¿No sabes cómo llegar? El copiloto vuela por ti.',
                 '🎵 Música de Joacoteck X, control de misión por radio y un botón para poner tus propias canciones.'
+            ],
+            '2026.12.25-b': [
+                '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.'
+            ],
+            '2026.12.25-c': [
+                '⚡ Rivals: Caos Total dibuja muchas menos piezas por imagen y se ve igual.',
+                '💬 Escribir W, A, S o D en el chat ya no mueve a tu personaje. Con Esc sales del chat.',
+                '🔑 Si recargas la página sigues en tu cuenta. Al cerrar la pestaña o tocar Salir, se cierra.',
+                '🖥️ "Reducir efectos" ahora también quita la nieve, los focos de la disco, los brillos y las animaciones.',
+                '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.',
+                '⚽ También es nuevo en el Mundo 3D: Golazo: Fútbol Ragdoll, con relator en vivo, penales y salas para jugar con amigos.'
             ]
         };
         function whatsnewCheck() {
