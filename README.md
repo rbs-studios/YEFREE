@@ -20,7 +20,7 @@ Estos los usa el juego y no vienen en esta carpeta (respeta mayúsculas y minús
 `analitica.js` mide las visitas de todas las páginas y qué juegos se abren (evento `select_content`). El ID de medición (`G-…`) está en `ANALITICA_ID`, en la primera línea de código del archivo; si lo dejas vacío, no se envía nada. En copias locales tampoco.
 
 ## Aparecer en Google
-`sitemap.xml` lista las páginas que Google debe conocer. Si añades un juego con página propia, ponle `<title>`, `<meta name="description">` y `<link rel="canonical">`, y súmalo a `sitemap.xml`.
+`sitemap.xml` lista las páginas que Google debe conocer. Si añades un juego con página propia, ponle `<title>`, `<meta name="description">` y `<link rel="canonical">`, y súmalo a `sitemap.xml`. No borres `googlebe35ca51266505da.html` ni la etiqueta `google-site-verification` de `index.html`: con ellos Google comprueba que el sitio es tuyo.
 
 ## Publicar en GitHub Pages
 Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
