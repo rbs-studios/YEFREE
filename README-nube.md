@@ -433,6 +433,36 @@ Carreras de hasta 8 karts dentro del Mundo 3D. Súbelo junto con el resto: `kart
 
 ---
 
+## 🗼 Torre de Robots — el último en pie (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Supervivencia**). Hasta 12 robots suben juntos por una torre hecha de cabezas de robot que se derrumba desde abajo. Gana el último en pie.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `torre.html`, `torre.js`, los 6 archivos que empiezan con `torre-` y terminan en `.js`, y `torre-mini.jpg` (la imagen de la tarjeta).
+- Usa archivos que ya estaban: `robot-lite.glb`, `arena-robot.js`, `arena-lote.js`, `PhsychoDumb.mp3` y `PixelatedMorning.mp3`.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Torre de Robots**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🗼 Torre de Robots**.
+
+**Cómo es una torre**
+- Tiene 10 pisos y una corona. Cada torre es distinta: escalones, baldosas que se rompen, plataformas móviles, hielo, cintas, resortes, postes, martillos y ventiladores.
+- Lo que tiembla en rojo está por caer. Quien toca el polvo queda fuera, pero un dron rescata a cada robot una vez por torre.
+- En la corona las baldosas se rompen al pisarlas, hasta que queda uno.
+- Objetos: 🚀 cohete, 🛡️ escudo, 💥 onda que empuja a todos y 🎈 globo para caer despacio.
+- Se juega contra bots o en línea, con código, enlace o *Partida rápida*. Los bots ocupan los lugares libres. Si se va quien creó la sala, la torre sigue.
+
+**Controles**: WASD o flechas para moverse, Espacio salta, E o clic empuja, Q o clic derecho usa el objeto, arrastrar mueve la cámara. En el celular aparecen palanca y botones. También funciona con mando.
+
+**Monedas**: 30 por ganar, 20 por quedar segundo, 14 por quedar tercero y 6 por los demás puestos, más 1,5 por piso y 3 por cada rival que tires (hasta 4). Con menos de 4 robots se paga el 60 %. Sin rivales paga hasta 12. El tope es 60 por torre y cuenta para el límite diario del Mundo 3D.
+
+**Limitaciones honestas**
+- Igual que Rivals y Golazo, usa una red pública sin contraseña y no hay un servidor que vigile: alguien que sepa programar podría hacer trampa. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- Con mala conexión, un empujón puede llegar un instante tarde.
+
+---
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).
