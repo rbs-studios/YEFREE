@@ -412,3 +412,24 @@ Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que 
 - 🔥 **Racha diaria**: al entrar cada día ganas más monedas si vienes seguido (hasta 60 🪙 al 7º día). Se guarda en tu cuenta, así que viaja entre dispositivos igual que tus monedas.
 - ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos (quita la nieve, los focos de la disco, los brillos, las animaciones y el confeti; Rivals usa gráficos *Baja* si no elegiste otros).
 - 🔑 **Recargar sin volver a entrar**: la sesión se recuerda solo en esa pestaña. Se borra al cerrarla o al tocar *Salir*, y la contraseña nunca se guarda.
+
+---
+
+## 🕵️ El Impostor de la Pizzería (nuevo)
+
+Juego 3D de 4 a 8 cocineros, dentro del Mundo 3D. Todos preparan pizzas y uno las sabotea. Se juega en línea o contra bots. La Pizzería YEFREE de siempre no cambia.
+
+**Archivos que hay que subir** (no hace falta crear nada en Supabase)
+- `impostor.html`, `impostor.css`, `impostor.js` y los que empiezan con `impostor-` (`mapa`, `logica`, `bots`, `escena`, `red`, `sonido`), más `impostor-mini.jpg`, la imagen de la tarjeta.
+- Usa además archivos que ya estaban: el robot de Rivals y tres canciones de Joacoteck X.
+
+**Cómo se gana**
+- Los cocineros ganan si entregan todos los pedidos o si expulsan al impostor.
+- El impostor gana si la pizzería pierde sus cinco estrellas, si se acaba el turno o si quedan muy pocos cocineros.
+
+**Para ajustarlo**: la cantidad de pizzas, los tiempos y los sabotajes están al comienzo de `impostor-logica.js`.
+
+**Limitaciones honestas**
+- Las salas en línea usan el mismo servidor público que el resto del Mundo 3D, sin contraseña. Alguien con conocimientos técnicos podría espiar quién es el impostor o falsear una partida.
+- El chat tapa insultos, enlaces y números largos, pero ningún filtro es perfecto.
+- Si se va quien creó la sala, otra persona sigue la partida sola. Puede haber unos segundos de pausa.
