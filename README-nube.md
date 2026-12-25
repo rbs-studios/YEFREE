@@ -403,6 +403,36 @@ De dónde salen los mapas, la música y las voces, y con qué licencia: `perihel
 
 ---
 
+## 🏎️ YEFREE Kart — carreras de robots (nuevo)
+
+Carreras de hasta 8 karts dentro del Mundo 3D. Súbelo junto con el resto: `kart.html`, `kart-mini.jpg` y la carpeta `kart/`. No hay nada que crear en Supabase.
+
+**Modos**
+- **Carrera rápida**: una pista contra 7 bots, de 1 a 5 vueltas.
+- **Copa YEFREE**: las cuatro pistas seguidas, con puntos.
+- **Contrarreloj**: sin rivales, contra el fantasma de tu mejor marca. Hay medallas de bronce, plata y oro.
+- **En línea**: salas de hasta 8 personas con código. Los lugares que falten los ocupan bots, y si se va quien creó la sala, otra persona sigue dirigiendo.
+
+**Pistas**: Plaza Nevada, Fábrica de Robots, Isla Cristal y Anillos de Saturno.
+
+**Garaje**: 7 karts, 6 juegos de ruedas y 12 colores. Todos los karts suman los mismos puntos: comprar cambia el estilo de manejo, no da ventaja. Las compras se guardan en la cuenta, así que viajan a otros dispositivos. Los invitados las guardan en su navegador.
+
+**Monedas**: cada carrera paga de 12 a 60, dentro del límite diario del Mundo 3D. La copa y las medallas pagan un extra. Solo se cobra entrando desde el Mundo 3D.
+
+**Cambiar precios**: están en dos lugares que tienen que coincidir: `kart/js/garaje.js` (lo que se muestra) y `PRECIOS_MARCO` en `mundo3d.html` (lo que se cobra).
+
+**Al cambiar algo del juego**: sube el número `KV` de `kart.html` y el `?v=` de su tarjeta en `m3d-games.js`.
+
+**Música**: canciones de Joacoteck X que ya estaban en YEFREE. Motores, golpes y chispas suenan con código, sin archivos.
+
+**Limitaciones honestas**
+- Las carreras en línea usan el mismo servicio público y gratuito que la isla: no tiene contraseña, y alguien con conocimientos podría falsear su posición.
+- Quien entra a una sala con la carrera empezada espera a la siguiente.
+- Las marcas de contrarreloj se guardan en el navegador, no en la nube.
+- Los precios se cobran en el navegador, igual que las demás tiendas de YEFREE.
+
+---
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).

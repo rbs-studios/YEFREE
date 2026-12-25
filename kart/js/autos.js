@@ -26,7 +26,7 @@ const HK = {
     o.caja(1.02, .16, 2.05, N, { p: [0, .34, 0], ru: .6, b: .06 }); o.perfil([[.2, .36], [1.18, .3], [1.32, .42], [1.05, .62], [.42, .82], [.2, .78]], .84, '#fff', { ...P, bi: .1, ru: .25, me: .15 }); // trompa
     o.caja(1.36, .1, .34, '#fff', { ...P, p: [0, .28, 1.22], b: .05, ru: .25 }); o.caja(1.2, .05, .06, '#ffc93d', { p: [0, .34, 1.36], me: .5, ru: .3 });
     for (const l of [-1, 1]) { o.perfil([[-.62, .28], [.5, .28], [.6, .42], [.3, .58], [-.5, .62], [-.68, .45]], .3, '#fff', { ...P, p: [l * .62, 0, 0], bi: .09, ru: .25, me: .15 }); o.caja(.04, .07, .8, '#ffc93d', { p: [l * .78, .47, -.05], me: .5, ru: .3 }); o.esf(.1, '#fff', { p: [l * .28, .6, 1.12], em: '#fff3c4', ei: 1.6 }); escape(o, l * .3, .62, -1.12); }
-    asiento(o); volante(o); o.caja(.8, .34, .4, '#3a3f4d', { p: [0, .58, -.92], me: .5, ru: .4 }); for (let i = 0; i < 4; i++) o.caja(.7, .035, .42, '#6a7182', { p: [0, .48 + i * .085, -.93], me: .7, ru: .3 }); o.cil(.17, .17, .012, '#fff', { p: [0, .757, .62], r: [.4, 0, 0], n: 22 }); } },
+    o.perfil([[-.24, 0], [.2, .03], [.2, .07], [-.24, .1]], 1.44, '#fff', { ...P, p: [0, 1.02, -1.18], r: [.14, 0, 0], bi: .03, ru: .25 }); for (const l of [-1, 1]) { o.cil(.035, .035, .44, '#ffc93d', { p: [l * .42, .85, -1.1], me: .6, ru: .3 }); o.caja(.05, .3, .5, '#ffc93d', { p: [l * .75, 1.06, -1.18], b: .02, me: .4, ru: .3 }); } asiento(o); volante(o); o.caja(.8, .34, .4, '#3a3f4d', { p: [0, .58, -.92], me: .5, ru: .4 }); for (let i = 0; i < 4; i++) o.caja(.7, .035, .42, '#6a7182', { p: [0, .48 + i * .085, -.93], me: .7, ru: .3 }); o.cil(.17, .17, .012, '#fff', { p: [0, .757, .62], r: [.4, 0, 0], n: 22 }); } },
   trineo: { ru: [{ x: .62, z: .82, r: .3, a: .28 }, { x: .66, z: -.74, r: .34, a: .34 }], y: .36, z: -.34, hace(o) {
     for (const l of [-1, 1]) { o.perfil([[-1.2, .1], [1.05, .1], [1.42, .32], [1.4, .62], [1.24, .62], [1.24, .38], [1, .2], [-1.2, .2]], .13, '#c98a4b', { p: [l * .8, 0, 0], bi: .035, ru: .5 }); o.caja(.06, .05, 2.1, '#e9eef7', { p: [l * .8, .08, -.08], me: .9, ru: .15 }); for (const z of [-.8, 0, .72]) o.cil(.04, .04, .34, '#ffc93d', { p: [l * .74, .32, z], r: [0, 0, l * .35], me: .7, ru: .3 }); }
     o.perfil([[-1.05, .36], [.9, .36], [1.22, .66], [1.1, .96], [.92, .9], [.7, .6], [-.72, .56], [-.98, 1.02], [-1.16, 1]], 1.12, '#fff', { ...P, bi: .08, ru: .3, me: .1, su: false }); o.caja(1.2, .06, .08, '#ffc93d', { p: [0, .985, 1.04], me: .6, ru: .3 }); o.caja(.92, .1, .8, '#f7f3ea', { p: [0, .62, -.42], ru: .95, b: .05 }); asiento(o, .52, -.46, '#b3262f'); volante(o, 1.05, .34); o.cil(.3, .3, .8, '#b3262f', { p: [0, .8, -.96], r: [0, 0, PI / 2], ru: .9 }); for (const x of [-.25, .25]) o.toro(.31, .03, '#ffc93d', { p: [x, .8, -.96], r: [0, PI / 2, 0] });
@@ -53,8 +53,9 @@ const HK = {
     o.torno([[.2, 0], [.62, .05], [.5, -.1], [.2, -.14]], '#8dfcff', { p: [0, .16, 0], em: '#39e6ff', ei: 1.8, n: 26 }); o.toro(.62, .05, '#ffc93d', { p: [0, .77, -.06], r: [PI / 2, 0, 0], me: .8, ru: .25, n: 30 }); asiento(o, .6, -.34, '#3b2a63'); volante(o, 1.14, .4); o.cil(.02, .02, .5, G, { p: [0, 1, -.92], me: .8 }); o.esf(.08, '#ff5b7a', { p: [0, 1.28, -.92], em: '#ff2d55', ei: 2.4 }); } }
 };
 export const datosKart = id => HK[propio(HK, id) ? id : 'clasico'];
-const PINT = new Map();
-export function pintura(c) { if (!PINT.has(c)) PINT.set(c, new THREE.MeshPhysicalMaterial({ color: c, roughness: .32, metalness: .12, clearcoat: 1, clearcoatRoughness: .12 })); return PINT.get(c); }
+const PINT = new Map(), viva = c => { const k = new THREE.Color(c), h = k.getHSL({}); return h.s > .3 ? k.setHSL(h.h, Math.min(1, h.s * 1.25), h.l * .82) : k; }; // la luz del día lava el color: se compensa aquí
+
+export function pintura(c) { if (!PINT.has(c)) PINT.set(c, new THREE.MeshPhysicalMaterial({ color: viva(c), roughness: .32, metalness: .12, clearcoat: 1, clearcoatRoughness: .12 })); return PINT.get(c); }
 const kgeo = id => geo('kart' + id, () => { const o = new Obra(); HK[id].hace(o); return { r: o.geom(), p: o.geom('p') }; });
 /** kart completo sin piloto: {root, ruedas:[...], color(c)} */
 export function hazKart(id, ru, color) {

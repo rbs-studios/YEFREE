@@ -28,7 +28,7 @@ export class Carrera {
   ev(t, o) { this.X.ev({ t, ...o }); }
   agrega(o) {
     const i = this.K.length, q = this.P.salida(i), e = equipo(o.kart, o.ruedas);
-    const k = { i, id: o.id || 'b' + i, nombre: o.nombre, bot: !!o.bot, ajeno: !!o.ajeno, persona: !o.bot, kart: o.kart, ruedas: o.ruedas, color: o.color, e, vmax: 26 + e[0] * .62, ka: .62 + e[1] * .11, gir: 1.32 + e[2] * .075, tod: .5 + e[3] * .055, pes: .7 + e[4] * .16,
+    const k = { i, id: o.id || 'b' + i, nombre: o.nombre, bot: !!o.bot, ajeno: !!o.ajeno, persona: !o.bot, dueno: o.dueno || "", kart: o.kart, ruedas: o.ruedas, color: o.color, e, vmax: 26 + e[0] * .62, ka: .62 + e[1] * .11, gir: 1.32 + e[2] * .075, tod: .5 + e[3] * .055, pes: .7 + e[4] * .16,
       s: q.s, d: q.d, h: 0, vh: 0, psi: 0, dir: 0, v: 0, giro: 0, aire: false, derr: 0, carga: 0, nivel: 0, tur: 0, kt: 0, salto: false, truco: 0, av: q.s - this.P.L, vuelta: 1, item: null, usos: 0, ruleta: 0, mon: 0, escudo: 0, trompo: 0, inm: 0, caos: 0, auto: 0, fuera: 0, cae: false, fin: 0, puesto: i, tv: 0, vueltasT: [], mejor: 0, sSeg: q.s, dSeg: q.d, ban: 1, atras: 0, ctl: { acel: 0, freno: 0, giro: 0, salto: false, usa: false, detras: false }, ia: {}, hab: o.hab ?? this.dif };
     k.a = { s: k.s, d: k.d, h: 0, psi: 0, giro: 0 }; this.K.push(k); this.orden.push(k); return k;
   }
@@ -40,9 +40,9 @@ export class Carrera {
       for (const k of this.K) { if (k.ajeno) continue; if (k.ctl.salto && !k.salto) k.tSal = this.cuenta; k.salto = k.ctl.salto; if (k.bot && k.tSal === undefined && this.cuenta < .1 && Math.random() < .02 + k.hab * .05) k.tSal = .1; }
       if (this.cuenta <= 0) { this.fase = 'corre'; this.t = 0; this.ev('ya', {}); for (const k of this.K) if (!k.ajeno && k.tSal !== undefined && k.tSal < .32) { this.turbo(k, 1.1, 1.34); this.ev('salidaP', { k: k.i }); } }
     }
-    if (this.fase !== 'corre') { for (const k of this.K) this.guarda(k); return; }
-    this.t += DT;
-    for (const k of this.K) { this.guarda(k); if (k.ajeno) continue; if (k.bot || k.fin || k.auto > 0) maneja(this, k, DT); this.mueve(k, k.ctl, DT); }
+    if (this.fase === 'fin') this.t += DT; if (this.fase !== 'corre' && this.fase !== 'fin') { for (const k of this.K) this.guarda(k); return; }
+    if (this.fase === 'corre') this.t += DT;
+    for (const k of this.K) { this.guarda(k); if (k.ajeno) { this.X.ajeno && this.X.ajeno(k, DT); continue; } if (k.bot || k.fin || k.auto > 0 || k.piloto) maneja(this, k, DT); this.mueve(k, k.ctl, DT); }
     this.choques(); this.objetos(DT); this.recoge(); this.ordena();
   }
   guarda(k) { const a = k.a; a.s = k.s; a.d = k.d; a.h = k.h; a.psi = k.psi; a.giro = k.giro; }
