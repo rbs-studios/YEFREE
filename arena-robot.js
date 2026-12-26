@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hornear, fundir, materialVertices } from './arena-lote.js?v=2026.12.25-f';
+import { hornear, fundir, materialVertices } from './arena-lote.js?v=2026.12.25-e';
 
 // misma clasificación de piezas que usa el Mundo 3D
 const WHITE = new Set([0, 6, 3, 2, 1, 8, 4, 14, 30, 27, 19, 24, 25, 34, 12, 13, 40]), VISOR = new Set([18, 16]), EYES = new Set([42, 44]), GOLD = new Set([5, 7, 47, 48]), ANT = new Set([41, 43]);

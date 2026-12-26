@@ -3,18 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>YEFREE · Mundo Social e Iglús</title>
+    <title>YEFREE · Juego social multijugador de RBS Studios</title>
+    <meta name="description" content="YEFREE es el juego social multijugador de RBS Studios. Juega gratis en el navegador, sin descargar nada: chatea, decora tu iglú y entra al Mundo 3D con tus amigos.">
+    <link rel="canonical" href="https://rbs-studios.github.io/YEFREE/">
+    <!-- Google Search Console: demuestra que el sitio es nuestro. No borrar. -->
+    <meta name="google-site-verification" content="e4guIs8-AeEmXoBzegGkb1vNaJXim98StBZ6k1o38gQ" />
     <link rel="icon" type="image/png" sizes="32x32" href="marca/icono-32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="marca/icono-48.png">
     <link rel="apple-touch-icon" href="marca/icono-180.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="YEFREE">
-    <meta property="og:title" content="YEFREE · Mundo Social e Iglús">
+    <meta property="og:title" content="YEFREE · Juego social multijugador de RBS Studios">
+    <meta property="og:url" content="https://rbs-studios.github.io/YEFREE/">
     <meta property="og:description" content="Juega, chatea y decora tu iglú con tus amigos en el navegador.">
     <meta property="og:image" content="https://rbs-studios.github.io/YEFREE/marca/logo.jpg">
     <meta property="og:image:width" content="1024">
     <meta property="og:image:height" content="1024">
     <meta name="twitter:card" content="summary">
+    <!-- Datos para buscadores: qué es YEFREE y quién lo hace -->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios", "name": "RBS Studios", "url": "https://rbs-studios.github.io/YEFREE/", "sameAs": ["https://github.com/rbs-studios"]}, {"@type": "VideoGame", "@id": "https://rbs-studios.github.io/YEFREE/#yefree", "name": "YEFREE", "url": "https://rbs-studios.github.io/YEFREE/", "description": "YEFREE es el juego social multijugador de RBS Studios. Juega gratis en el navegador, sin descargar nada: chatea, decora tu iglú y entra al Mundo 3D con tus amigos.", "image": "https://rbs-studios.github.io/YEFREE/marca/logo.jpg", "inLanguage": "es", "genre": ["Juego social", "Multijugador"], "playMode": ["MultiPlayer", "SinglePlayer"], "gamePlatform": "Navegador web", "applicationCategory": "GameApplication", "operatingSystem": "Cualquiera", "isAccessibleForFree": true, "author": {"@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios"}, "publisher": {"@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios"}}]}</script>
     <script src="analitica.js" defer></script>
     <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -132,6 +139,7 @@
         <div class="cp-box w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 space-y-4 text-center shadow-2xl">
             <img src="marca/logo-480.jpg" width="480" height="480" alt="YEFREE" class="w-32 h-32 sm:w-40 sm:h-40 mx-auto rounded-3xl shadow-lg mb-1 [@media(max-height:480px)]:hidden">
             <h2 class="font-display font-black text-2xl sm:text-3xl text-white tracking-wide">¡Bienvenido a YEFREE!</h2>
+            <p class="text-sm text-white [@media(max-height:480px)]:hidden">El juego social de RBS Studios: chatea, decora tu iglú y juega con tus amigos.</p>
             <p class="text-xs text-cyan-200">Ingresa tu usuario para conectarte al multijugador.</p>
             <p id="auth-resume" class="hidden text-sm font-bold text-[#ffcc00]"></p>
 
@@ -1832,6 +1840,8 @@
             e.textContent = (t[CS.state] || t.off) + (CS.sess && CS.email ? '\nCuenta en la nube: ' + CS.email : '');
         }
         setInterval(cUI, 2000);
+        // Precios del garaje de YEFREE Kart, para compras sin tx. Deben coincidir con PRECIOS_MARCO de mundo3d.html.
+        const KART_PRICES = { 'kart:trineo': 150, 'kart:buggy': 250, 'kart:montacargas': 350, 'kart:balon': 500, 'kart:cohete': 700, 'kart:ovni': 900, 'rueda:barro': 80, 'rueda:dona': 120, 'rueda:pizza': 160, 'rueda:neon': 300, 'rueda:saturno': 400 };
         // Las monedas salen de UN guardado (base), pero códigos, regalos y compras se unen: aquí se suma o resta lo que solo pasó en el otro.
         // Los guardados antiguos no tienen tx: se usa el valor del código, el regalo publicado o el precio de tienda. Ante la duda, a favor del jugador.
         function settleMerge(r, base, other) {
@@ -1846,7 +1856,7 @@
                 else if (g) { if (g.kind === 'hat' || g.kind === 'color') gifted.add(g.value); settle(k, g.kind === 'coins' ? giftCoins(g) : g.kind === 'furn' ? giftFurn(g) : 0); }
                 else { unknownGift = true; r.claimed = r.claimed.filter(x => x !== id); } // no se sabe qué dio: queda sin cobrar y gClaim lo entrega si sigue publicado
             });
-            missing('owned').forEach(id => { const k = 'o:' + id, price = own(HAT_SHOP, id) ? HAT_SHOP[id] : own(SHOP_COLORS, id) ? SHOP_COLORS[id] : 0; settle(k, own(tx, k) ? tx[k] : gifted.has(id) || unknownGift ? 0 : -price); });
+            missing('owned').forEach(id => { const k = 'o:' + id, price = own(HAT_SHOP, id) ? HAT_SHOP[id] : own(SHOP_COLORS, id) ? SHOP_COLORS[id] : own(KART_PRICES, id) ? KART_PRICES[id] : 0; settle(k, own(tx, k) ? tx[k] : !own(KART_PRICES, id) && (gifted.has(id) || unknownGift) ? 0 : -price); });
             r.coins = Math.max(0, (Number(base.coins) || 0) + diff);
         }
         // Une dos guardados. Gana el que tiene MÁS progreso (insignias, compras, códigos...) y, si empatan, el más reciente.
@@ -1920,7 +1930,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.25-f';
+        const GAME_VERSION = '2026.12.26-a';
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2071,7 +2081,7 @@
         }
         verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
         // ================= MUNDO 3D =================
-        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial']];
+        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial'], ['kart', '🏎️ YEFREE Kart'], ['torre', '🗼 Torre de Robots'], ['escondite', '🫥 Escondite Caótico'], ['impostor', '🕵️ El Impostor de la Pizzería']];
         const m3dName = id => { const b = M3D_BUILTIN.find(x => x[0] === id); if (b) return b[1]; const c = ((G.cfg || {}).games3d || []).find(x => 'c_' + String(x.id).replace(/[^\w-]/g, '') === id); return c ? (c.emoji || '🎮') + ' ' + c.name : ''; };
         function goMundo3D(id, ts, seed) {
             if (!currentUserKey) { alert('Entra a tu cuenta (o como invitado) primero.'); return; }
@@ -2647,10 +2657,7 @@
             '2026.12.25-b': [
                 '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.'
             ],
-            '2026.12.25-f': [
-                '💾 Al juntar tu progreso de dos dispositivos o importar una copia, ya no se pierden las monedas de tus códigos y regalos.',
-                '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
-                '🏠 Con el iglú lleno (14 muebles) la tienda avisa y no te cobra.',
+            '2026.12.25-e': [
                 '⚡ Rivals: Caos Total dibuja muchas menos piezas por imagen y se ve igual.',
                 '💬 Escribir W, A, S o D en el chat ya no mueve a tu personaje. Con Esc sales del chat.',
                 '🔑 Si recargas la página sigues en tu cuenta. Al cerrar la pestaña o tocar Salir, se cierra.',
@@ -2658,6 +2665,23 @@
                 '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.',
                 '⚽ También es nuevo en el Mundo 3D: Golazo: Fútbol Ragdoll, con relator en vivo, penales y salas para jugar con amigos.',
                 '🤖 YEFREE tiene logo nuevo: el robot, en la pantalla de inicio y en la pestaña del navegador.'
+            ],
+            '2026.12.25-g': [
+                '🏎️ NUEVO en el Mundo 3D: YEFREE Kart — carreras de robots con derrapes y objetos para lanzar, en cuatro pistas. En los anillos de Saturno se corre de cabeza.',
+                '🔧 En el garaje del Kart usas tus monedas para comprar 6 karts y 5 juegos de ruedas. Hay copa, contrarreloj con tu fantasma y salas en línea de hasta 8 personas.',
+                '🫥 NUEVO: Escondite Caótico — conviértete en una silla, un horno o un buzón y que no te encuentren. Tres mapas y 12 eventos caóticos, hasta 12 personas.',
+                '🔎 Si te toca buscar, dispara confeti a todo lo que parezca raro. A quien encuentran pasa a buscar también.',
+                '🕵️ NUEVO: El Impostor de la Pizzería — de 4 a 8 cocineros preparan pizzas y uno las sabotea a escondidas.',
+                '💬 Si un cliente se queja hay reunión: hablen por el chat y voten a quién echar.',
+                '🗼 NUEVO: Torre de Robots — hasta 12 robots suben juntos por una torre que se derrumba. Gana el último en pie.',
+                '🚀 Empuja a los demás y usa cohete, escudo, onda y globo. Si te caes, un dron te rescata una vez por torre.',
+                '🪙 Los cuatro se juegan contra bots o en línea con un código, y dan hasta 60 monedas por partida si entras desde el Mundo 3D.'
+            ],
+            '2026.12.26-a': [
+                '💾 Al juntar tu progreso de dos dispositivos o importar una copia, ya no se pierden las monedas de tus códigos y regalos.',
+                '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
+                '🏠 Con el iglú lleno (14 muebles) la tienda avisa y no te cobra.',
+                '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ]
         };
         function whatsnewCheck() {

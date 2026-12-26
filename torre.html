@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Torre de Robots · YEFREE</title>
+<meta name="description" content="Suban todos juntos por una torre que se derrumba: salta, empuja y sé el último robot en pie. Juega en YEFREE contra bots o en línea con tus amigos.">
+<link rel="canonical" href="https://rbs-studios.github.io/YEFREE/torre.html">
+<link rel="icon" type="image/png" sizes="32x32" href="marca/icono-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="marca/icono-48.png">
+<link rel="apple-touch-icon" href="marca/icono-180.png">
+<script src="analitica.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/index.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/900.css" media="print" onload="this.media='all'">
+<style>
+:root{--noche:#1b1440;--panel:rgba(27,20,64,.9);--linea:rgba(255,255,255,.16);--su:#c9bdf2;--oro:#ffd23d;--rojo:#ff4d5e;--it:max(14px,env(safe-area-inset-top));--ib:max(16px,env(safe-area-inset-bottom));--il:max(16px,env(safe-area-inset-left));--ir:max(16px,env(safe-area-inset-right))}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--noche);color:#fff;font-family:Nunito,"Segoe UI",system-ui,Roboto,Arial,sans-serif;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input{font:inherit;color:#fff;background:rgba(0,0,0,.35);border:2px solid var(--linea);border-radius:12px;padding:9px 12px}input[type=range]{padding:0;width:100%;accent-color:var(--oro)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}.hide{display:none!important}
+.ti{font-family:"Lilita One",Impact,"Arial Black",sans-serif;font-weight:400}
+#carga{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#3f3fa8,#e07ab8 70%,#ffb08a);transition:opacity .5s;text-align:center;padding:20px}#carga h1{font-size:clamp(44px,11vw,96px);line-height:.9;text-shadow:0 6px 0 var(--noche)}#barra{width:min(300px,70vw);height:14px;border-radius:9px;background:rgba(27,20,64,.5);overflow:hidden}#barra i{display:block;height:100%;width:8%;background:var(--oro);transition:width .3s}
+.vel{position:fixed;inset:0;z-index:50;display:flex;padding:var(--it) var(--ir) var(--ib) var(--il)}
+/* menú: una pila de bloques, como la torre */
+#menu{align-items:flex-end;background:linear-gradient(90deg,rgba(27,20,64,.78),rgba(27,20,64,.35) 36%,transparent 62%)}
+#menu .col{width:min(370px,100%);max-height:100%;overflow:auto;scrollbar-width:none;padding:4px}
+#menu h1{font-size:clamp(50px,7.4vw,88px);line-height:.86;text-shadow:0 5px 0 var(--noche);margin-bottom:10px}#menu .lema{font-size:16px;max-width:21em;margin-bottom:16px;text-shadow:0 2px 6px rgba(20,10,50,.7)}
+.bl{display:block;width:100%;text-align:left;padding:13px 18px;border-radius:14px;margin-top:-4px;font-size:22px;color:#fff;border-bottom:6px solid rgba(0,0,0,.28);transition:transform .12s;position:relative}.bl:hover{transform:translateX(9px)}.bl small{display:block;font:700 13px Nunito,"Segoe UI",sans-serif;opacity:.92}
+.bl.a{background:#ffb01f;color:#2b1700;width:100%}.bl.b{background:#ef3f86;width:96%}.bl.c{background:#7a4dff;width:92%}.bl.d{background:#2476e8;width:88%}
+.colr{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 2px}.colr button{width:30px;height:30px;border-radius:50%;border:3px solid rgba(27,20,64,.55)}.colr button.on{border-color:#fff;box-shadow:0 0 0 3px var(--oro)}
+.caja{margin:auto;width:min(620px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--panel);border-radius:22px;border-bottom:8px solid rgba(0,0,0,.35);overflow:hidden}.caja header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px 6px}.caja h2{font-size:29px;font-weight:400}.caja .cu{padding:8px 20px;overflow:auto;scrollbar-width:thin}.caja footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 18px}
+.bt{padding:11px 20px;border-radius:13px;background:rgba(255,255,255,.15);font-size:16px;font-weight:900;border-bottom:4px solid rgba(0,0,0,.25)}.bt:hover{filter:brightness(1.15)}.bt.pr{background:var(--oro);color:#2b1700}.bt:disabled{opacity:.45;cursor:default}
+.nota{color:var(--su);font-size:15px;line-height:1.4;margin:4px 0 10px}.av{background:rgba(255,210,61,.18);border-left:5px solid var(--oro);border-radius:8px;padding:8px 12px;margin:6px 0 10px;font-size:15px}
+.fi{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.fi>label{flex:1 1 150px;font-size:15px}.seg{display:flex;gap:4px;background:rgba(0,0,0,.3);padding:4px;border-radius:13px;flex:2 1 230px}.seg button{flex:1;padding:8px 6px;border-radius:10px;font-size:14px;color:var(--su)}.seg button.on{background:#fff;color:var(--noche)}
+.sala,.pe{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.08);border-radius:13px;padding:9px 13px;margin-bottom:7px}.sala div{flex:1;min-width:0}.sala b,.pe b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sala small{display:block;color:var(--su)}.pe i{width:18px;height:18px;border-radius:50%;flex:none}.pe em{margin-left:auto;font-style:normal;color:var(--su);font-size:14px}.gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 8px}
+.clave{font-size:34px;letter-spacing:.13em;color:var(--oro);user-select:all;-webkit-user-select:all}#cod{width:128px;text-transform:uppercase;letter-spacing:.14em;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 4px;border-bottom:1px solid var(--linea);vertical-align:top}td:first-child{white-space:nowrap;padding-right:14px}
+/* durante el juego: todo a los costados, el centro libre */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+#alt{position:absolute;left:var(--il);top:calc(var(--it) + 52px);bottom:calc(var(--ib) + 8px);width:12px;border-radius:9px;background:rgba(27,20,64,.55);border:2px solid rgba(255,255,255,.4)}body.tactil #alt{bottom:calc(var(--ib) + 168px)}#alt u{position:absolute;left:0;right:0;bottom:0;border-radius:7px;background:linear-gradient(0deg,#8b2f6b,#ff4d5e)}#alt i{position:absolute;left:50%;width:12px;height:12px;margin:0 0 -6px -6px;border-radius:50%;border:2px solid #fff}#alt i.yo{width:22px;height:22px;margin:0 0 -11px -11px;z-index:2;box-shadow:0 0 0 3px var(--oro)}#alt i.no{display:none}
+#viv{position:absolute;left:var(--il);top:var(--it);background:rgba(27,20,64,.72);border-radius:12px;padding:5px 13px;font-size:18px}#viv b{font-size:23px;color:var(--oro)}
+#arr{position:absolute;right:var(--ir);top:var(--it);display:flex;gap:8px;pointer-events:auto}#arr button{width:42px;height:42px;border-radius:13px;background:rgba(27,20,64,.72);display:grid;place-items:center}#arr svg{width:21px;height:21px}
+#not{position:absolute;right:var(--ir);top:calc(var(--it) + 52px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:46vw}#not p{background:rgba(27,20,64,.72);padding:4px 11px;border-radius:10px;font-size:14px;animation:ent .2s}@keyframes ent{from{transform:translateX(20px);opacity:0}}
+#car{position:absolute;left:0;right:0;top:13%;text-align:center;font-size:clamp(30px,6vw,66px);text-shadow:0 4px 0 var(--noche),0 0 22px rgba(27,20,64,.6);line-height:1}#car small{display:block;font:900 clamp(15px,2vw,21px) Nunito,sans-serif;margin-top:8px;text-shadow:0 2px 5px var(--noche)}#car.pop{animation:pop .28s}@keyframes pop{from{transform:scale(1.7);opacity:0}}
+#obj{position:absolute;right:var(--ir);bottom:var(--ib);width:66px;height:66px;border-radius:19px;background:rgba(27,20,64,.72);border:3px dashed rgba(255,255,255,.35);display:grid;place-items:center;font-size:33px;pointer-events:auto}#obj.hay{border:3px solid var(--oro);background:rgba(27,20,64,.9)}#obj small{position:absolute;bottom:-3px;right:-3px;background:#fff;color:var(--noche);font-size:12px;border-radius:7px;padding:0 6px}body.tactil #obj small{display:none}
+#mir{position:absolute;left:50%;bottom:var(--ib);transform:translateX(-50%);background:rgba(27,20,64,.8);border-radius:14px;padding:7px 9px;display:flex;align-items:center;gap:10px;pointer-events:auto;font-size:15px;white-space:nowrap}#mir button{padding:6px 14px;border-radius:9px;background:rgba(255,255,255,.18)}
+#pal{position:absolute;left:var(--il);bottom:var(--ib);width:128px;height:128px;border-radius:50%;background:rgba(27,20,64,.34);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}#pal i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.75)}
+.tb{position:absolute;border-radius:50%;display:grid;place-items:center;pointer-events:auto;touch-action:none;background:rgba(27,20,64,.55);border:3px solid rgba(255,255,255,.55)}.tb svg{width:46%;height:46%}.tb.on{background:rgba(255,210,61,.75)}#bsal{width:82px;height:82px;right:var(--ir);bottom:var(--ib)}#bemp{width:62px;height:62px;right:calc(var(--ir) + 92px);bottom:var(--ib)}body.tactil #obj{width:56px;height:56px;right:calc(var(--ir) + 12px);bottom:calc(var(--ib) + 92px);border-radius:50%;font-size:27px}
+#fras{position:absolute;left:var(--il);bottom:calc(var(--ib) + 6px);margin-left:26px;display:flex;flex-direction:column;gap:5px;pointer-events:auto}body.tactil #fras{bottom:calc(var(--ib) + 170px)}#fras button{background:rgba(27,20,64,.88);border-radius:10px;padding:7px 12px;font-size:14px;text-align:left}
+/* final */
+#fin{align-items:center;justify-content:flex-end;background:linear-gradient(270deg,rgba(27,20,64,.82),rgba(27,20,64,.3) 42%,transparent 64%)}#fin .col{width:min(350px,100%);max-height:100%;overflow:auto;scrollbar-width:none}#fin h2{font-size:clamp(34px,5vw,56px);line-height:.92;font-weight:400;text-shadow:0 4px 0 var(--noche)}#fin .mo{font-size:19px;margin:8px 0;color:var(--oro)}#fin .pe{margin-bottom:4px;padding:6px 12px;background:rgba(27,20,64,.72)}#fin .pe.yo{outline:3px solid var(--oro)}#fin .pe u{text-decoration:none;width:22px;color:var(--su)}#fin footer{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:700px){#fin{align-items:flex-end;background:linear-gradient(0deg,rgba(27,20,64,.92),rgba(27,20,64,.4) 60%,transparent)}#fin .col{width:100%;max-height:66%}#menu{background:linear-gradient(0deg,rgba(27,20,64,.85),rgba(27,20,64,.2) 70%,transparent)}}
+@media(max-height:430px){#menu h1{font-size:40px;margin-bottom:4px}#menu .lema{display:none}.bl{padding:7px 15px;font-size:18px}.bl small{display:none}.colr{margin:8px 0 2px}.colr button{width:25px;height:25px}#menu .col{width:320px}#fin .pe{padding:3px 11px}#pal{width:112px;height:112px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div id="viv"><b class="ti" id="vivn">0</b> en pie</div>
+  <div id="alt" aria-hidden="true"><u></u></div>
+  <div id="arr"><button id="b-fra" aria-label="Frases" class="hide"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg></button><button id="b-son" aria-label="Sonido"></button><button id="b-pau" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <div id="not" aria-live="polite"></div><div id="car" class="ti"></div>
+  <div id="fras" class="hide"></div>
+  <button id="obj" aria-label="Usar objeto"><span></span><small>Q</small></button>
+  <div id="mir" class="hide"><button data-d="-1" aria-label="Anterior">◀</button><span></span><button data-d="1" aria-label="Siguiente">▶</button></div>
+  <div id="tac" class="hide"><div id="pal"><i></i></div><button class="tb" id="bsal" aria-label="Saltar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-8 7 8M12 6v14"/></svg></button><button class="tb" id="bemp" aria-label="Empujar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9M3 16h9M12 4l9 8-9 8"/></svg></button></div>
+</div>
+<div id="menu" class="vel hide"><div class="col"><h1 class="ti">Torre<br>de Robots</h1><p class="lema">Suban todos juntos. La torre se cae. Gana el último en pie.</p>
+  <button class="bl a ti" id="m-solo">Jugar ahora<small>Contra 9 bots</small></button><button class="bl b ti" id="m-red">En línea<small>Con amigos o con quien esté conectado</small></button><button class="bl c ti" id="m-como">Cómo se juega</button><button class="bl d ti" id="m-aj">Ajustes</button>
+  <div class="colr" id="colr" role="group" aria-label="Color de tu robot"></div><button class="bt" id="m-sal" style="margin-top:12px">Salir</button></div></div>
+<div id="fin" class="vel hide"><div class="col"></div></div>
+<div id="ven" class="vel hide" style="background:rgba(27,20,64,.45)"><div class="caja" role="dialog" aria-modal="true"><header><h2 class="ti"></h2></header><div class="cu"></div><footer></footer></div></div>
+<div id="carga"><h1 class="ti">Torre<br>de Robots</h1><div id="barra"><i></i></div><p id="cargaT">Apilando cabezas de robot…</p></div>
+<script type="module" src="torre.js?v=2026.12.25-g"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<title>El Impostor de la Pizzería · YEFREE</title>
+<meta name="description" content="Todos cocinan pizzas, pero alguien mete calcetines en ellas. Habla, busca pistas y vota para descubrir al impostor. Juega en YEFREE con tus amigos o con bots, gratis y en el navegador.">
+<link rel="canonical" href="https://rbs-studios.github.io/YEFREE/impostor.html">
+<link rel="icon" type="image/png" sizes="32x32" href="marca/icono-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="marca/icono-48.png">
+<link rel="apple-touch-icon" href="marca/icono-180.png">
+<script src="analitica.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/900.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="impostor.css?v=1">
+</head>
+<body class="en-menu">
+<canvas id="c" aria-label="La pizzería vista desde arriba"></canvas>
+<div id="alarma"></div>
+
+<div id="hud">
+  <div id="pedidos"></div>
+  <div id="marcador"><div class="est" id="est" aria-label="Estrellas"></div><div class="fil"><span id="serv"></span><span id="reloj"></span></div></div>
+  <div id="papel"></div>
+  <div id="bots-ar"><button id="b-pau" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <div id="nota" role="status"></div>
+  <div id="joy"><i></i></div>
+  <div id="acc"><button id="b-sab" class="hide"><b></b><small></small></button><button id="b-usar" class="no"><kbd>E</kbd><b></b></button></div>
+</div>
+
+<section id="junta" class="hide" aria-label="Reunión">
+  <header><div><h2 id="ju-t"></h2><p id="ju-p"></p></div><div id="ju-r"></div></header>
+  <div class="cuerpo">
+    <div id="ju-v"></div>
+    <div class="charla"><div id="ju-c" role="log" aria-live="polite"></div><div id="ju-d"></div><form id="ju-f"><input id="ju-i" maxlength="140" placeholder="Escribe en el chat…" autocomplete="off" aria-label="Mensaje"><button class="bt pr">Enviar</button></form></div>
+  </div>
+</section>
+
+<div id="rol" class="hide"><div><small id="rol-s"></small><h1 id="rol-t"></h1><p id="rol-p"></p></div></div>
+<div id="cine" class="hide"><p id="cine-t"></p><p id="cine-s"></p></div>
+
+<main id="menu" class="hide">
+  <div class="logo"><span>El</span> Impostor <em>de la Pizzería</em></div>
+  <nav>
+    <button class="op pr" id="m-red"><b>Jugar con gente</b><span>Salas en línea y código para tus amigos</span></button>
+    <button class="op" id="m-ya"><b>Jugar con bots</b><span>Cocinan, sospechan y hablan en el chat</span></button>
+    <div class="dos"><button class="op" id="m-com"><b>Cómo se juega</b></button><button class="op" id="m-aju"><b>Ajustes</b></button></div>
+    <button class="op chi" id="m-sal"><b>Salir</b></button>
+  </nav>
+</main>
+<div id="ven" class="hide"><div class="caja"><header><h2 id="ven-t"></h2><button id="ven-x" aria-label="Cerrar">✕</button></header><div id="ven-c"></div><footer id="ven-f"></footer></div></div>
+<div id="carga"><div class="logo"><span>El</span> Impostor <em>de la Pizzería</em></div><p id="cargaT">Calentando los hornos…</p></div>
+<script type="module" src="impostor.js?v=1"></script>
+</body>
+</html>
