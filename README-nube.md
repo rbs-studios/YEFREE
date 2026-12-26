@@ -196,7 +196,7 @@ Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
 
 **Importante**
 - No hay que ejecutar SQL nuevo.
-- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-e`): sube también `version.json`.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-g`): sube también `version.json`.
 - El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
 - Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
 
@@ -252,7 +252,7 @@ Es un juego nuevo del Mundo 3D (categoría **Acción**). El Modo Caos de la fies
 - `arena-caos.html`, `arena-caos.js`, `arena-armas.js`, `arena-mundo.js`, `arena-modelos.js`, `arena-robot.js` y `arena-lote.js` (este último es nuevo en la versión `2026.12.25-e`; sin él Rivals no abre)
 - `robot.glb` (ya lo tienes del Mundo 3D) y **`robot-lite.glb`** (nuevo: una copia del mismo robot con menos detalle para los personajes que están lejos)
 - la carpeta **`fx/`** completa, con los 57 sonidos que me pasaste (tal cual, con los mismos nombres). Sin esa carpeta el juego funciona, pero sin los sonidos meme (los disparos sí suenan, porque se generan solos).
-- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.25-e`).
+- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.25-g`).
 
 **Cómo se entra**
 - Desde el Mundo 3D: tarjeta **Rivals: Caos Total**.
@@ -400,6 +400,127 @@ En el celular aparecen palanca, barra de potencia y botones; al tocar la esfera 
 - Los mapas de los mundos son reales, pero de cerca las rocas, los cráteres chicos y la textura del suelo los inventa el juego.
 
 De dónde salen los mapas, la música y las voces, y con qué licencia: `perihelio/CREDITOS.md`.
+
+---
+
+## 🏎️ YEFREE Kart — carreras de robots (nuevo)
+
+Carreras de hasta 8 karts dentro del Mundo 3D. Súbelo junto con el resto: `kart.html`, `kart-mini.jpg` y la carpeta `kart/`. No hay nada que crear en Supabase.
+
+**Modos**
+- **Carrera rápida**: una pista contra 7 bots, de 1 a 5 vueltas.
+- **Copa YEFREE**: las cuatro pistas seguidas, con puntos.
+- **Contrarreloj**: sin rivales, contra el fantasma de tu mejor marca. Hay medallas de bronce, plata y oro.
+- **En línea**: salas de hasta 8 personas con código. Los lugares que falten los ocupan bots, y si se va quien creó la sala, otra persona sigue dirigiendo.
+
+**Pistas**: Plaza Nevada, Fábrica de Robots, Isla Cristal y Anillos de Saturno.
+
+**Garaje**: 7 karts, 6 juegos de ruedas y 12 colores. Todos los karts suman los mismos puntos: comprar cambia el estilo de manejo, no da ventaja. Las compras se guardan en la cuenta, así que viajan a otros dispositivos. Los invitados las guardan en su navegador.
+
+**Monedas**: cada carrera paga de 12 a 60, dentro del límite diario del Mundo 3D. La copa y las medallas pagan un extra. Solo se cobra entrando desde el Mundo 3D.
+
+**Cambiar precios**: están en dos lugares que tienen que coincidir: `kart/js/garaje.js` (lo que se muestra) y `PRECIOS_MARCO` en `mundo3d.html` (lo que se cobra).
+
+**Al cambiar algo del juego**: sube el número `KV` de `kart.html` y el `?v=` de su tarjeta en `m3d-games.js`.
+
+**Música**: canciones de Joacoteck X que ya estaban en YEFREE. Motores, golpes y chispas suenan con código, sin archivos.
+
+**Limitaciones honestas**
+- Las carreras en línea usan el mismo servicio público y gratuito que la isla: no tiene contraseña, y alguien con conocimientos podría falsear su posición.
+- Quien entra a una sala con la carrera empezada espera a la siguiente.
+- Las marcas de contrarreloj se guardan en el navegador, no en la nube.
+- Los precios se cobran en el navegador, igual que las demás tiendas de YEFREE.
+
+---
+
+## 🗼 Torre de Robots — el último en pie (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Supervivencia**). Hasta 12 robots suben juntos por una torre hecha de cabezas de robot que se derrumba desde abajo. Gana el último en pie.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `torre.html`, `torre.js`, los 6 archivos que empiezan con `torre-` y terminan en `.js`, y `torre-mini.jpg` (la imagen de la tarjeta).
+- Usa archivos que ya estaban: `robot-lite.glb`, `arena-robot.js`, `arena-lote.js`, `PhsychoDumb.mp3` y `PixelatedMorning.mp3`.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Torre de Robots**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🗼 Torre de Robots**.
+
+**Cómo es una torre**
+- Tiene 10 pisos y una corona. Cada torre es distinta: escalones, baldosas que se rompen, plataformas móviles, hielo, cintas, resortes, postes, martillos y ventiladores.
+- Lo que tiembla en rojo está por caer. Quien toca el polvo queda fuera, pero un dron rescata a cada robot una vez por torre.
+- En la corona las baldosas se rompen al pisarlas, hasta que queda uno.
+- Objetos: 🚀 cohete, 🛡️ escudo, 💥 onda que empuja a todos y 🎈 globo para caer despacio.
+- Se juega contra bots o en línea, con código, enlace o *Partida rápida*. Los bots ocupan los lugares libres. Si se va quien creó la sala, la torre sigue.
+
+**Controles**: WASD o flechas para moverse, Espacio salta, E o clic empuja, Q o clic derecho usa el objeto, arrastrar mueve la cámara. En el celular aparecen palanca y botones. También funciona con mando.
+
+**Monedas**: 30 por ganar, 20 por quedar segundo, 14 por quedar tercero y 6 por los demás puestos, más 1,5 por piso y 3 por cada rival que tires (hasta 4). Con menos de 4 robots se paga el 60 %. Sin rivales paga hasta 12. El tope es 60 por torre y cuenta para el límite diario del Mundo 3D.
+
+**Limitaciones honestas**
+- Igual que Rivals y Golazo, usa una red pública sin contraseña y no hay un servidor que vigile: alguien que sepa programar podría hacer trampa. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- Con mala conexión, un empujón puede llegar un instante tarde.
+
+---
+
+## 🫥 Escondite Caótico — conviértete en un mueble (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Acción**). Unos se convierten en objetos del mapa y otros los buscan con un lanzador de confeti. A quien encuentran pasa a buscar.
+
+**Archivos (todos en la misma carpeta que `mundo3d.html`)**
+- `escondite.html`, `escondite.js`, los ocho archivos que empiezan con `escondite-` y terminan en `.js`, y `escondite-mini.jpg` (la imagen de la tarjeta).
+- También usa archivos que ya estaban: `arena-robot.js`, `arena-lote.js`, `robot.glb`, `robot-lite.glb`, `FancyDay.mp3`, `PhsychoDumb.mp3`, dos sonidos de `fx/` y la carpeta `marca/`.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D: tarjeta **Escondite Caótico**.
+- Como administrador: panel → 🌐 Mundo 3D → «Enviar a todos a un juego» → **🫥 Escondite Caótico**.
+
+**Qué se puede jugar**
+- **Jugar ya**: contra bots, en fácil, normal o difícil. Puedes elegir si la primera ronda la pasas escondido o buscando.
+- **En línea**: creas una sala y compartes el código o el enlace, o usas *Partida rápida*. Caben 12 personas y los bots completan. Se puede entrar con la partida empezada. Si se va quien creó la sala, otra persona sigue dirigiendo.
+- **Tres mapas**: Pizzería YEFREE, Plaza Nevada y Fábrica de Robots. En cada ronda faltan unas cosas y aparecen otras, para que nadie se los aprenda de memoria.
+- **12 eventos caóticos**, uno cada medio minuto más o menos: baile obligatorio, muebles embrujados, apagón, cambio de disfraz, disfraces gigantes, encogidos, gravedad lunar, estornudo, cambio de lugar, piso enjabonado, el chismoso y buscadores congelados. En una sala se pueden apagar.
+
+**Controles**
+
+| Acción | Teclado y ratón |
+|---|---|
+| Mover / saltar | WASD o flechas / Espacio |
+| Convertirte en lo que miras | E o clic |
+| Girar / chiflar / dejar una copia | R / C / Q |
+| Disparar confeti / radar (si buscas) | clic / Q o clic derecho |
+| Frases rápidas / pausa | 1 a 8 o T / P |
+
+En el celular te mueves con el dedo izquierdo, miras con el derecho y los botones están a la derecha.
+
+**Monedas** (por ronda, hasta 20): escondido, 1 cada 12 segundos sin que te encuentren, 6 si te salvas y 1 por cada chiflido (hasta 4); buscando, 3 por jugar y 4 por cada persona encontrada. Todo cuenta para el límite diario del Mundo 3D y solo se cobra si entras desde ahí.
+
+**Limitaciones honestas**
+- Igual que Rivals y Golazo, usa una red pública sin contraseña y no hay un servidor que vigile: alguien que sepa programar podría ver dónde están los escondidos o molestar en una sala. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- Solo se puede hablar con frases ya escritas, no hay chat libre.
+- En equipos lentos el juego baja solo la calidad. También se puede poner *Gráficos: Baja* en *Ajustes*.
+
+---
+
+## 🕵️ El Impostor de la Pizzería (nuevo)
+
+Juego 3D de 4 a 8 cocineros, dentro del Mundo 3D. Todos preparan pizzas y uno las sabotea. Se juega en línea o contra bots. La Pizzería YEFREE de siempre no cambia.
+
+**Archivos que hay que subir** (no hace falta crear nada en Supabase)
+- `impostor.html`, `impostor.css`, `impostor.js` y los que empiezan con `impostor-` (`mapa`, `logica`, `bots`, `escena`, `red`, `sonido`), más `impostor-mini.jpg`, la imagen de la tarjeta.
+- Usa además archivos que ya estaban: el robot de Rivals y tres canciones de Joacoteck X.
+
+**Cómo se gana**
+- Los cocineros ganan si entregan todos los pedidos o si expulsan al impostor.
+- El impostor gana si la pizzería pierde sus cinco estrellas, si se acaba el turno o si quedan muy pocos cocineros.
+
+**Para ajustarlo**: la cantidad de pizzas, los tiempos y los sabotajes están al comienzo de `impostor-logica.js`.
+
+**Limitaciones honestas**
+- Las salas en línea usan el mismo servidor público que el resto del Mundo 3D, sin contraseña. Alguien con conocimientos técnicos podría espiar quién es el impostor o falsear una partida.
+- El chat tapa insultos, enlaces y números largos, pero ningún filtro es perfecto.
+- Si se va quien creó la sala, otra persona sigue la partida sola. Puede haber unos segundos de pausa.
 
 ---
 

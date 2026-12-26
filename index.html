@@ -1907,7 +1907,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.25-e';
+        const GAME_VERSION = '2026.12.25-g';
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2055,7 +2055,7 @@
         }
         verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
         // ================= MUNDO 3D =================
-        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial']];
+        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial'], ['kart', '🏎️ YEFREE Kart'], ['torre', '🗼 Torre de Robots'], ['escondite', '🫥 Escondite Caótico'], ['impostor', '🕵️ El Impostor de la Pizzería']];
         const m3dName = id => { const b = M3D_BUILTIN.find(x => x[0] === id); if (b) return b[1]; const c = ((G.cfg || {}).games3d || []).find(x => 'c_' + String(x.id).replace(/[^\w-]/g, '') === id); return c ? (c.emoji || '🎮') + ' ' + c.name : ''; };
         function goMundo3D(id, ts, seed) {
             if (!currentUserKey) { alert('Entra a tu cuenta (o como invitado) primero.'); return; }
@@ -2638,6 +2638,17 @@
                 '🔒 Rivals y Mundo 3D más seguros: los mensajes falsos ya no pueden ejecutar código en tu navegador.',
                 '⚽ También es nuevo en el Mundo 3D: Golazo: Fútbol Ragdoll, con relator en vivo, penales y salas para jugar con amigos.',
                 '🤖 YEFREE tiene logo nuevo: el robot, en la pantalla de inicio y en la pestaña del navegador.'
+            ],
+            '2026.12.25-g': [
+                '🏎️ NUEVO en el Mundo 3D: YEFREE Kart — carreras de robots con derrapes y objetos para lanzar, en cuatro pistas. En los anillos de Saturno se corre de cabeza.',
+                '🔧 En el garaje del Kart usas tus monedas para comprar 6 karts y 5 juegos de ruedas. Hay copa, contrarreloj con tu fantasma y salas en línea de hasta 8 personas.',
+                '🫥 NUEVO: Escondite Caótico — conviértete en una silla, un horno o un buzón y que no te encuentren. Tres mapas y 12 eventos caóticos, hasta 12 personas.',
+                '🔎 Si te toca buscar, dispara confeti a todo lo que parezca raro. A quien encuentran pasa a buscar también.',
+                '🕵️ NUEVO: El Impostor de la Pizzería — de 4 a 8 cocineros preparan pizzas y uno las sabotea a escondidas.',
+                '💬 Si un cliente se queja hay reunión: hablen por el chat y voten a quién echar.',
+                '🗼 NUEVO: Torre de Robots — hasta 12 robots suben juntos por una torre que se derrumba. Gana el último en pie.',
+                '🚀 Empuja a los demás y usa cohete, escudo, onda y globo. Si te caes, un dron te rescata una vez por torre.',
+                '🪙 Los cuatro se juegan contra bots o en línea con un código, y dan hasta 60 monedas por partida si entras desde el Mundo 3D.'
             ]
         };
         function whatsnewCheck() {
