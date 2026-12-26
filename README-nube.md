@@ -196,7 +196,7 @@ Archivos nuevos (súbelos junto a `index.html`, misma carpeta):
 
 **Importante**
 - No hay que ejecutar SQL nuevo.
-- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.25-g`): sube también `version.json`.
+- `index.html` y `mundo3d.html` tienen que ser de la misma versión (`2026.12.26-a`): sube también `version.json`.
 - El modelo 3D (`robot.glb`) es una versión optimizada (1,4 MB) del archivo original de 12 MB.
 - Los 4 juegos clásicos (Obby, Tycoon, Isla, Meteoritos) son para una persona: no ves a otros jugadores dentro de ellos. El **Modo Caos** es la excepción — ahí sí te ves con los demás (ver abajo).
 
@@ -252,7 +252,7 @@ Es un juego nuevo del Mundo 3D (categoría **Acción**). El Modo Caos de la fies
 - `arena-caos.html`, `arena-caos.js`, `arena-armas.js`, `arena-mundo.js`, `arena-modelos.js`, `arena-robot.js` y `arena-lote.js` (este último es nuevo en la versión `2026.12.25-e`; sin él Rivals no abre)
 - `robot.glb` (ya lo tienes del Mundo 3D) y **`robot-lite.glb`** (nuevo: una copia del mismo robot con menos detalle para los personajes que están lejos)
 - la carpeta **`fx/`** completa, con los 57 sonidos que me pasaste (tal cual, con los mismos nombres). Sin esa carpeta el juego funciona, pero sin los sonidos meme (los disparos sí suenan, porque se generan solos).
-- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.25-g`).
+- y como siempre `index.html`, `mundo3d.html`, `m3d-games.js` y `version.json` (versión `2026.12.26-a`).
 
 **Cómo se entra**
 - Desde el Mundo 3D: tarjeta **Rivals: Caos Total**.
