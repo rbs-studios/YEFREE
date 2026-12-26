@@ -51,7 +51,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.26-b">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.26-c">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -621,8 +621,8 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.26-b"></script>
-    <script src="cabana.js?v=2026.12.26-b"></script>
+    <script src="cabana-muebles.js?v=2026.12.26-c"></script>
+    <script src="cabana.js?v=2026.12.26-c"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -1013,7 +1013,7 @@
                 name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
                 color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
                 badges: cust.badges, badge: player.badge || '', stats: cust.stats,
-                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx
+                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since
             };
             localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
         }
@@ -1596,9 +1596,10 @@
         Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
         const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
         cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
-        cust.reset = function () { _rs(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); Cabana.reinicia(); };
+        // cust.since: cuándo empezó a jugar. Los guardados anteriores a este campo cuentan como antiguos (0). Lo usa gClaim.
+        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); Cabana.reinicia(); };
         cust.load = function (d) {
-            this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : [];
+            this.since = Number(d.since) || 0; this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : [];
             const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d);
         };
         const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
@@ -1844,6 +1845,7 @@
             const n = forceB ? b : sc(a) !== sc(b) ? (sc(a) > sc(b) ? a : b) : ((a.savedAt || 0) >= (b.savedAt || 0) ? a : b), r = Object.assign({}, n), un = (x, y) => Array.from(new Set([].concat(x || [], y || [])));
             ['redeemedCodes', 'badges', 'owned', 'friends', 'claimed'].forEach(k => r[k] = un(a[k], b[k])); r.hasCompletedTutorial = !!(a.hasCompletedTutorial || b.hasCompletedTutorial); r.cb = Object.assign({}, a.cb || {}, b.cb || {});
             const st = {}, sa = a.stats || {}, sb = b.stats || {}; new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(k => { const x = sa[k], y = sb[k]; st[k] = Array.isArray(x) || Array.isArray(y) ? un(x, y) : typeof x === 'number' || typeof y === 'number' ? Math.max(x || 0, y || 0) : (x !== undefined ? x : y); }); r.stats = st;
+            r.since = Math.min(Number(a.since) || 0, Number(b.since) || 0);
             settleMerge(r, n, n === a ? b : a, forceB);
             return r;
         }
@@ -1907,7 +1909,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-b'; // cámbiala también en version.json y en los ?v= de cabana*
+        const GAME_VERSION = '2026.12.26-c'; // cámbiala también en version.json y en los ?v= de cabana*
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -1938,6 +1940,7 @@
             if (!currentUserKey || !Array.isArray(cust.claimed)) return; const now = Date.now(), got = [], me = tk(player.name), me2 = cust.norm(player.name);
             (G.cfg.gifts || []).forEach(g => {
                 if (cust.claimed.includes(g.id) || (g.until && g.until < now)) return;
+                if (g.aud !== 'online' && cust.since > (Number(g.from) || 0)) return; // publicado antes de que empezara a jugar: no es para él
                 if (g.aud === 'online' && !(g.targets || []).some(t => t === me || (me2 && t === me2))) return;
                 applyGift(g); cust.claimed.push(g.id); got.push(stripTxt(g.label) || g.id);
                 try { if (mqttClient && mqttClient.connected) mqttClient.publish(MQTT_TOPIC_ADMIN, JSON.stringify({ id: playerId, t: 'ack', gid: g.id, name: player.name })); } catch (e) { }
@@ -1997,7 +2000,7 @@
             const g = id => document.getElementById(id), xc = d.events.xcoins || {}, hl = d.events.halloween || 'auto', onl = onlineList();
             g('adm-tabs').innerHTML = [['regalos', '🎁 Regalos'], ['insignias', '🏅 Insignias'], ['eventos', '🎉 Eventos'], ['musica', '🎵 Canciones'], ['mundo3d', '🌐 Mundo 3D']].map(([k, l]) => `<button onclick="ADM.tab='${k}';admRender()" class="${ADM.tab === k ? 'cp-button text-[#442200]' : 'bg-[#004488] text-white'} font-display font-black text-sm px-3 py-1.5 rounded-xl">${l}</button>`).join('');
             let h = '';
-            if (ADM.tab === 'regalos') h = `<div class="adm-box">🟢 Conectados ahora: <b>${onl.length}</b> <button onclick="admRender()" class="adm-mini">↻ Actualizar</button><div class="adm-sm" style="margin-top:.3rem">${onlineInfo().slice(0, 12).map(o => esc(o.name) + (o.old ? ' <span style="color:#ffb347">⚠ versión vieja' + (o.v ? ' (' + esc(o.v) + ')' : ' (muy vieja)') + (o.u ? ' · ' + esc(o.u) : '') + '</span>' : '')).join(' · ')}</div><div class="adm-sm" style="margin-top:.3rem">⚠ = tiene una versión antigua: NO recibe regalos hasta actualizar (abrir el juego con ?v=2 al final del enlace, o Ctrl+Shift+R). · Versión del juego: ${GAME_VERSION}</div></div><p class="adm-h">Dar…</p><div class="grid gap-2"><select id="ag-aud" class="adm-in"><option value="all">👥 A TODOS (también a quien entre después)</option><option value="online">🟢 Solo a los CONECTADOS ahora (${onl.length})</option></select><select id="ag-kind" class="adm-in" onchange="admKind()"><option value="coins">💰 Dinero</option><option value="badge">🏅 Insignia</option><option value="hat">🎩 Accesorio</option><option value="color">🎨 Color</option><option value="furn">🛋️ Mueble de cabaña</option></select><div id="ag-val"></div><input id="ag-label" class="adm-in" maxlength="60" placeholder="Mensaje (opcional) ej: ¡Regalo de Halloween!"><label class="adm-sm">Se puede reclamar durante:</label><select id="ag-until" class="adm-in">${DUR}</select><button onclick="admAddGift()" class="cp-button text-[#442200] font-display font-black py-2 rounded-xl text-sm">⚡ Enviar ahora</button></div><p class="adm-h mt-4">Regalos (${d.gifts.length})</p>` + (d.gifts.map((x, i) => `<div class="adm-row"><span>${esc(stripTxt(x.label) || x.id)} <span class="adm-sm">· ${x.kind}${x.qty > 1 ? ' ×' + x.qty : ''} · ${x.aud === 'online' ? '🟢 ' + (x.targets || []).length + ' conectados' : '👥 todos'}${x.until ? ' · hasta ' + new Date(x.until).toLocaleString() : ''}</span> <span class="adm-sm" id="ack-${x.id}"></span></span><button onclick="ADM.draft.gifts.splice(${i},1);admLive()" class="text-red-300 font-black">✕</button></div>`).join('') || '<p class="adm-sm">Ninguno.</p>');
+            if (ADM.tab === 'regalos') h = `<div class="adm-box">🟢 Conectados ahora: <b>${onl.length}</b> <button onclick="admRender()" class="adm-mini">↻ Actualizar</button><div class="adm-sm" style="margin-top:.3rem">${onlineInfo().slice(0, 12).map(o => esc(o.name) + (o.old ? ' <span style="color:#ffb347">⚠ versión vieja' + (o.v ? ' (' + esc(o.v) + ')' : ' (muy vieja)') + (o.u ? ' · ' + esc(o.u) : '') + '</span>' : '')).join(' · ')}</div><div class="adm-sm" style="margin-top:.3rem">⚠ = tiene una versión antigua: NO recibe regalos hasta actualizar (abrir el juego con ?v=2 al final del enlace, o Ctrl+Shift+R). · Versión del juego: ${GAME_VERSION}</div></div><p class="adm-h">Dar…</p><div class="grid gap-2"><select id="ag-aud" class="adm-in"><option value="all">👥 A TODOS los que ya juegan (aunque entren más tarde)</option><option value="online">🟢 Solo a los CONECTADOS ahora (${onl.length})</option></select><select id="ag-kind" class="adm-in" onchange="admKind()"><option value="coins">💰 Dinero</option><option value="badge">🏅 Insignia</option><option value="hat">🎩 Accesorio</option><option value="color">🎨 Color</option><option value="furn">🛋️ Mueble de cabaña</option></select><div id="ag-val"></div><input id="ag-label" class="adm-in" maxlength="60" placeholder="Mensaje (opcional) ej: ¡Regalo de Halloween!"><label class="adm-sm">Se puede reclamar durante:</label><select id="ag-until" class="adm-in">${DUR}</select><button onclick="admAddGift()" class="cp-button text-[#442200] font-display font-black py-2 rounded-xl text-sm">⚡ Enviar ahora</button></div><p class="adm-h mt-4">Regalos (${d.gifts.length})</p>` + (d.gifts.map((x, i) => `<div class="adm-row"><span>${esc(stripTxt(x.label) || x.id)} <span class="adm-sm">· ${x.kind}${x.qty > 1 ? ' ×' + x.qty : ''} · ${x.aud === 'online' ? '🟢 ' + (x.targets || []).length + ' conectados' : '👥 todos'}${x.until ? ' · hasta ' + new Date(x.until).toLocaleString() : ''}</span> <span class="adm-sm" id="ack-${x.id}"></span></span><button onclick="ADM.draft.gifts.splice(${i},1);admLive()" class="text-red-300 font-black">✕</button></div>`).join('') || '<p class="adm-sm">Ninguno.</p>');
             else if (ADM.tab === 'insignias') h = `<p class="adm-h">Crear insignia nueva</p><div class="grid gap-2"><div class="flex gap-2"><input id="nb-i" class="adm-in" style="width:5rem" maxlength="4" placeholder="🔥"><input id="nb-n" class="adm-in" maxlength="22" placeholder="Nombre de la insignia"></div><input id="nb-d" class="adm-in" maxlength="80" placeholder="Descripción (cómo se consigue)"><div class="flex gap-3 items-center flex-wrap"><input id="nb-c" type="color" value="#ffd400" class="adm-in" style="width:4rem;height:2.3rem"><label class="adm-opt"><input id="nb-r" type="checkbox"> Arcoíris</label><label class="adm-opt"><input id="nb-h" type="checkbox"> Oculta hasta recibirla</label></div><button onclick="admNewBadge()" class="cp-button text-[#442200] font-display font-black py-2 rounded-xl text-sm">➕ Crear insignia</button></div><p class="adm-h mt-4">Mis insignias (${d.badges.length})</p>` + (d.badges.map((b, i) => `<div class="adm-row" style="flex-wrap:wrap"><span class="${b.rainbow ? 'rainbow-text' : ''}" style="${b.rainbow ? '' : 'color:' + (/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#ffd400')}">${esc(stripTxt(b.icon))} ${esc(stripTxt(b.name))}${b.hidden ? ' <span class="adm-sm">(oculta)</span>' : ''}</span><span class="flex gap-1"><button onclick="admGiveBadge(${i},'all')" class="adm-mini">🎁 A todos</button><button onclick="admGiveBadge(${i},'online')" class="adm-mini">🟢 Conectados</button><button onclick="ADM.draft.badges.splice(${i},1);admLive()" class="text-red-300 font-black">✕</button></span></div>`).join('') || '<p class="adm-sm">Aún no creaste ninguna.</p>') + '<p class="adm-sm mt-2">Tras crear una insignia, usa los botones para regalarla. Recuerda pulsar «Publicar».</p>';
             else if (ADM.tab === 'mundo3d') h = adm3dHtml(d);
             else if (ADM.tab === 'eventos') h = `<p class="adm-h">🎃 Evento de Halloween</p><div class="flex gap-2 mb-4 flex-wrap">${[['auto', 'Automático (fechas)'], ['on', 'Encendido'], ['off', 'Apagado']].map(([v, l]) => `<label class="adm-opt"><input type="radio" name="ah" ${hl === v ? 'checked' : ''} onchange="ADM.draft.events.halloween='${v}';admLive(false)"> ${l}</label>`).join('')}</div><p class="adm-h">💰 Monedas extra en minijuegos</p><div class="grid gap-2 mb-4"><label class="adm-opt"><input id="ax-on" type="checkbox" ${xc.on ? 'checked' : ''} onchange="admXc()"> Activar</label><div class="flex gap-2"><select id="ax-m" class="adm-in" onchange="admXc()">${[2, 3, 5, 10].map(m => `<option value="${m}" ${xc.mult === m ? 'selected' : ''}>x${m}</option>`).join('')}</select><select id="ax-d" class="adm-in" onchange="admXc()">${DUR}</select></div></div><p class="adm-h">📢 Anuncio para todos</p><div class="grid gap-2"><textarea id="an-t" class="adm-in" rows="2" maxlength="160" placeholder="Texto del anuncio…">${esc((d.announce || {}).text || '')}</textarea><select id="an-d" class="adm-in">${DUR}</select><div class="flex gap-2"><button onclick="admAnn()" class="cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl text-sm">Fijar anuncio</button><button onclick="ADM.draft.announce=null;admLive()" class="bg-[#004488] text-white font-display font-black px-3 py-1.5 rounded-xl text-sm">Quitar</button></div>${d.announce ? `<p class="adm-sm">Anuncio actual: «${esc(d.announce.text)}»</p>` : ''}</div>`;
@@ -2618,6 +2621,10 @@
                 '💾 Al juntar tu progreso de dos dispositivos o importar una copia, ya no se pierden las monedas de tus códigos y regalos.',
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
+            ],
+            '2026.12.26-c': [
+                '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
+                '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
             ]
         };
         function whatsnewCheck() {
