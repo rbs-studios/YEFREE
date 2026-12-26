@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>YEFREE · Juego social multijugador de RBS Studios</title>
-    <meta name="description" content="YEFREE es el juego social multijugador de RBS Studios. Juega gratis en el navegador, sin descargar nada: chatea, decora tu iglú y entra al Mundo 3D con tus amigos.">
+    <meta name="description" content="YEFREE es el juego social multijugador de RBS Studios. Juega gratis en el navegador, sin descargar nada: chatea, decora tu cabaña y entra al Mundo 3D con tus amigos.">
     <link rel="canonical" href="https://rbs-studios.github.io/YEFREE/">
     <!-- Google Search Console: demuestra que el sitio es nuestro. No borrar. -->
     <meta name="google-site-verification" content="e4guIs8-AeEmXoBzegGkb1vNaJXim98StBZ6k1o38gQ" />
@@ -15,13 +15,13 @@
     <meta property="og:site_name" content="YEFREE">
     <meta property="og:title" content="YEFREE · Juego social multijugador de RBS Studios">
     <meta property="og:url" content="https://rbs-studios.github.io/YEFREE/">
-    <meta property="og:description" content="Juega, chatea y decora tu iglú con tus amigos en el navegador.">
+    <meta property="og:description" content="Juega, chatea y decora tu cabaña con tus amigos en el navegador.">
     <meta property="og:image" content="https://rbs-studios.github.io/YEFREE/marca/logo.jpg">
     <meta property="og:image:width" content="1024">
     <meta property="og:image:height" content="1024">
     <meta name="twitter:card" content="summary">
     <!-- Datos para buscadores: qué es YEFREE y quién lo hace -->
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios", "name": "RBS Studios", "url": "https://rbs-studios.github.io/YEFREE/", "sameAs": ["https://github.com/rbs-studios"]}, {"@type": "VideoGame", "@id": "https://rbs-studios.github.io/YEFREE/#yefree", "name": "YEFREE", "url": "https://rbs-studios.github.io/YEFREE/", "description": "YEFREE es el juego social multijugador de RBS Studios. Juega gratis en el navegador, sin descargar nada: chatea, decora tu iglú y entra al Mundo 3D con tus amigos.", "image": "https://rbs-studios.github.io/YEFREE/marca/logo.jpg", "inLanguage": "es", "genre": ["Juego social", "Multijugador"], "playMode": ["MultiPlayer", "SinglePlayer"], "gamePlatform": "Navegador web", "applicationCategory": "GameApplication", "operatingSystem": "Cualquiera", "isAccessibleForFree": true, "author": {"@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios"}, "publisher": {"@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios"}}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios", "name": "RBS Studios", "url": "https://rbs-studios.github.io/YEFREE/", "sameAs": ["https://github.com/rbs-studios"]}, {"@type": "VideoGame", "@id": "https://rbs-studios.github.io/YEFREE/#yefree", "name": "YEFREE", "url": "https://rbs-studios.github.io/YEFREE/", "description": "YEFREE es el juego social multijugador de RBS Studios. Juega gratis en el navegador, sin descargar nada: chatea, decora tu cabaña y entra al Mundo 3D con tus amigos.", "image": "https://rbs-studios.github.io/YEFREE/marca/logo.jpg", "inLanguage": "es", "genre": ["Juego social", "Multijugador"], "playMode": ["MultiPlayer", "SinglePlayer"], "gamePlatform": "Navegador web", "applicationCategory": "GameApplication", "operatingSystem": "Cualquiera", "isAccessibleForFree": true, "author": {"@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios"}, "publisher": {"@id": "https://rbs-studios.github.io/YEFREE/#rbs-studios"}}]}</script>
     <script src="analitica.js" defer></script>
     <!-- Tailwind CSS & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -51,6 +51,7 @@
             }
         }
     </script>
+    <link rel="stylesheet" href="cabana.css?v=2026.12.26-b">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -139,7 +140,7 @@
         <div class="cp-box w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 space-y-4 text-center shadow-2xl">
             <img src="marca/logo-480.jpg" width="480" height="480" alt="YEFREE" class="w-32 h-32 sm:w-40 sm:h-40 mx-auto rounded-3xl shadow-lg mb-1 [@media(max-height:480px)]:hidden">
             <h2 class="font-display font-black text-2xl sm:text-3xl text-white tracking-wide">¡Bienvenido a YEFREE!</h2>
-            <p class="text-sm text-white [@media(max-height:480px)]:hidden">El juego social de RBS Studios: chatea, decora tu iglú y juega con tus amigos.</p>
+            <p class="text-sm text-white [@media(max-height:480px)]:hidden">El juego social de RBS Studios: chatea, decora tu cabaña y juega con tus amigos.</p>
             <p class="text-xs text-cyan-200">Ingresa tu usuario para conectarte al multijugador.</p>
             <p id="auth-resume" class="hidden text-sm font-bold text-[#ffcc00]"></p>
 
@@ -227,8 +228,8 @@
                         <button onclick="openIglooDirectoryModal()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
                             <span class="text-xl sm:text-2xl">🏠</span>
                             <div>
-                                <div class="font-display font-black text-white text-xs sm:text-sm">Visitar Iglús</div>
-                                <div class="text-[9px] sm:text-[10px] text-cyan-200">Explora iglús de la isla</div>
+                                <div class="font-display font-black text-white text-xs sm:text-sm">Visitar Cabañas</div>
+                                <div class="text-[9px] sm:text-[10px] text-cyan-200">Entra a las cabañas de otros</div>
                             </div>
                         </button>
                         <button onclick="achOpen()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
@@ -266,8 +267,8 @@
             <nav class="hidden md:flex items-center gap-2 font-display font-extrabold text-sm">
                 <button onclick="returnToHomeMenu()" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏠 Menú</button>
                 <button onclick="switchRoom('plaza')" id="btn-mundo" class="px-3 py-1 rounded-xl cp-button text-[#442200]">🌍 Mundo</button>
-                <button onclick="switchTab('casa')" id="btn-casa" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏠 Mi Iglú</button>
-                <button onclick="openIglooDirectoryModal()" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🌀 Iglús</button>
+                <button onclick="teleportToMyIgloo()" id="btn-casa" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏡 Mi Cabaña</button>
+                <button onclick="openIglooDirectoryModal()" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🌀 Cabañas</button>
                 <button onclick="mgOpen()" class="px-3 py-1 rounded-xl cp-button-green text-white">🎮 Juegos</button>
                 <a href="rbsgstore.html" class="px-3 py-1 rounded-xl bg-[#0066cc] text-white">🏪 Tienda</a>
             </nav>
@@ -333,21 +334,20 @@
         <div id="view-casa" class="absolute inset-0 bg-[#002244] hidden flex flex-col">
             <div class="p-3 sm:p-4 bg-[#003366] border-b-4 border-[#001122] flex flex-wrap justify-between items-center gap-2 shrink-0">
                 <div>
-                    <h2 id="igloo-owner-title" class="font-display font-black text-lg sm:text-2xl text-[#ffcc00] flex items-center gap-2">🏠 Iglú</h2>
-                    <p class="text-[10px] sm:text-xs text-cyan-200">Visita o decora iglús en línea.</p>
+                    <h2 id="igloo-owner-title" class="font-display font-black text-lg sm:text-2xl text-[#ffcc00]">🏠 Mi cabaña</h2>
+                    <p id="cab-donde" class="text-[10px] sm:text-xs text-cyan-200"></p>
                 </div>
                 <div class="flex gap-1.5 sm:gap-2">
-                    <button onclick="togglePublicIgloo()" id="btn-toggle-public" class="bg-[#0088cc] border-2 border-[#004488] text-white font-display font-black px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs">🌐 Público</button>
-                    <button onclick="toggleEditIgloo()" id="btn-edit-igloo" class="bg-[#9900cc] border-2 border-[#440066] text-white font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🛠️ Editar</button>
-                    <button onclick="openFurnitureShop()" class="cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🛒 Tienda</button>
+                    <button onclick="Cabana.publica()" id="btn-toggle-public" class="bg-[#0088cc] border-2 border-[#004488] text-white font-display font-black px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs">🌐 Pública</button>
+                    <button onclick="Cabana.edita()" id="btn-edit-igloo" class="bg-[#9900cc] border-2 border-[#440066] text-white font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🛠️ Decorar</button>
+                    <button onclick="Cabana.abreTienda()" id="cab-btn-tienda" class="cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🛒 Muebles</button>
+                    <button onclick="teleportToMyIgloo()" id="cab-btn-volver" class="hidden cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">🏡 Ir a la mía</button>
                 </div>
             </div>
             <div class="flex-1 relative overflow-hidden flex items-center justify-center bg-[#001833]">
                 <canvas id="iglooCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
-                <div id="edit-mode-banner" class="absolute top-3 cp-box px-4 py-1.5 rounded-xl text-[11px] sm:text-xs font-display font-black text-[#ffcc00] shadow-2xl hidden animate-bounce">
-                    Modo Edición: Toca donde quieras colocar el mueble.
-                </div>
             </div>
+            <div id="cab-cajon" class="hidden"><div id="cab-pest"></div><div id="cab-sel"></div><div id="cab-tira"></div></div>
         </div>
     </main>
 
@@ -431,7 +431,7 @@
     <div id="igloo-directory-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="cp-box w-full max-w-md rounded-3xl p-5 space-y-3">
             <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
-                <h3 class="font-display font-black text-xl text-[#ffcc00]">🌀 Iglús</h3>
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🌀 Cabañas</h3>
                 <button onclick="closeIglooDirectoryModal()" class="text-white font-black text-lg">✕</button>
             </div>
             <div id="igloo-list-container" class="grid grid-cols-1 gap-2.5 max-h-60 overflow-y-auto"></div>
@@ -471,35 +471,24 @@
                     <span class="text-xs text-cyan-100">Gana monedas</span>
                 </button>
                 <button onclick="teleportToMyIgloo(); closeMapModal();" class="p-3 bg-[#003366] hover:bg-[#004488] border-2 border-[#001122] rounded-2xl text-left font-display font-black text-purple-300 text-base flex items-center justify-between">
-                    <span>🏠 Mi Iglú Personal</span>
+                    <span>🏡 Mi Cabaña</span>
                     <span class="text-xs text-cyan-200">Tu casa</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <div id="furniture-shop-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="cp-box w-full max-w-md rounded-3xl p-5 space-y-3">
-            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2">
-                <h3 class="font-display font-black text-xl text-[#ffcc00]">🛒 Tienda</h3>
-                <button onclick="closeFurnitureShop()" class="text-white font-black text-lg">✕</button>
+    <div id="furniture-shop-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <div class="cp-box w-full max-w-2xl rounded-3xl p-4 flex flex-col gap-2.5 h-[88vh] max-h-[640px]">
+            <div class="flex justify-between items-center border-b-2 border-[#002244] pb-2 gap-2">
+                <h3 class="font-display font-black text-xl text-[#ffcc00]">🛒 Muebles</h3>
+                <span id="cab-saldo" class="ml-auto font-display font-black text-[#ffcc00] bg-[#002244] rounded-xl px-3 py-0.5"></span>
+                <button onclick="Cabana.cierraTienda()" class="text-white font-black text-lg px-2" aria-label="Cerrar">✕</button>
             </div>
-            <div class="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto">
-                <div class="bg-[#004488] border-2 border-[#002244] rounded-2xl p-3 flex flex-col justify-between text-center">
-                    <div>
-                        <div class="text-3xl mb-1">🛋️</div>
-                        <h4 class="font-display font-black text-white text-sm">Sillón Club</h4>
-                    </div>
-                    <button onclick="buyFurniture('Sillón Club', '🛋️', 30)" class="cp-button text-[#442200] font-display font-black py-1.5 rounded-xl text-xs mt-2">30 🪙 Comprar</button>
-                </div>
-                <div class="bg-[#004488] border-2 border-[#002244] rounded-2xl p-3 flex flex-col justify-between text-center">
-                    <div>
-                        <div class="text-3xl mb-1">🪩</div>
-                        <h4 class="font-display font-black text-white text-sm">Esfera Disco</h4>
-                    </div>
-                    <button onclick="buyFurniture('Esfera Disco', '🪩', 50)" class="cp-button text-[#442200] font-display font-black py-1.5 rounded-xl text-xs mt-2">50 🪙 Comprar</button>
-                </div>
-            </div>
+            <div id="cab-cats"></div>
+            <p id="cab-nota" class="text-xs text-cyan-100 font-semibold"></p>
+            <div id="cab-tienda"></div>
+            <button data-cab="decorar" class="cp-button-green text-white font-display font-black py-2 rounded-2xl text-sm shrink-0">🛠️ Colocar mis muebles</button>
         </div>
     </div>
 
@@ -631,6 +620,9 @@
     <style>.adm-in{width:100%;background:#002244;border:2px solid #0066cc;border-radius:.75rem;padding:.45rem .7rem;color:#fff;font-weight:700;font-size:.85rem;box-sizing:border-box}.adm-in:focus{outline:none;border-color:#ffcc00}.adm-h{color:#ffcc00;font-weight:900;font-size:.85rem;margin-bottom:.4rem}.adm-sm{color:#9fd8ff;font-size:.7rem;font-weight:700}.adm-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:#004488;border-radius:.7rem;padding:.4rem .7rem;margin-bottom:.35rem;color:#fff;font-weight:800;font-size:.8rem}.adm-box{background:#003366;border:2px solid #0066cc;border-radius:.8rem;padding:.5rem .7rem;color:#fff;font-weight:800;font-size:.8rem;margin-bottom:.6rem}.adm-mini{background:#004488;color:#fff;border-radius:.5rem;padding:.15rem .5rem;font-size:.7rem;font-weight:800;border:1px solid #0a5aa8}.adm-opt{display:flex;align-items:center;gap:.35rem;color:#fff;font-weight:800;font-size:.8rem}</style>
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
+    <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
+    <script src="cabana-muebles.js?v=2026.12.26-b"></script>
+    <script src="cabana.js?v=2026.12.26-b"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -644,13 +636,9 @@
         let fcTutorialStep = 0;
         let currentTab = 'mundo';
         let currentRoom = 'plaza';
-        let isEditingIgloo = false;
-        let selectedFurnitureToPlace = null;
         let animFrameCounter = 0;
-        let isMyIglooPublic = true;
         let currentIglooHost = 'Invitado';
 
-        const MAX_FURN = 14; // muebles por iglú
         const PROMO_CODES = { '1234': 1, 'YEFREE2026': 500, 'YEFREEWORLD': 1000, 'YEFITO': 250 };
 
         const ROOM_NAMES = {
@@ -732,7 +720,8 @@
 
         function resizeCanvases() {
             [canvas, iglooCanvas].forEach(c => {
-                if(c && c.parentElement) {
+                if(c === iglooCanvas) Cabana.talla();
+                else if(c && c.parentElement) {
                     c.width = c.parentElement.clientWidth || window.innerWidth;
                     c.height = c.parentElement.clientHeight || window.innerHeight;
                 }
@@ -756,18 +745,8 @@
                 const clickX = clientX - rect.left;
                 const clickY = clientY - rect.top;
 
-                if(currentTab === 'casa' && isEditingIgloo && currentIglooHost === player.name) {
-                    if(selectedFurnitureToPlace) {
-                        cust.placeFurn(selectedFurnitureToPlace, clickX / rect.width, clickY / rect.height);
-                        selectedFurnitureToPlace = null;
-                        isEditingIgloo = false;
-                        document.getElementById('edit-mode-banner').classList.add('hidden');
-                        document.getElementById('btn-edit-igloo').innerText = '🛠️ Editar';
-                    } else { cust.removeFurn(clickX / rect.width, clickY / rect.height); }
-                } else {
-                    player.targetX = clickX;
-                    player.targetY = clickY;
-                }
+                player.targetX = clickX;
+                player.targetY = clickY;
             };
 
             targetCanvas.addEventListener('click', e => handleMoveInput(e.clientX, e.clientY));
@@ -778,7 +757,7 @@
                 }
             }, { passive: false });
         }
-        setupControls(canvas); setupControls(iglooCanvas);
+        setupControls(canvas); Cabana.controles(iglooCanvas);
 
         // --- MULTIJUGADOR MQTT ---
         const MQTT_TOPIC_POS = 'yefree/global/players';
@@ -811,6 +790,7 @@
                         return;
                     }
                     if (topic === MQTT_TOPIC_POS) {
+                        if (data.cab || data.cabq) { Cabana.red(data); return; }
                         if (data.snow) { SNOWF.remote(data.snow); return; }
                         netUpdate(data);
                     } else if (topic === MQTT_TOPIC_CHAT) {
@@ -825,7 +805,7 @@
         // Estado de los otros jugadores: la posición recibida es el DESTINO; p.x/p.y se suavizan cada frame.
         function netUpdate(d) {
             const n = d.player; if (!n) return; const id = d.id; let p = remotePlayers[id];
-            const loc = n.currentTab + '|' + n.currentRoom + '|' + n.currentIglooHost;
+            const loc = n.currentTab + '|' + n.currentRoom + '|' + n.currentIglooHost + '|' + (n.cr || 0);
             if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 38, pety: n.y + 8 }; }
             const kx = p.x, ky = p.y, snap = p.loc !== loc; Object.assign(p, n); p.loc = loc; p.tx = n.x; p.ty = n.y;
             p.x = snap ? n.x : kx; p.y = snap ? n.y : ky; lastMsgTime[id] = Date.now();
@@ -857,7 +837,7 @@
         function broadcastPlayerState() {
             const now = Date.now();
             if (mqttClient && mqttClient.connected && now - lastBroadcast >= 80) {
-                const sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat].join('|');
+                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp].join('|');
                 if (sig !== lastSig || now - lastBroadcast >= 1500) {
                     lastSig = sig; lastBroadcast = now;
                     mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({
@@ -865,7 +845,7 @@
                         player: {
                             name: player.name, v: GAME_VERSION, u: location.pathname.split('/').pop() || 'index.html', badge: player.badge || '', emote: player.emote || '', x: Math.round(player.x), y: Math.round(player.y), color: player.color, hat: player.hat,
                             pa: activePet.aura, ph: activePet.hat, speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
-                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, furn: (currentTab === 'casa' && currentIglooHost === player.name) ? cust.furn : undefined
+                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp
                         }
                     }), { qos: 0 });
                 }
@@ -896,7 +876,7 @@
             document.getElementById('home-coin-counter').innerText = coins;
             document.getElementById('player-avatar-name').innerText = player.name;
             document.getElementById('home-profile-name').innerText = player.name;
-            document.getElementById('igloo-owner-title').innerText = `🏠 Iglú de ${player.name}`;
+            Cabana.titulo();
             const nameEl = document.getElementById('current-room-name');
             if (nameEl) nameEl.innerText = ROOM_NAMES[currentRoom] || 'Plaza Nevada';
         }
@@ -1033,7 +1013,7 @@
                 name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
                 color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
                 badges: cust.badges, badge: player.badge || '', stats: cust.stats,
-                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, furn: cust.furn, claimed: cust.claimed, cb: cust.cb, tx: cust.tx
+                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx
             };
             localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
         }
@@ -1150,9 +1130,11 @@
                 }
             }
 
-            const activeC = currentTab === 'casa' ? iglooCanvas : canvas;
-            player.x = Math.max(30, Math.min(activeC.width - 30, player.x));
-            player.y = Math.max(currentTab === 'casa' ? 80 : Math.round(activeC.height * 0.3), Math.min(activeC.height - 30, player.y));
+            if(currentTab === 'casa') Cabana.mueve();
+            else {
+                player.x = Math.max(30, Math.min(canvas.width - 30, player.x));
+                player.y = Math.max(Math.round(canvas.height * 0.3), Math.min(canvas.height - 30, player.y));
+            }
 
             player.currentFrame = Math.floor(animFrameCounter / 5) % TOTAL_FRAMES;
             activePet.currentFrame = Math.floor(animFrameCounter / 4) % TOTAL_FRAMES;
@@ -1610,14 +1592,14 @@
             rbs: { name: 'Cliente RBS', icon: '🏪', color: '#7cff9a', how: 'Vincula tu cuenta con la tienda RBSGstore.' }
         });
         const BASE_COLORS = COLORS.length;
-        // cust.tx: lo que dio o costó cada cosa única ('c:'código, 'g:'regalo, 'o:'compra → monedas; un regalo de muebles guarda los muebles). Lo usa mergeSaves.
-        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [], furn: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
+        // cust.tx: lo que dio o costó cada cosa única ('c:'código, 'g:'regalo, 'o:'compra → monedas; los muebles regalados guardan la lista de muebles, ver cabana.js). Lo usa mergeSaves.
+        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
         const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
         cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
-        cust.reset = function () { _rs(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.furn = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); };
+        cust.reset = function () { _rs(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); Cabana.reinicia(); };
         cust.load = function (d) {
-            this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : []; this.furn = Array.isArray(d.furn) ? d.furn.slice(0, MAX_FURN) : [];
-            const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors();
+            this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : [];
+            const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d);
         };
         const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
         const _lk = cust.has.bind(cust);
@@ -1634,7 +1616,7 @@
             return this.quests;
         };
         cust.qadd = function (k, n) { const q = this.daily(); q.list.forEach(x => { if (x.k === k && !x.claimed) x.have = Math.min(x.need, x.have + (n || 1)); }); saveUserData(); };
-        cust.claim = function (i) { const x = this.daily().list[i]; if (!x || x.claimed || x.have < x.need) return; x.claimed = true; coins += x.r; updateDisplays(); saveUserData(); if (this.quests.list.every(q => q.claimed)) this.award('constante'); this.render(); };
+        cust.claim = function (i) { const x = this.daily().list[i]; if (!x || x.claimed || x.have < x.need) return; x.claimed = true; coins += x.r; updateDisplays(); saveUserData(); if (this.quests.list.every(q => q.claimed)) { this.award('constante'); Cabana.sorpresa('misiones:' + this.quests.date, 10, 100, 'Mueble sorpresa por tus misiones'); } this.render(); };
         const _vis = cust.visit.bind(cust); cust.visit = function (t) { _vis(t); if (t === 'mundo') { const q = this.daily(); if (!q.rooms.includes(currentRoom)) { q.rooms.push(currentRoom); this.qadd('rooms'); } } };
         // ---- Mascota con vida ----
         cust.feed = function () { if (coins < 5) { this.toast('🪙 Necesitas 5 monedas'); return; } coins -= 5; this.pet.hunger = Math.min(100, this.pet.hunger + 35); updateDisplays(); saveUserData(); sfx('buy'); this.render(); };
@@ -1652,7 +1634,7 @@
                 const it = (ico, nm, id, pr, st) => `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="text-2xl">${ico}</div><div class="flex-1 text-left text-sm font-display font-black text-white">${nm}</div>${this.owned.includes(id) ? '<span class="text-green-300 text-[11px] font-black">✔ Tuyo</span>' : `<button onclick="cust.buy('${id}',${pr})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">${pr} 🪙</button>`}</div>`;
                 g('cust-body').innerHTML = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorios</p><div class="grid gap-1.5 mb-3">` + Object.keys(HAT_SHOP).map(h => { const x = HATS.find(a => a[0] === h); return it(x[1], x[2], h, HAT_SHOP[h]); }).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Colores especiales</p><div class="grid gap-1.5">` + Object.keys(SHOP_COLORS).map(c => it(`<span class="inline-block w-6 h-6 rounded-full border-2 border-white" style="background:${c}"></span>`, 'Color ' + c, c, SHOP_COLORS[c])).join('') + `</div>`;
             } else if (this.tab === 'misiones') {
-                g('cust-body').innerHTML = `<p class="text-[11px] text-cyan-200 mb-2 italic">Infonito: "Misiones del día. No es explotación laboral si te pagan en monedas 🥲"</p>` + this.daily().list.map((x, i) => { const done = x.have >= x.need; return `<div class="rounded-xl p-2 mb-1.5 bg-[#004488]"><div class="flex justify-between text-xs font-black text-white"><span>${x.t}</span><span>${x.have}/${x.need}</span></div><div class="h-2 bg-[#002244] rounded-full my-1 overflow-hidden"><div class="h-full bg-[#ffcc00]" style="width:${x.have / x.need * 100}%"></div></div>${x.claimed ? '<div class="text-[11px] text-green-300 font-black">✔ Cobrada</div>' : `<button onclick="cust.claim(${i})" ${done ? '' : 'disabled'} class="${done ? 'cp-button text-[#442200]' : 'bg-[#002244] text-gray-400'} font-display font-black text-[11px] px-2 py-0.5 rounded-lg">Cobrar ${x.r} 🪙</button>`}</div>`; }).join('');
+                g('cust-body').innerHTML = `<p class="text-[11px] text-cyan-200 mb-2 italic">Infonito: "Misiones del día. No es explotación laboral si te pagan en monedas 🥲"</p><p class="text-[11px] text-white font-bold mb-2">🎁 Cobra las 3 y te llevas un mueble sorpresa para tu cabaña.</p>` + this.daily().list.map((x, i) => { const done = x.have >= x.need; return `<div class="rounded-xl p-2 mb-1.5 bg-[#004488]"><div class="flex justify-between text-xs font-black text-white"><span>${x.t}</span><span>${x.have}/${x.need}</span></div><div class="h-2 bg-[#002244] rounded-full my-1 overflow-hidden"><div class="h-full bg-[#ffcc00]" style="width:${x.have / x.need * 100}%"></div></div>${x.claimed ? '<div class="text-[11px] text-green-300 font-black">✔ Cobrada</div>' : `<button onclick="cust.claim(${i})" ${done ? '' : 'disabled'} class="${done ? 'cp-button text-[#442200]' : 'bg-[#002244] text-gray-400'} font-display font-black text-[11px] px-2 py-0.5 rounded-lg">Cobrar ${x.r} 🪙</button>`}</div>`; }).join('');
             }
             this.dom();
         };
@@ -1666,13 +1648,13 @@
         const SNOWF = {
             balls: [], fx: [], cd: 0,
             remote(b) { this.balls.push(Object.assign({}, b)); },
-            draw(c, tab) {
-                const here = b => b.tab === currentTab && (currentTab === 'mundo' ? b.room === currentRoom : b.host === currentIglooHost), W = c.canvas.width, H = c.canvas.height;
+            draw(c, tab, W, H) {
+                const here = b => b.tab === currentTab && (currentTab === 'mundo' ? b.room === currentRoom : b.host === currentIglooHost && (b.cr || 0) === Cabana.cuarto());
                 this.balls = this.balls.filter(b => here(b) && b.life > 0 && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20);
                 this.balls.forEach(b => {
                     b.x += b.vx; b.y += b.vy; b.life--;
                     if (b.id !== playerId) { if (Math.hypot(b.x - player.x, b.y - player.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); player.hitUntil = Date.now() + 400; sfx('splat'); appendChatMessageUI('Sistema', `❄️ ${b.name} te dio con una bola de nieve`); } }
-                    else Object.values(remotePlayers).forEach(p => { if (b.life > 0 && p.currentTab === currentTab && Math.hypot(b.x - p.x, b.y - p.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); sfx('splat'); cust.stats.hits = (cust.stats.hits || 0) + 1; if (cust.stats.hits >= 10) cust.award('guerrero'); saveUserData(); } });
+                    else Object.values(remotePlayers).forEach(p => { if (b.life > 0 && p.currentTab === currentTab && (currentTab === 'mundo' || Cabana.visible(p)) && Math.hypot(b.x - p.x, b.y - p.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); sfx('splat'); cust.stats.hits = (cust.stats.hits || 0) + 1; if (cust.stats.hits >= 10) cust.award('guerrero'); saveUserData(); } });
                     dot(c, b.x, b.y, 6, '#ffffff');
                 });
                 this.fx.forEach(f => { f.t++; for (let i = 0; i < 6; i++) { const a = i * 1.05; dot(c, f.x + Math.cos(a) * f.t * 2.2, f.y + Math.sin(a) * f.t * 2.2, Math.max(.5, 4 - f.t / 4), 'rgba(255,255,255,.9)'); } }); this.fx = this.fx.filter(f => f.t < 14);
@@ -1681,15 +1663,14 @@
         function throwBall() {
             if (Date.now() < SNOWF.cd || (currentTab !== 'mundo' && currentTab !== 'casa')) return; SNOWF.cd = Date.now() + 600;
             let dx = player.facingLeft ? -1 : 1, dy = 0, best = null, bd = 420;
-            Object.values(remotePlayers).forEach(p => { if (p.currentTab === currentTab && (currentTab === 'mundo' ? p.currentRoom === currentRoom : p.currentIglooHost === currentIglooHost)) { const d = Math.hypot(p.x - player.x, p.y - player.y); if (d < bd) { bd = d; best = p; } } });
+            Object.values(remotePlayers).forEach(p => { if (p.currentTab === currentTab && (currentTab === 'mundo' ? p.currentRoom === currentRoom : Cabana.visible(p))) { const d = Math.hypot(p.x - player.x, p.y - player.y); if (d < bd) { bd = d; best = p; } } });
             if (best) { dx = best.x - player.x; dy = best.y - player.y; } const L = Math.hypot(dx, dy) || 1;
-            const b = { id: playerId, name: player.name, x: player.x, y: player.y - 10, vx: dx / L * 7, vy: dy / L * 7, life: 70, tab: currentTab, room: currentRoom, host: currentIglooHost };
+            const b = { id: playerId, name: player.name, x: player.x, y: player.y - 10, vx: dx / L * 7, vy: dy / L * 7, life: 70, tab: currentTab, room: currentRoom, host: currentIglooHost, cr: Cabana.estado().cr };
             SNOWF.balls.push(b); sfx('throw'); cust.qadd('snow');
             if (mqttClient && mqttClient.connected) mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({ id: playerId, snow: b }));
         }
         window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'q' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) throwBall(); });
-        const _rw = renderWorld; renderWorld = function () { _rw.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(ctx, 'mundo'); };
-        const _ri2 = renderIgloo; renderIgloo = function () { _ri2.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(iglooCtx, 'casa'); };
+        const _rw = renderWorld; renderWorld = function () { _rw.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(ctx, 'mundo', canvas.width, canvas.height); };
         // ---- Chat: colores, comandos, filtro y mensajes privados ----
         const BAD = ['puta', 'puto', 'mierda', 'pendejo', 'pendeja', 'idiota', 'imbecil', 'imbécil', 'estupido', 'estúpido', 'cabron', 'cabrón', 'verga', 'carajo', 'maricon', 'maricón', 'zorra', 'culiao', 'conchetumare'];
         function filterText(t) { return BAD.reduce((s, w) => s.replace(new RegExp('\\b' + w + '\\b', 'gi'), m => '*'.repeat(m.length)), String(t)); }
@@ -1715,13 +1696,8 @@
         function friendsClose() { document.getElementById('friends-modal').classList.add('hidden'); clearInterval(_frT); }
         function friendsAdd() { const i = document.getElementById('friend-input'); cust.addFriend(i.value); i.value = ''; }
         function friendOnline(f) { return Object.values(remotePlayers).find(p => cust.norm(p.name) === cust.norm(f)); }
-        function friendGo(i) { const p = friendOnline(cust.friends[i]); if (!p) return; if (p.currentTab === 'casa') { currentIglooHost = p.currentIglooHost; switchTab('casa'); } else switchRoom(p.currentRoom); friendsClose(); }
-        function friendsRender() { const L = document.getElementById('friends-list'); if (!L) return; L.innerHTML = cust.friends.length ? cust.friends.map((f, i) => { const p = friendOnline(f); return `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="flex-1 text-left"><div class="font-display font-black text-sm text-white">${esc(f)}</div><div class="text-[10px] text-cyan-100">${p ? '🟢 ' + (p.currentTab === 'casa' ? '🏠 iglú de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOM_NAMES[p.currentRoom] || p.currentRoom)) : '⚫ desconectado'}</div></div>${p ? `<button onclick="friendGo(${i})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">Ir</button>` : ''}<button onclick="cust.delFriend(${i})" class="text-white font-black px-1">✕</button></div>`; }).join('') : '<p class="text-xs text-cyan-200">Aún no tienes amigos agregados.</p>'; }
-        // ---- Iglú: muebles que se colocan, se guardan y se ven ----
-        const FURN_FULL = `Tu iglú está lleno (${MAX_FURN} muebles). Quita uno con 🛠️ Editar para poner otro.`;
-        cust.placeFurn = function (it, fx, fy) { if (this.furn.length >= MAX_FURN) { coins += it.price || 0; updateDisplays(); saveUserData(); this.toast(FURN_FULL + (it.price ? ' Te devolvimos ' + it.price + ' 🪙' : '')); return; } this.furn.push({ e: it.emoji, n: it.name, x: fx, y: fy }); saveUserData(); sfx('buy'); };
-        cust.removeFurn = function (fx, fy) { let bi = -1, bd = .06; this.furn.forEach((f, i) => { const d = Math.hypot(f.x - fx, f.y - fy); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) { this.furn.splice(bi, 1); saveUserData(); sfx('miss'); } };
-        cust.drawFurn = function (c, w, h) { let list = this.furn; if (currentIglooHost !== player.name) { const p = Object.values(remotePlayers).find(p => p.name === currentIglooHost && p.furn); list = p ? p.furn : []; } c.save(); c.font = '38px serif'; c.textAlign = 'center'; list.forEach(f => { ell(c, f.x * w, f.y * h + 14, 20, 6, 'rgba(0,30,70,.25)'); c.fillText(f.e, f.x * w, f.y * h + 10); }); c.restore(); };
+        function friendGo(i) { const p = friendOnline(cust.friends[i]); if (!p) return; if (p.currentTab === 'casa') teleportToIgloo(p.currentIglooHost); else switchRoom(p.currentRoom); friendsClose(); }
+        function friendsRender() { const L = document.getElementById('friends-list'); if (!L) return; L.innerHTML = cust.friends.length ? cust.friends.map((f, i) => { const p = friendOnline(f); return `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="flex-1 text-left"><div class="font-display font-black text-sm text-white">${esc(f)}</div><div class="text-[10px] text-cyan-100">${p ? '🟢 ' + (p.currentTab === 'casa' ? '🏠 cabaña de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOM_NAMES[p.currentRoom] || p.currentRoom)) : '⚫ desconectado'}</div></div>${p ? `<button onclick="friendGo(${i})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">Ir</button>` : ''}<button onclick="cust.delFriend(${i})" class="text-white font-black px-1">✕</button></div>`; }).join('') : '<p class="text-xs text-cyan-200">Aún no tienes amigos agregados.</p>'; }
         // ---- Minijuegos nuevos ----
         MGG.pesca = {
             t: '🎣 Pesca en Hielo', h: 'Toca cuando el pez pase bajo el anzuelo. ¡Cuidado con los tiburones 🦈!',
@@ -1844,19 +1820,20 @@
         const KART_PRICES = { 'kart:trineo': 150, 'kart:buggy': 250, 'kart:montacargas': 350, 'kart:balon': 500, 'kart:cohete': 700, 'kart:ovni': 900, 'rueda:barro': 80, 'rueda:dona': 120, 'rueda:pizza': 160, 'rueda:neon': 300, 'rueda:saturno': 400 };
         // Las monedas salen de UN guardado (base), pero códigos, regalos y compras se unen: aquí se suma o resta lo que solo pasó en el otro.
         // Los guardados antiguos no tienen tx: se usa el valor del código, el regalo publicado o el precio de tienda. Ante la duda, a favor del jugador.
-        function settleMerge(r, base, other) {
+        function settleMerge(r, base, other, forced) {
             const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), tx = other.tx, gifted = new Set(); let diff = 0, unknownGift = false;
             const missing = k => (other[k] || []).filter(x => !(base[k] || []).includes(x));
-            r.tx = Object.assign({}, base.tx); r.furn = (base.furn || []).slice();
-            const settle = (k, v) => { r.tx[k] = v; if (Array.isArray(v)) r.furn.push(...v.slice(0, Math.max(0, MAX_FURN - r.furn.length))); else diff += Number(v) || 0; };
+            r.tx = Object.assign({}, base.tx);
+            const settle = (k, v) => { r.tx[k] = v; if (!Array.isArray(v)) diff += Number(v) || 0; };
             missing('redeemedCodes').forEach(c => { const k = 'c:' + c; settle(k, own(tx, k) ? tx[k] : own(PROMO_CODES, c) ? PROMO_CODES[c] : 0); });
             missing('claimed').forEach(id => {
                 const k = 'g:' + id, g = (G.cfg.gifts || []).find(x => x.id === id);
                 if (own(tx, k)) settle(k, tx[k]);
-                else if (g) { if (g.kind === 'hat' || g.kind === 'color') gifted.add(g.value); settle(k, g.kind === 'coins' ? giftCoins(g) : g.kind === 'furn' ? giftFurn(g) : 0); }
+                else if (g) { if (g.kind === 'hat' || g.kind === 'color') gifted.add(g.value); settle(k, g.kind === 'coins' ? giftCoins(g) : g.kind === 'furn' ? Cabana.idsRegalo(g) : 0); }
                 else { unknownGift = true; r.claimed = r.claimed.filter(x => x !== id); } // no se sabe qué dio: queda sin cobrar y gClaim lo entrega si sigue publicado
             });
             missing('owned').forEach(id => { const k = 'o:' + id, price = own(HAT_SHOP, id) ? HAT_SHOP[id] : own(SHOP_COLORS, id) ? SHOP_COLORS[id] : own(KART_PRICES, id) ? KART_PRICES[id] : 0; settle(k, own(tx, k) ? tx[k] : !own(KART_PRICES, id) && (gifted.has(id) || unknownGift) ? 0 : -price); });
+            diff += Cabana.une(r, base, other, forced);
             r.coins = Math.max(0, (Number(base.coins) || 0) + diff);
         }
         // Une dos guardados. Gana el que tiene MÁS progreso (insignias, compras, códigos...) y, si empatan, el más reciente.
@@ -1867,7 +1844,7 @@
             const n = forceB ? b : sc(a) !== sc(b) ? (sc(a) > sc(b) ? a : b) : ((a.savedAt || 0) >= (b.savedAt || 0) ? a : b), r = Object.assign({}, n), un = (x, y) => Array.from(new Set([].concat(x || [], y || [])));
             ['redeemedCodes', 'badges', 'owned', 'friends', 'claimed'].forEach(k => r[k] = un(a[k], b[k])); r.hasCompletedTutorial = !!(a.hasCompletedTutorial || b.hasCompletedTutorial); r.cb = Object.assign({}, a.cb || {}, b.cb || {});
             const st = {}, sa = a.stats || {}, sb = b.stats || {}; new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(k => { const x = sa[k], y = sb[k]; st[k] = Array.isArray(x) || Array.isArray(y) ? un(x, y) : typeof x === 'number' || typeof y === 'number' ? Math.max(x || 0, y || 0) : (x !== undefined ? x : y); }); r.stats = st;
-            settleMerge(r, n, n === a ? b : a);
+            settleMerge(r, n, n === a ? b : a, forceB);
             return r;
         }
         const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
@@ -1930,7 +1907,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-a';
+        const GAME_VERSION = '2026.12.26-b'; // cámbiala también en version.json y en los ?v= de cabana*
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -1950,13 +1927,12 @@
         }
         const _mroom = musRoom; musRoom = function (room) { if (G.cfg.song && MUS.auto) { const i = MUS.L.findIndex(x => x.k === G.cfg.song); if (i >= 0) { musSet(i); return; } } _mroom(room); };
         const giftCoins = g => Math.max(0, Math.min(1000000, Number(g.value) || 0));
-        const giftFurn = g => Array.from({ length: Math.min(10, g.qty || 1) }, () => ({ e: stripTxt(g.value).slice(0, 4), n: stripTxt(g.name) || 'Objeto', x: .2 + Math.random() * .6, y: .45 + Math.random() * .3 }));
         function applyGift(g) {
             cust.tx['g:' + g.id] = 0;
             if (g.kind === 'coins') { const n = giftCoins(g); coins += n; cust.tx['g:' + g.id] = n; }
             else if (g.kind === 'badge') { const d = (G.cfg.badges || []).find(b => b.id === g.value); if (d) { BADGES[d.id] = cleanBadge(d); cust.cb[d.id] = cleanBadge(d); } cust.award(g.value); }
             else if (g.kind === 'hat' || g.kind === 'color') { if (!cust.owned.includes(g.value)) { cust.owned.push(g.value); cust.tx['o:' + g.value] = 0; } cust.syncColors(); }
-            else if (g.kind === 'furn') { const f = giftFurn(g).slice(0, Math.max(0, MAX_FURN - cust.furn.length)); cust.furn.push(...f); cust.tx['g:' + g.id] = f; }
+            else if (g.kind === 'furn') { delete cust.tx['g:' + g.id]; Cabana.regala('g:' + g.id, Cabana.idsRegalo(g)); }
         }
         function gClaim() {
             if (!currentUserKey || !Array.isArray(cust.claimed)) return; const now = Date.now(), got = [], me = tk(player.name), me2 = cust.norm(player.name);
@@ -2000,13 +1976,13 @@
                 : k === 'badge' ? '<select id="ag-v" class="adm-in">' + (ADM.draft.badges || []).map(b => `<option value="${b.id}">${esc(stripTxt(b.icon))} ${esc(stripTxt(b.name))} (mía)</option>`).join('') + Object.keys(BADGES).filter(i => i !== 'owner' && !/^b[a-z0-9]{6,}$/.test(i)).map(i => `<option value="${i}">${BADGES[i].icon} ${BADGES[i].name}</option>`).join('') + '</select>'
                     : k === 'hat' ? '<select id="ag-v" class="adm-in">' + HATS.filter(h => h[0] !== 'none').map(h => `<option value="${h[0]}">${h[1]} ${h[2]}</option>`).join('') + '</select>'
                         : k === 'color' ? '<input id="ag-v" type="color" value="#ff00ff" class="adm-in" style="height:2.4rem">'
-                            : '<div class="flex gap-2"><input id="ag-v" class="adm-in" maxlength="4" placeholder="Emoji 🛋️"><input id="ag-n" class="adm-in" maxlength="20" placeholder="Nombre"><input id="ag-q" type="number" min="1" max="10" value="1" class="adm-in" style="width:5rem" title="Cantidad"></div>';
+                            : '<div class="flex gap-2"><select id="ag-v" class="adm-in">' + Cabana.opciones() + '</select><input id="ag-q" type="number" min="1" max="10" value="1" class="adm-in" style="width:5rem" title="Cantidad"></div>';
         }
         function admAddGift() {
             const k = $v('ag-kind'), val = $v('ag-v'), aud = $v('ag-aud'); if (!val) { alert('Falta el valor del regalo.'); return; }
             const q = Math.max(1, Math.min(10, Number($v('ag-q')) || 1)), bd = (ADM.draft.badges || []).find(b => b.id === val);
-            const lab = $v('ag-label').trim() || ({ coins: '+' + val + ' monedas', badge: 'Insignia ' + (bd ? bd.name : (BADGES[val] || {}).name), hat: 'Accesorio nuevo', color: 'Color nuevo', furn: (q > 1 ? q + ' objetos' : 'Objeto') + ' para tu iglú' }[k]);
-            ADM.draft.gifts.push(admMkGift({ kind: k, value: k === 'coins' ? Math.max(1, Math.min(1000000, Number(val))) : val, name: $v('ag-n') || '', qty: k === 'furn' ? q : 1, label: lab, until: untilOf($v('ag-until')), aud })); admLive();
+            const lab = $v('ag-label').trim() || ({ coins: '+' + val + ' monedas', badge: 'Insignia ' + (bd ? bd.name : (BADGES[val] || {}).name), hat: 'Accesorio nuevo', color: 'Color nuevo', furn: (q > 1 ? q + ' × ' : '') + Cabana.nombreMueble(val) + ' para tu cabaña' }[k]);
+            ADM.draft.gifts.push(admMkGift({ kind: k, value: k === 'coins' ? Math.max(1, Math.min(1000000, Number(val))) : k === 'furn' ? CabanaMuebles.aEmoji(val) : val, mb: k === 'furn' ? val : undefined, name: k === 'furn' ? Cabana.nombreMueble(val) : '', qty: k === 'furn' ? q : 1, label: lab, until: untilOf($v('ag-until')), aud })); admLive();
         }
         function admNewBadge() {
             const n = $v('nb-n').trim(), ic = $v('nb-i').trim(); if (!n || !ic) { alert('Pon el nombre y un emoji para la insignia.'); return; }
@@ -2021,7 +1997,7 @@
             const g = id => document.getElementById(id), xc = d.events.xcoins || {}, hl = d.events.halloween || 'auto', onl = onlineList();
             g('adm-tabs').innerHTML = [['regalos', '🎁 Regalos'], ['insignias', '🏅 Insignias'], ['eventos', '🎉 Eventos'], ['musica', '🎵 Canciones'], ['mundo3d', '🌐 Mundo 3D']].map(([k, l]) => `<button onclick="ADM.tab='${k}';admRender()" class="${ADM.tab === k ? 'cp-button text-[#442200]' : 'bg-[#004488] text-white'} font-display font-black text-sm px-3 py-1.5 rounded-xl">${l}</button>`).join('');
             let h = '';
-            if (ADM.tab === 'regalos') h = `<div class="adm-box">🟢 Conectados ahora: <b>${onl.length}</b> <button onclick="admRender()" class="adm-mini">↻ Actualizar</button><div class="adm-sm" style="margin-top:.3rem">${onlineInfo().slice(0, 12).map(o => esc(o.name) + (o.old ? ' <span style="color:#ffb347">⚠ versión vieja' + (o.v ? ' (' + esc(o.v) + ')' : ' (muy vieja)') + (o.u ? ' · ' + esc(o.u) : '') + '</span>' : '')).join(' · ')}</div><div class="adm-sm" style="margin-top:.3rem">⚠ = tiene una versión antigua: NO recibe regalos hasta actualizar (abrir el juego con ?v=2 al final del enlace, o Ctrl+Shift+R). · Versión del juego: ${GAME_VERSION}</div></div><p class="adm-h">Dar…</p><div class="grid gap-2"><select id="ag-aud" class="adm-in"><option value="all">👥 A TODOS (también a quien entre después)</option><option value="online">🟢 Solo a los CONECTADOS ahora (${onl.length})</option></select><select id="ag-kind" class="adm-in" onchange="admKind()"><option value="coins">💰 Dinero</option><option value="badge">🏅 Insignia</option><option value="hat">🎩 Accesorio</option><option value="color">🎨 Color</option><option value="furn">🛋️ Objeto de iglú</option></select><div id="ag-val"></div><input id="ag-label" class="adm-in" maxlength="60" placeholder="Mensaje (opcional) ej: ¡Regalo de Halloween!"><label class="adm-sm">Se puede reclamar durante:</label><select id="ag-until" class="adm-in">${DUR}</select><button onclick="admAddGift()" class="cp-button text-[#442200] font-display font-black py-2 rounded-xl text-sm">⚡ Enviar ahora</button></div><p class="adm-h mt-4">Regalos (${d.gifts.length})</p>` + (d.gifts.map((x, i) => `<div class="adm-row"><span>${esc(stripTxt(x.label) || x.id)} <span class="adm-sm">· ${x.kind}${x.qty > 1 ? ' ×' + x.qty : ''} · ${x.aud === 'online' ? '🟢 ' + (x.targets || []).length + ' conectados' : '👥 todos'}${x.until ? ' · hasta ' + new Date(x.until).toLocaleString() : ''}</span> <span class="adm-sm" id="ack-${x.id}"></span></span><button onclick="ADM.draft.gifts.splice(${i},1);admLive()" class="text-red-300 font-black">✕</button></div>`).join('') || '<p class="adm-sm">Ninguno.</p>');
+            if (ADM.tab === 'regalos') h = `<div class="adm-box">🟢 Conectados ahora: <b>${onl.length}</b> <button onclick="admRender()" class="adm-mini">↻ Actualizar</button><div class="adm-sm" style="margin-top:.3rem">${onlineInfo().slice(0, 12).map(o => esc(o.name) + (o.old ? ' <span style="color:#ffb347">⚠ versión vieja' + (o.v ? ' (' + esc(o.v) + ')' : ' (muy vieja)') + (o.u ? ' · ' + esc(o.u) : '') + '</span>' : '')).join(' · ')}</div><div class="adm-sm" style="margin-top:.3rem">⚠ = tiene una versión antigua: NO recibe regalos hasta actualizar (abrir el juego con ?v=2 al final del enlace, o Ctrl+Shift+R). · Versión del juego: ${GAME_VERSION}</div></div><p class="adm-h">Dar…</p><div class="grid gap-2"><select id="ag-aud" class="adm-in"><option value="all">👥 A TODOS (también a quien entre después)</option><option value="online">🟢 Solo a los CONECTADOS ahora (${onl.length})</option></select><select id="ag-kind" class="adm-in" onchange="admKind()"><option value="coins">💰 Dinero</option><option value="badge">🏅 Insignia</option><option value="hat">🎩 Accesorio</option><option value="color">🎨 Color</option><option value="furn">🛋️ Mueble de cabaña</option></select><div id="ag-val"></div><input id="ag-label" class="adm-in" maxlength="60" placeholder="Mensaje (opcional) ej: ¡Regalo de Halloween!"><label class="adm-sm">Se puede reclamar durante:</label><select id="ag-until" class="adm-in">${DUR}</select><button onclick="admAddGift()" class="cp-button text-[#442200] font-display font-black py-2 rounded-xl text-sm">⚡ Enviar ahora</button></div><p class="adm-h mt-4">Regalos (${d.gifts.length})</p>` + (d.gifts.map((x, i) => `<div class="adm-row"><span>${esc(stripTxt(x.label) || x.id)} <span class="adm-sm">· ${x.kind}${x.qty > 1 ? ' ×' + x.qty : ''} · ${x.aud === 'online' ? '🟢 ' + (x.targets || []).length + ' conectados' : '👥 todos'}${x.until ? ' · hasta ' + new Date(x.until).toLocaleString() : ''}</span> <span class="adm-sm" id="ack-${x.id}"></span></span><button onclick="ADM.draft.gifts.splice(${i},1);admLive()" class="text-red-300 font-black">✕</button></div>`).join('') || '<p class="adm-sm">Ninguno.</p>');
             else if (ADM.tab === 'insignias') h = `<p class="adm-h">Crear insignia nueva</p><div class="grid gap-2"><div class="flex gap-2"><input id="nb-i" class="adm-in" style="width:5rem" maxlength="4" placeholder="🔥"><input id="nb-n" class="adm-in" maxlength="22" placeholder="Nombre de la insignia"></div><input id="nb-d" class="adm-in" maxlength="80" placeholder="Descripción (cómo se consigue)"><div class="flex gap-3 items-center flex-wrap"><input id="nb-c" type="color" value="#ffd400" class="adm-in" style="width:4rem;height:2.3rem"><label class="adm-opt"><input id="nb-r" type="checkbox"> Arcoíris</label><label class="adm-opt"><input id="nb-h" type="checkbox"> Oculta hasta recibirla</label></div><button onclick="admNewBadge()" class="cp-button text-[#442200] font-display font-black py-2 rounded-xl text-sm">➕ Crear insignia</button></div><p class="adm-h mt-4">Mis insignias (${d.badges.length})</p>` + (d.badges.map((b, i) => `<div class="adm-row" style="flex-wrap:wrap"><span class="${b.rainbow ? 'rainbow-text' : ''}" style="${b.rainbow ? '' : 'color:' + (/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#ffd400')}">${esc(stripTxt(b.icon))} ${esc(stripTxt(b.name))}${b.hidden ? ' <span class="adm-sm">(oculta)</span>' : ''}</span><span class="flex gap-1"><button onclick="admGiveBadge(${i},'all')" class="adm-mini">🎁 A todos</button><button onclick="admGiveBadge(${i},'online')" class="adm-mini">🟢 Conectados</button><button onclick="ADM.draft.badges.splice(${i},1);admLive()" class="text-red-300 font-black">✕</button></span></div>`).join('') || '<p class="adm-sm">Aún no creaste ninguna.</p>') + '<p class="adm-sm mt-2">Tras crear una insignia, usa los botones para regalarla. Recuerda pulsar «Publicar».</p>';
             else if (ADM.tab === 'mundo3d') h = adm3dHtml(d);
             else if (ADM.tab === 'eventos') h = `<p class="adm-h">🎃 Evento de Halloween</p><div class="flex gap-2 mb-4 flex-wrap">${[['auto', 'Automático (fechas)'], ['on', 'Encendido'], ['off', 'Apagado']].map(([v, l]) => `<label class="adm-opt"><input type="radio" name="ah" ${hl === v ? 'checked' : ''} onchange="ADM.draft.events.halloween='${v}';admLive(false)"> ${l}</label>`).join('')}</div><p class="adm-h">💰 Monedas extra en minijuegos</p><div class="grid gap-2 mb-4"><label class="adm-opt"><input id="ax-on" type="checkbox" ${xc.on ? 'checked' : ''} onchange="admXc()"> Activar</label><div class="flex gap-2"><select id="ax-m" class="adm-in" onchange="admXc()">${[2, 3, 5, 10].map(m => `<option value="${m}" ${xc.mult === m ? 'selected' : ''}>x${m}</option>`).join('')}</select><select id="ax-d" class="adm-in" onchange="admXc()">${DUR}</select></div></div><p class="adm-h">📢 Anuncio para todos</p><div class="grid gap-2"><textarea id="an-t" class="adm-in" rows="2" maxlength="160" placeholder="Texto del anuncio…">${esc((d.announce || {}).text || '')}</textarea><select id="an-d" class="adm-in">${DUR}</select><div class="flex gap-2"><button onclick="admAnn()" class="cp-button text-[#442200] font-display font-black px-3 py-1.5 rounded-xl text-sm">Fijar anuncio</button><button onclick="ADM.draft.announce=null;admLive()" class="bg-[#004488] text-white font-display font-black px-3 py-1.5 rounded-xl text-sm">Quitar</button></div>${d.announce ? `<p class="adm-sm">Anuncio actual: «${esc(d.announce.text)}»</p>` : ''}</div>`;
@@ -2174,24 +2150,7 @@
             renderSpeechBubble(ctx, player.x, player.y, player.speech);
         }
 
-        function renderIgloo() {
-            const w = iglooCanvas.width; const h = iglooCanvas.height;
-            iglooCtx.clearRect(0, 0, w, h);
-            iglooCtx.fillStyle = '#001b3a'; iglooCtx.fillRect(0, 0, w, h);
-            iglooCtx.fillStyle = '#cceeff'; iglooCtx.strokeStyle = '#003366'; iglooCtx.lineWidth = 6;
-            iglooCtx.beginPath(); iglooCtx.arc(w*0.5, h*0.5, Math.min(w, h)*0.4, 0, Math.PI*2); iglooCtx.fill(); iglooCtx.stroke();
-            cust.drawFurn(iglooCtx, w, h);
-
-            Object.values(remotePlayers).forEach(p => {
-                if(p.currentTab === 'casa' && p.currentIglooHost === currentIglooHost) {
-                    renderRemotePet(iglooCtx, p); renderRemoteRobot(iglooCtx, p);
-                }
-            });
-
-            renderYefito(iglooCtx, player.x - 35, player.y - 15);
-            renderRobot(iglooCtx, player.x, player.y);
-            renderSpeechBubble(iglooCtx, player.x, player.y, player.speech);
-        }
+        function renderIgloo() { Cabana.dibuja(); }
 
         function renderRobot(context, x, y) {
             const currentSheet = player.isMoving ? walkSpriteSheet : idleSpriteSheet;
@@ -2298,10 +2257,12 @@
         function setPlayerHat(hat) { player.hat = hat; }
 
         function switchTab(tab) {
+            if(currentTab === 'casa' && tab !== 'casa') Cabana.sale();
             currentTab = tab;
             ['mundo', 'casa'].forEach(t => { const el = document.getElementById(`view-${t}`); if(el) el.classList.add('hidden'); });
             const activeEl = document.getElementById(`view-${tab}`); if(activeEl) activeEl.classList.remove('hidden');
             resizeCanvases();
+            if(tab === 'casa') Cabana.entra();
         }
 
         function switchRoom(room) { 
@@ -2311,34 +2272,17 @@
         }
 
         function openIglooDirectoryModal() {
-            const container = document.getElementById('igloo-list-container'); container.innerHTML = '';
-            
-            container.innerHTML += `
-                <div class="bg-[#004488] border-2 border-[#002244] p-2.5 rounded-2xl flex justify-between items-center">
-                    <div>
-                        <div class="font-display font-black text-white text-sm">Iglú de ${player.name}</div>
-                        <div class="text-[10px] text-cyan-200">Tu Iglú personal</div>
-                    </div>
-                    <button onclick="teleportToIgloo('${player.name}')" class="cp-button text-[#442200] font-display font-black px-3 py-1 rounded-xl text-xs">Visitar</button>
-                </div>
-            `;
-
+            Cabana.directorio();
             document.getElementById('igloo-directory-modal').classList.remove('hidden');
         }
         function closeIglooDirectoryModal() { document.getElementById('igloo-directory-modal').classList.add('hidden'); }
 
         function teleportToIgloo(ownerName) {
             currentIglooHost = ownerName;
-            document.getElementById('igloo-owner-title').innerText = `🏠 Iglú de ${ownerName}`;
             closeIglooDirectoryModal(); document.getElementById('main-home-menu').classList.add('hidden');
             switchTab('casa');
         }
         function teleportToMyIgloo() { teleportToIgloo(player.name); }
-        function togglePublicIgloo() {
-            isMyIglooPublic = !isMyIglooPublic;
-            document.getElementById('btn-toggle-public').innerText = isMyIglooPublic ? '🌐 Público' : '🔒 Privado';
-        }
-
         function appendChatMessageUI(name, text) {
             const container = document.getElementById('chat-messages');
             if(container) {
@@ -2365,24 +2309,6 @@
             broadcastChatMessage(text);
             input.value = '';
             setTimeout(() => { player.speech = ''; }, 4000);
-        }
-
-        function toggleEditIgloo() {
-            if(currentIglooHost !== player.name) { alert('Solo puedes editar tu propio iglú.'); return; }
-            isEditingIgloo = !isEditingIgloo;
-            document.getElementById('edit-mode-banner').classList.toggle('hidden', !isEditingIgloo);
-            document.getElementById('btn-edit-igloo').innerText = isEditingIgloo ? '🛑 Cancelar' : '🛠️ Editar';
-        }
-
-        function openFurnitureShop() { document.getElementById('furniture-shop-modal').classList.remove('hidden'); }
-        function closeFurnitureShop() { document.getElementById('furniture-shop-modal').classList.add('hidden'); }
-
-        function buyFurniture(name, emoji, price) {
-            if(cust.furn.length >= MAX_FURN) { alert(FURN_FULL + ' No se te cobró nada.'); return; }
-            if(coins < price) { alert('¡No tienes suficientes monedas!'); return; }
-            coins -= price; updateDisplays(); closeFurnitureShop();
-            selectedFurnitureToPlace = { name, emoji, price }; teleportToMyIgloo(); isEditingIgloo = true;
-            document.getElementById('edit-mode-banner').classList.remove('hidden'); saveUserData();
         }
 
         function openMapModal() { document.getElementById('map-modal').classList.remove('hidden'); }
@@ -2479,7 +2405,7 @@
         Object.assign(BADGES, {
             pizzero: { name: 'Maestro Pizzero', icon: '🍕', color: '#ff8c42', how: 'Sirve 10 pedidos en una partida de la Pizzería.' },
             coleccionista: { name: 'Coleccionista', icon: '🧳', color: '#c9a0ff', how: 'Compra 5 artículos en la tienda del personalizador.' },
-            decorador: { name: 'Decorador', icon: '🖼️', color: '#8de6c1', how: 'Coloca 8 muebles en tu iglú.' },
+            decorador: { name: 'Decorador', icon: '🖼️', color: '#8de6c1', how: 'Coloca 8 muebles en tu cabaña.' },
             mejorAmigo: { name: 'Mejor Amigo', icon: '💞', color: '#ff9ac0', how: 'Agrega 10 amigos.' },
             polifacetico: { name: 'Polifacético', icon: '🎮', color: '#9bdcff', how: 'Juega los 6 minijuegos al menos una vez.' },
             fiestero: { name: 'Fiestero', icon: '🎉', color: '#ffd36b', how: 'Usa los 6 emotes al menos una vez.' },
@@ -2517,6 +2443,7 @@
             const REW = [10, 15, 20, 25, 30, 40, 60], reward = REW[Math.min(cust.streak.n, 7) - 1];
             coins += reward; updateDisplays(); saveUserData();
             if (cust.streak.n >= 7) cust.award('racha7');
+            if (cust.streak.n > 7 && cust.streak.n % 7 === 0) Cabana.sorpresa('racha:' + ds, 90, 200, 'Mueble por ' + cust.streak.n + ' días de racha');
             streakShow(reward);
         }
         function streakShow(reward) {
@@ -2543,7 +2470,7 @@
             mente: () => [cust.stats.simon || 0, 8], melomano: () => [(cust.stats.songs || []).length, 4], explorador: () => [(cust.stats.rooms || []).length, 4],
             guerrero: () => [cust.stats.hits || 0, 10], pescador: () => [cust.stats.pesca || 0, 15], trineo: () => [cust.stats.trineo || 0, 20],
             pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.friends.length, 3], mejorAmigo: () => [cust.friends.length, 10],
-            coleccionista: () => [cust.owned.length, 5], decorador: () => [cust.furn.length, 8], polifacetico: () => [(cust.stats.played || []).length, 6],
+            coleccionista: () => [cust.owned.length, 5], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
             fiestero: () => [(cust.stats.emotesUsed || []).length, 6], racha7: () => [Math.min(cust.streak.n || 0, 7), 7], explorador3d: () => [m3dPlayedCount(), 4], fiestaDelCaos: () => [Math.min(m3dChaosJoined(), 1), 1]
         };
         function achProgress(id) { const f = ACHP[id]; if (!f) return null; try { const [h, n] = f(); return { h: Math.max(0, h), n }; } catch (e) { return null; } }
@@ -2677,10 +2604,19 @@
                 '🚀 Empuja a los demás y usa cohete, escudo, onda y globo. Si te caes, un dron te rescata una vez por torre.',
                 '🪙 Los cuatro se juegan contra bots o en línea con un código, y dan hasta 60 monedas por partida si entras desde el Mundo 3D.'
             ],
+            '2026.12.26-b': [
+                '🏡 Tu iglú ahora es una CABAÑA: habitaciones de verdad, con puertas para pasar de una a otra.',
+                '🛋️ 67 muebles dibujados, sin emojis: muchos se mueven, casi todos cambian de color y las cosas pequeñas se apoyan en las mesas.',
+                '🧱 Cambia las paredes, el suelo y la forma de cada habitación, y mira cómo queda antes de comprar.',
+                '🚪 Compra más habitaciones, hasta 6: dormitorio, cocina, sala de juegos y más.',
+                '🏆 12 muebles son premios de insignias, y al cobrar las 3 misiones del día te llevas uno sorpresa.',
+                '🌀 Visita las cabañas de quienes están en línea, o pon la tuya en privada.',
+                '📦 Los muebles de tu iglú siguen contigo: ya están en la cabaña.',
+                '💾 Al juntar tu progreso de dos dispositivos ya no se pierden monedas, compras ni regalos.'
+            ],
             '2026.12.26-a': [
                 '💾 Al juntar tu progreso de dos dispositivos o importar una copia, ya no se pierden las monedas de tus códigos y regalos.',
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
-                '🏠 Con el iglú lleno (14 muebles) la tienda avisa y no te cobra.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ]
         };

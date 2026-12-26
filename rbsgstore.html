@@ -1950,7 +1950,7 @@ function netStart() {
 }
 const online = () => Object.values(NET.players);
 const findOn = name => online().find(p => norm(p.name) === norm(name));
-const where = p => p.currentTab === 'casa' ? '🏠 iglú de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOMS[p.currentRoom] || p.currentRoom || 'YEFREE');
+const where = p => p.currentTab === 'casa' ? '🏠 cabaña de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOMS[p.currentRoom] || p.currentRoom || 'YEFREE');
 // ---------- Piezas de interfaz ----------
 const BTN = 'inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ';
 const BG = BTN + 'bg-green-600 hover:bg-green-700 text-white rounded-xl shadow-lg shadow-green-600/30 ', BO = BTN + 'border border-slate-500 text-white hover:bg-slate-800 rounded-xl ';

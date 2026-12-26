@@ -143,7 +143,7 @@ on conflict do nothing;
 3. Crea lo que quieras y pulsa **📣 Publicar para TODOS**. Debe decir «✅ Publicado».
 
 ### Qué puedes hacer
-- 🎁 **Regalos** — dinero (con cantidad y botones rápidos 50/100/500/1000/5000/10000), insignias, accesorios, colores y objetos de iglú (de 1 a 10 unidades).
+- 🎁 **Regalos** — dinero (con cantidad y botones rápidos 50/100/500/1000/5000/10000), insignias, accesorios, colores y muebles de cabaña (de 1 a 10 unidades).
   - **A TODOS:** lo recibe cada jugador una vez, también quien entre después (hasta que caduque).
   - **Solo a los CONECTADOS ahora:** lo recibe únicamente quien está jugando en ese momento (el panel te muestra cuántos y quiénes son).
 - 🏅 **Insignias propias** — creas nombre, emoji, color, «arcoíris» u «oculta hasta recibirla», y la regalas a todos o solo a los conectados.

@@ -1,0 +1,48 @@
+/* Cabaña del mundo 2D: cajón para decorar y tienda de muebles */
+#iglooCanvas { image-rendering: auto; }
+body.cab-editando #dock, body.cab-editando #joy { display: none !important; }
+#cab-cajon { background: #3b2415; border-top: 4px solid #1d120a; color: #fff3dc; flex-shrink: 0; font-family: 'Baloo 2', sans-serif; }
+#cab-pest, #cab-cats { display: flex; gap: .35rem; overflow-x: auto; padding: .5rem .6rem .3rem; }
+#cab-cats { flex-wrap: wrap; overflow: visible; padding: 0; }
+#cab-pest button, #cab-cats button { flex-shrink: 0; min-height: 36px; padding: .2rem .8rem; border-radius: .7rem; font-weight: 800; font-size: .85rem; background: #5a3820; color: #ffe9c4; }
+#cab-cats button { background: #004488; color: #fff; font-size: .8rem; min-height: 32px; padding: .1rem .7rem; }
+#cab-pest button.on, #cab-cats button.on, .cab-num button.on { background: #ffcc00; color: #442200; }
+#cab-sel { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; min-height: 44px; padding: .15rem .7rem; font-size: .85rem; line-height: 1.15; }
+.cab-g { min-height: 36px; padding: 0 .75rem; border-radius: .7rem; font-weight: 800; font-size: .8rem; background: #fff0cf; color: #4a2a12; }
+.cab-b { min-height: 34px; padding: 0 .8rem; border-radius: .7rem; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: .85rem; color: #442200; white-space: nowrap; }
+.cab-b.pobre { opacity: .55; }
+#cab-tira { display: flex; gap: .45rem; overflow-x: auto; padding: .3rem .6rem .7rem; min-height: 122px; align-items: stretch; }
+#cab-tira p { align-self: center; max-width: 24rem; font-size: .85rem; padding: 0 .6rem; }
+.cab-ficha { flex: 0 0 98px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .3rem .25rem; border-radius: .8rem; background: #f6e3c1; color: #4a2a12; border: 3px solid transparent; text-align: center; }
+.cab-ficha img { width: 84px; height: 60px; object-fit: contain; border-radius: .4rem; }
+.cab-ficha b { font-size: .74rem; line-height: 1.05; }
+.cab-ficha small { font-size: .7rem; color: #7a4a1c; font-weight: 700; }
+.cab-ficha.on { border-color: #ffcc00; background: #fff6df; }
+.cab-ficha.oro { background: #ffd84d; }
+.cab-col { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: .35rem; padding-right: .5rem; }
+.cab-num { display: flex; gap: .3rem; }
+.cab-num button { min-width: 36px; min-height: 36px; border-radius: .7rem; background: #5a3820; color: #ffe9c4; font-weight: 800; }
+.cab-num button.mas { background: #00a844; color: #fff; padding: 0 .7rem; font-size: .8rem; }
+#cab-tipo { background: #fff0cf; color: #4a2a12; border-radius: .7rem; min-height: 36px; padding: 0 .5rem; font-weight: 700; font-size: .85rem; user-select: auto; }
+#cab-tienda { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .5rem; overflow-y: auto; min-height: 0; flex: 1; align-content: start; }
+.cab-prod { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .5rem .4rem; border-radius: 1rem; background: #f6e3c1; color: #4a2a12; text-align: center; font-family: 'Baloo 2', sans-serif; }
+.cab-prod img { width: 84px; height: 66px; }
+.cab-prod b { font-size: .82rem; line-height: 1.05; flex: 1; display: flex; align-items: center; }
+.cab-prod small { font-size: .72rem; color: #7a4a1c; line-height: 1.1; }
+.cab-prod em { font-style: normal; font-weight: 800; font-size: .75rem; color: #1d7a3c; }
+.cab-prod.falta { background: #cbb999; } .cab-prod.falta em { color: #6b4a2a; } .cab-prod.falta img { filter: brightness(.35) saturate(.3); opacity: .75; }
+.cab-fila { display: flex; justify-content: space-between; align-items: center; gap: .6rem; background: #004488; border: 2px solid #002244; border-radius: 1rem; padding: .5rem .7rem; }
+.cab-fila b { display: block; font-family: 'Baloo 2', sans-serif; color: #fff; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; } .cab-fila small { color: #a5f3fc; font-size: .72rem; }
+@media (max-height: 480px) { #cab-tira { min-height: 0; } .cab-ficha img { height: 38px; } #cab-pest { padding-top: .3rem; } #cab-sel { min-height: 38px; } #cab-pest button { min-height: 30px; } }
+#view-casa > div:first-child { padding-left: 4.2rem; }
+@media (max-width: 640px) { #cab-cats { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; padding-bottom: .3rem; } }
+/* Celular acostado: el cajón va al costado para no tapar la habitación */
+@media (max-height: 480px) and (orientation: landscape) {
+    #view-casa > div:first-child { padding-top: .3rem; padding-bottom: .3rem; }
+    body.cab-editando #view-casa { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 300px; }
+    body.cab-editando #view-casa > div:first-child { grid-column: 1 / -1; }
+    body.cab-editando #cab-cajon { display: flex; flex-direction: column; min-height: 0; border-top: 0; border-left: 4px solid #1d120a; }
+    #cab-pest, #cab-sel { flex-shrink: 0; }
+    #cab-tira { flex-wrap: wrap; overflow: hidden auto; align-content: flex-start; flex: 1; }
+    .cab-ficha { flex-basis: 86px; } .cab-col { flex-basis: 100%; }
+}
