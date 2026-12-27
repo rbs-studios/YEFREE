@@ -524,6 +524,19 @@ Juego 3D de 4 a 8 cocineros, dentro del Mundo 3D. Todos preparan pizzas y uno la
 
 ---
 
+## 👥 Amigos y grupos (nuevo)
+
+Botón 👥 en la isla y en el Mundo 3D. No hay que crear tablas ni cambiar nada en Supabase.
+
+- **Código de amigo**: cada cuenta crea el suyo (`ABCD-EFGH-JK23`). Se comparte tal cual o con un enlace. También se puede agregar a quien esté conectado; cada persona decide si aparece ahí.
+- **Quién está en línea**: solo tus amigos y tu grupo ven dónde estás. Las solicitudes llegan cuando ambas personas están conectadas.
+- **Grupos de hasta 8**: quien dirige elige un juego y los demás reciben un aviso de 5 segundos, con opción de decir que no.
+- **Misma sala**: YEFREE Kart, Torre, Escondite, Impostor, Golazo y Rivals. Los demás juegos se abren a la vez, pero cada quien juega su partida. La sala del grupo no sale en la lista pública.
+- **Seguridad**: la red de juego es pública y cualquiera puede ponerse un nombre ajeno. Por eso la amistad va atada al código, no al nombre, y los mensajes entre amigos viajan cifrados. La llave de cada cuenta se guarda con su progreso (campo `am`): quien tenga tu contraseña o una copia exportada de tu cuenta también tiene esa llave. Las salas de los juegos siguen siendo públicas para quien conozca el código.
+- **Límites**: 5 segundos sin conexión de quien creó la sala bastan para que otra persona pase a dirigirla dentro de algunos juegos. Las cuentas de invitado pierden sus amigos al salir.
+
+Archivos: `amigos-red.js` (cifrado, solicitudes y grupos), `amigos.js` y `amigos.css` (pantalla), `amigos-isla.js` (unión con la isla) y `grupo-sala.js` (los juegos la usan para abrir la sala del grupo con `?sala=CÓDIGO&grupo=1`, más `&crea=1` para quien dirige). Un juego nuevo con salas se añade en `CON_SALA` de `amigos-red.js`.
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).

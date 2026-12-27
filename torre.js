@@ -1,5 +1,6 @@
 /* Torre de Robots · el juego: menús, controles, cámara, marcador y el ciclo que une la partida con lo que se ve y se oye.
    Los nombres y textos de otras personas entran siempre con textContent. */
+import { CREA, deGrupo } from './grupo-sala.js';
 import { cargarRobot, robotListo } from './arena-robot.js?v=2026.12.25-e';
 import { PISOS, CIMA, T_CIMA, TIPOS, ALTO, lim, derrumbe, giroCorto } from './torre-nivel.js';
 import { NIVELES, nombresBots } from './torre-cuerpo.js';
@@ -98,14 +99,14 @@ function pausa() { if (G.modo !== 'juego') return; G.pausa = !G.sala; suelta(); 
 let dicho = ''; const dice = t => { dicho = t; pintaRed(true); };
 async function enLinea(codigo) {
   dicho = ''; ventana('En línea', [h('p', { class: 'nota' }, 'Conectando…')], [bt('Volver', menu)], menu); const c = new Canal(() => pintaRed()); G.canal = c; if (!await c.abre()) { if (G.canal === c) { G.canal = null; ventana('En línea', [h('p', { class: 'nota' }, 'No se pudo cargar la conexión en línea. Revisa tu internet y vuelve a intentarlo.')], [bt('Volver', cierra, 'pr')], cierra); } return; } if (G.canal !== c) { c.cierra(); return; }
-  codigo = limpiaCodigo(codigo); if (codigo.length === 5) entra(codigo); else pintaRed(true);
+  codigo = limpiaCodigo(codigo); if (codigo.length === 5) entra(codigo, CREA && deGrupo(codigo)); else pintaRed(true);
 }
-function entra(codigo) {
+function entra(codigo, crea) {
   if (G.sala) G.sala.salir(); clearTimeout(G.busca); G.busca = 0; dicho = ''; let S = null; S = new Sala(G.canal, {
     pinta: () => { if (S && G.sala === S) pintaRed(); }, aviso: t => { if (G.modo === 'juego') nota(t); }, frase: (p, t) => { if (G.modo === 'menu') dice(p.nombre + ': ' + t); else nota(h('b', { style: 'color:' + COLORES[p.color] }, p.nombre), ': ' + t); },
     ronda: o => { modo('juego'); const P = ronda({ ...o, sala: S }); son.musica('PhsychoDumb.mp3'); if (P.yo < 0) cartel('Torre en curso', 'Entras en la siguiente', 2600); window.medirJuego?.('torre', 'en_linea'); return P; },
     llena: () => { fuera('Esa sala está llena.'); }, noExiste: () => { fuera('No encontramos la sala ' + codigo + '. Puede que ya haya terminado.'); }, asumo: () => { if (G.modo === 'final') pintaFin(); }
-  }, { nombre: NOMBRE, color: AJ.color }, codigo, { bots: AJ.bots, nivel: AJ.nivel }); G.sala = S; if (G.modo !== 'juego') abreSala();
+  }, { nombre: NOMBRE, color: AJ.color }, codigo, { bots: AJ.bots, nivel: AJ.nivel }, crea || !codigo); G.sala = S; if (G.modo !== 'juego') abreSala();
 }
 function fuera(t) { if (G.sala) { G.sala.salir(); G.sala = null; } if (G.modo !== 'menu') { demo(); modo('menu'); } dice(t); }
 function abreSala() { if (G.modo !== 'menu') { demo(); modo('menu'); } pintaRed(true); }

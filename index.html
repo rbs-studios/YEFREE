@@ -56,6 +56,7 @@
     <link rel="stylesheet" href="pase.css?v=2026.12.27-f">
     <link rel="stylesheet" href="pesca.css?v=2026.12.27-f">
     <link rel="stylesheet" href="misiones.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="amigos.css?v=2026.12.27-f">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -239,6 +240,14 @@
                                 <div class="font-display font-black text-white text-xs sm:text-sm">Visitar Cabañas</div>
                                 <div class="text-[9px] sm:text-[10px] text-cyan-200">Entra a las cabañas de otros</div>
                             </div>
+                        </button>
+                        <button data-am="abre" class="am-con w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
+                            <span class="text-xl sm:text-2xl">👥</span>
+                            <div>
+                                <div class="font-display font-black text-white text-xs sm:text-sm">Amigos y grupo</div>
+                                <div class="text-[9px] sm:text-[10px] text-cyan-200">Entren juntos a cualquier juego</div>
+                            </div>
+                            <span class="am-globo" hidden></span>
                         </button>
                         <button onclick="achOpen()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
                             <span class="text-xl sm:text-2xl">🏆</span>
@@ -555,20 +564,12 @@
             <button onclick="throwBall()" title="Bola de nieve (Q)" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">❄️</button>
             <button onclick="document.getElementById('emote-pop').classList.toggle('hidden')" title="Emotes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">😄</button>
             <button data-masc="abre" title="Mascotas" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🐾</button>
-            <button onclick="friendsOpen()" title="Amigos" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">👥</button>
+            <button data-am="abre" title="Amigos y grupo" class="am-con w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">👥<span class="am-globo" hidden></span></button>
             <button onclick="achOpen()" title="Logros" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🏆</button>
             <button onclick="setOpen()" title="Ajustes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">⚙️</button>
         </div>
     </div>
     <div id="joy" style="display:none" class="fixed left-4 bottom-24 z-[54] w-24 h-24 rounded-full bg-white/15 border-4 border-white/40 touch-none"><div id="joy-k" class="absolute w-10 h-10 rounded-full bg-white/80 border-4 border-[#14305c]" style="left:24px;top:24px"></div></div>
-    <div id="friends-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3">
-        <div class="cp-box w-full max-w-sm rounded-3xl p-4 space-y-2">
-            <div class="flex justify-between items-center"><h3 class="font-display font-black text-xl text-[#ffcc00]">👥 Amigos</h3><button onclick="friendsClose()" class="cp-button text-[#442200] font-display font-black px-3 rounded-xl">✕</button></div>
-            <div class="flex gap-2"><input id="friend-input" maxlength="16" placeholder="Nombre exacto del jugador" class="flex-1 bg-[#002244] border-2 border-[#0066cc] rounded-xl px-3 py-1.5 text-sm font-bold text-white focus:outline-none"><button onclick="friendsAdd()" class="cp-button-green text-white font-display font-black px-3 rounded-xl text-sm">Agregar</button></div>
-            <div id="friends-list" class="grid gap-1.5 max-h-[50vh] overflow-y-auto"></div>
-        </div>
-    </div>
-
     <!-- LOGROS -->
     <div id="ach-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3">
         <div class="cp-box w-full max-w-md rounded-3xl p-4 space-y-2 max-h-[88vh] flex flex-col">
@@ -641,6 +642,9 @@
     <script src="mascotas.js?v=2026.12.27-f"></script>
     <script src="pesca-peces.js?v=2026.12.27-f"></script>
     <script src="cabana.js?v=2026.12.27-f"></script>
+    <!-- Amigos y grupos: amigos-red.js (cifrado y estado), amigos.js (pantalla) y, al final de la página, amigos-isla.js -->
+    <script src="amigos-red.js?v=2026.12.27-f"></script>
+    <script src="amigos.js?v=2026.12.27-f"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -847,7 +851,7 @@
         function broadcastPlayerState() {
             const now = Date.now();
             if (mqttClient && mqttClient.connected && now - lastBroadcast >= 80) {
-                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp, Mascotas.red(), window.Pase ? Pase.estela() : ''].join('|');
+                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp, Mascotas.red(), window.Pase ? Pase.estela() : '', Amigos.visible()].join('|');
                 if (sig !== lastSig || now - lastBroadcast >= 1500) {
                     lastSig = sig; lastBroadcast = now;
                     mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({
@@ -855,7 +859,7 @@
                         player: {
                             name: player.name, v: GAME_VERSION, u: location.pathname.split('/').pop() || 'index.html', badge: player.badge || '', emote: player.emote || '', x: Math.round(player.x), y: Math.round(player.y), color: player.color, hat: player.hat,
                             pa: activePet.aura, ph: activePet.hat, pm: Mascotas.red(), speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
-                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp, es: window.Pase ? Pase.estela() : ''
+                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp, es: window.Pase ? Pase.estela() : '', ac: Amigos.visible()
                         }
                     }), { qos: 0 });
                 }
@@ -1023,7 +1027,8 @@
                 name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
                 color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
                 badges: cust.badges, badge: player.badge || '', stats: cust.stats,
-                owned: cust.owned, quests: cust.quests, masc: Mascotas.datos(), friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since
+                owned: cust.owned, quests: cust.quests, masc: Mascotas.datos(), friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since,
+                am: Amigos.datos()
             };
             localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
         }
@@ -1607,10 +1612,10 @@
         const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
         cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
         // cust.since: cuándo empezó a jugar. Los guardados anteriores a este campo cuentan como antiguos (0). Lo usa gClaim.
-        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.syncColors(); Cabana.reinicia(); Mascotas.reinicia(); };
+        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.syncColors(); Cabana.reinicia(); Mascotas.reinicia(); Amigos.reinicia(); };
         cust.load = function (d) {
             this.since = Number(d.since) || 0; this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : [];
-            this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d); Mascotas.carga(d);
+            this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d); Mascotas.carga(d); Amigos.carga(d.am);
         };
         const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
         const _lk = cust.has.bind(cust);
@@ -1693,16 +1698,7 @@
         function chatPre(id) { const i = document.getElementById(id); if (!i) return false; const t = i.value.trim(); if (t[0] === '/') { i.value = ''; runCmd(t); return true; } i.value = filterText(i.value); return false; }
         const _scm = sendChatMessage; sendChatMessage = function () { if (chatPre('chat-input')) return; _scm(); };
         const _smm = sendMobileChatMessage; sendMobileChatMessage = function () { if (chatPre('mobile-chat-input')) return; _smm(); };
-        // ---- Amigos ----
-        cust.addFriend = function (n) { n = String(n || '').trim().slice(0, 16); if (!n || this.norm(n) === this.norm(player.name) || this.friends.some(f => this.norm(f) === this.norm(n)) || this.friends.length >= 30) return; this.friends.push(n); saveUserData(); if (this.friends.length >= 3) this.award('amigo'); friendsRender(); };
-        cust.delFriend = function (i) { this.friends.splice(i, 1); saveUserData(); friendsRender(); };
-        let _frT = 0;
-        function friendsOpen() { document.getElementById('friends-modal').classList.remove('hidden'); friendsRender(); clearInterval(_frT); _frT = setInterval(friendsRender, 2000); }
-        function friendsClose() { document.getElementById('friends-modal').classList.add('hidden'); clearInterval(_frT); }
-        function friendsAdd() { const i = document.getElementById('friend-input'); cust.addFriend(i.value); i.value = ''; }
-        function friendOnline(f) { return Object.values(remotePlayers).find(p => cust.norm(p.name) === cust.norm(f)); }
-        function friendGo(i) { const p = friendOnline(cust.friends[i]); if (!p) return; if (p.currentTab === 'casa') teleportToIgloo(p.currentIglooHost); else switchRoom(p.currentRoom); friendsClose(); }
-        function friendsRender() { const L = document.getElementById('friends-list'); if (!L) return; L.innerHTML = cust.friends.length ? cust.friends.map((f, i) => { const p = friendOnline(f); return `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="flex-1 text-left"><div class="font-display font-black text-sm text-white">${esc(f)}</div><div class="text-[10px] text-cyan-100">${p ? '🟢 ' + (p.currentTab === 'casa' ? '🏠 cabaña de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOM_NAMES[p.currentRoom] || p.currentRoom)) : '⚫ desconectado'}</div></div>${p ? `<button onclick="friendGo(${i})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">Ir</button>` : ''}<button onclick="cust.delFriend(${i})" class="text-white font-black px-1">✕</button></div>`; }).join('') : '<p class="text-xs text-cyan-200">Aún no tienes amigos agregados.</p>'; }
+        // Amigos y grupos: ver amigos.js y amigos-isla.js (cust.friends es la lista antigua, solo nombres)
         // ---- Minijuegos nuevos ----
         MGG.pesca = {
             t: '🎣 Pesca en Hielo', h: 'Toca cuando el pez pase bajo el anzuelo. ¡Cuidado con los tiburones 🦈!',
@@ -1851,6 +1847,7 @@
             const st = {}, sa = a.stats || {}, sb = b.stats || {}; new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(k => { const x = sa[k], y = sb[k]; st[k] = Array.isArray(x) || Array.isArray(y) ? un(x, y) : typeof x === 'number' || typeof y === 'number' ? Math.max(x || 0, y || 0) : (x !== undefined ? x : y); }); r.stats = st;
             r.since = Math.min(Number(a.since) || 0, Number(b.since) || 0);
             settleMerge(r, n, n === a ? b : a, forceB);
+            r.am = Amigos.une(a.am, b.am, forceB);
             return r;
         }
         const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
@@ -2453,7 +2450,7 @@
             ahorrador: () => [Math.min(coins, 500), 500], tirador: () => [cust.stats.tiro || 0, 25], bailarin: () => [cust.stats.dance || 0, 30],
             mente: () => [cust.stats.simon || 0, 8], melomano: () => [(cust.stats.songs || []).length, 4], explorador: () => [(cust.stats.rooms || []).length, 4],
             guerrero: () => [cust.stats.hits || 0, 10], pescador: () => [cust.stats.pesca || 0, 15], trineo: () => [cust.stats.trineo || 0, 20],
-            pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.friends.length, 3], mejorAmigo: () => [cust.friends.length, 10],
+            pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.amigosN(), 3], mejorAmigo: () => [cust.amigosN(), 10],
             coleccionista: () => [cust.owned.length, 5], refugio: () => [Math.min(Mascotas.cuantas(), 3), 3], entrenador: () => [Mascotas.mejorNivel(), 10], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
             fiestero: () => [(cust.stats.emotesUsed || []).length, 6], racha7: () => [Math.min(cust.streak.n || 0, 7), 7], explorador3d: () => [m3dPlayedCount(), 4], fiestaDelCaos: () => [Math.min(m3dChaosJoined(), 1), 1]
         };
@@ -2609,12 +2606,13 @@
                 '🌌 NUEVO: Pase Aurora. Subes de nivel jugando a lo que quieras, en 2D o en 3D, y es gratis: 30 niveles con premios hasta el 31 de marzo.',
                 '🎣 NUEVO: Laguna Helada, en el 🗺️ Mapa. Pesca 24 especies, llena tu álbum y pon un acuario en tu cabaña.',
                 '🕵️ NUEVO: misiones secretas. Busca la caja que dice «¡Psst!» en la Plaza Nevada: hay 6 casos y uno exprés cada día.',
+                '👥 NUEVO: amigos y grupos. Agrega amigos, mira a qué juegan y entren juntos a la misma sala.',
                 '👑 Arreglado: la corona, el gorro de mago, las orejas, la aureola, el moño y el gorro de fiesta no se veían puestos. Ahora sí.'
             ],
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
                 '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
-            ]
+            ],
         };
         function whatsnewCheck() {
             let seen = ''; try { seen = localStorage.getItem('yefree_seen_ver') || ''; } catch (e) { }
@@ -2651,5 +2649,6 @@
     <!-- Misiones secretas: van al final porque se enganchan a las funciones de arriba -->
     <script src="misiones-casos.js?v=2026.12.27-f"></script>
     <script src="misiones.js?v=2026.12.27-f"></script>
+    <script src="amigos-isla.js?v=2026.12.27-f"></script>
 </body>
 </html>

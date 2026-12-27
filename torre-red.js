@@ -1,6 +1,7 @@
 /* Torre de Robots · salas en línea por MQTT, el mismo servicio público que ya usan la isla, Rivals y Golazo.
    Quien crea la sala dirige: reparte la torre, mueve los bots y decide quién ganó. Si se va, otra persona sigue desde ahí.
    Nada de lo que llega se inserta como HTML; los textos se recortan y los números tienen topes. */
+import { deGrupo, espera } from './grupo-sala.js';
 import { ent, num } from './torre-partida.js';
 
 const BASE = 'yefree/global/torre/v1', LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -37,9 +38,9 @@ export class Canal {
 
 /** una sala. X: {pinta(), aviso(t), ronda(o), llena(), noExiste(), frase(p,t)} */
 export class Sala {
-  constructor(canal, X, yo, codigo, cfg) {
-    this.c = canal; this.X = X; this.yo = Sala.id || (Sala.id = azarTxt(8, 'abcdefghijkmnpqrstuvwxyz23456789')); this.sala = codigo || azarTxt(5, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); this.jefe = codigo ? '' : this.yo; this.ep = 0; this.cfg = ajustes(cfg); this.estado = 'sala'; this.ronda = null; this.P = new Map(); this.partida = null; this.t0 = this.tJefe = ahora(); this.k = 0; this.n = 0;
-    this.mio = { ...persona(yo), id: this.yo, o: 0, v: ahora() }; if (!codigo) this.P.set(this.yo, this.mio);
+  constructor(canal, X, yo, codigo, cfg, crea = !codigo) {
+    this.c = canal; this.X = X; this.yo = Sala.id || (Sala.id = azarTxt(8, 'abcdefghijkmnpqrstuvwxyz23456789')); this.sala = codigo || azarTxt(5, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); this.jefe = crea ? this.yo : ''; this.ep = 0; this.cfg = ajustes(cfg); this.estado = 'sala'; this.ronda = null; this.P = new Map(); this.partida = null; this.t0 = this.tJefe = ahora(); this.k = 0; this.n = 0;
+    this.mio = { ...persona(yo), id: this.yo, o: 0, v: ahora() }; if (crea) this.P.set(this.yo, this.mio);
     this.top = BASE + '/s/' + this.sala; this.quita = [canal.oye(this.top + '/m', d => this.mensaje(lee(d)), 1), canal.oye(this.top + '/p', d => this.fotos(d))];
     this.lat = setInterval(() => this.latido(), 1000); this.latido();
   }
@@ -48,11 +49,11 @@ export class Sala {
   manda(m, qos = 1) { m.id = this.yo; this.c.di(this.top + '/m', JSON.stringify(m), qos); }
   latido() {
     const t = ahora(); this.k++;
-    if (this.dirijo) { for (const [id, p] of this.P) if (id !== this.yo && t - p.v > 9) this.sale(id); if (this.k % 2) this.difunde(0); if (this.k % 3 === 1) this.c.di(BASE + '/salas', JSON.stringify({ s: this.sala, h: this.mio.nombre, c: this.P.size, e: this.estado })); }
+    if (this.dirijo) { for (const [id, p] of this.P) if (id !== this.yo && t - p.v > 9) this.sale(id); if (this.k % 2) this.difunde(0); if (this.k % 3 === 1 && !deGrupo(this.sala)) this.c.di(BASE + '/salas', JSON.stringify({ s: this.sala, h: this.mio.nombre, c: this.P.size, e: this.estado })); }
     else {
       if (this.k % 2 || !this.jefe) this.manda({ t: 'hola', j: this.mio }, 0);
       if (this.jefe && t - this.tJefe > 5) { const L = this.gente.filter(p => p.id !== this.jefe && (p.id === this.yo || t - p.v < 7)), k = L.findIndex(p => p.id === this.yo); if (k >= 0 && t - this.tJefe > 5 + k * 1.7) this.asume(); }
-      if (!this.jefe && t - this.t0 > 8) { this.t0 = 1e12; this.X.noExiste(); }
+      if (!this.jefe && t - this.t0 > espera(this.sala, 8)) { this.t0 = 1e12; this.X.noExiste(); }
     }
     this.X.pinta();
   }

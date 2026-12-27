@@ -1,5 +1,6 @@
 /* Golazo · pantalla de partidas en línea: lista de salas, sala de espera y frases rápidas. Todo el texto que escriben otras
    personas entra con textContent, nunca como HTML. */
+import { CREA, deGrupo } from './grupo-sala.js';
 import { CLUBES, CLUB } from './golazo-equipos.js';
 import { Red, Canal, FRASES } from './golazo-red.js';
 
@@ -11,13 +12,13 @@ const trae=()=>globalThis.mqtt?Promise.resolve(true):new Promise(ok=>{ const s=d
 export async function abreSalas(g,x,codigoInicial){ G=g; X=x; if(!canal){ if(!globalThis.mqtt) X.ventana('En línea',[X.h('p',{class:'nota'},'Conectando…')],[X.boton('Volver',()=>X.cierraV())],()=>{ vista=''; }); vista='abre'; const hay=await trae(); if(vista!=='abre') return; canal=new Canal(); if(!hay||!canal.conecta(()=>pinta(true))){ canal=null; vista=''; X.ventana('En línea',[X.h('p',{class:'nota'},'No se pudo cargar la conexión en línea. Revisa tu internet y vuelve a intentarlo.')],[X.boton('Volver',()=>X.cierraV(),'pr')]); return; } }
   if(!quita) quita=canal.oye('yefree/global/golazo/v1/salas',d=>{ if(d.length>600) return; let o; try{ o=JSON.parse(new TextDecoder().decode(d)); }catch(e){ return; } if(!o||!salaOk(o.s)) return; if(o.fin){ salas.delete(o.s); pinta(); return; } if(salas.size>60&&!salas.has(o.s)) return; const n=[3,5,7].includes(o.n)?o.n:5; salas.set(o.s,{s:o.s,h:String(o.h||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,16)||'Alguien',c:Math.max(1,Math.min(14,o.c|0)),m:n*2,n,e:o.e==='juego'?'juego':'sala',k:(Array.isArray(o.k)?o.k:[]).slice(0,2).map(i=>CLUB[i]?i:'rayos'),t:Date.now()}); pinta(); });
   clearInterval(tic); tic=setInterval(()=>{ const t=Date.now(); for(const [k,s] of salas) if(t-s.t>8500) salas.delete(k); if(busca&&t>busca) mejorSala(); if(cuenta&&red&&red.anf&&red.estado==='sala'&&t>cuenta){ cuenta=0; red.empieza(); return; } pinta(); },700);
-  vista='lista'; if(codigoInicial&&salaOk(limpio(codigoInicial))) entrar(limpio(codigoInicial)); else pinta(true); }
+  vista='lista'; const c0=limpio(codigoInicial); if(salaOk(c0)) CREA&&deGrupo(c0)?crear({},false,c0):entrar(c0); else pinta(true); }
 /** deja la pantalla de salas (al volver al menú) */
 export function cierraSalas(){ clearInterval(tic); tic=0; busca=cuenta=0; if(red){ red.salir(); red=null; } if(quita){ quita(); quita=null; } salas.clear(); if(canal){ const c=canal; canal=null; setTimeout(()=>c.cierra(),300); } vista=''; }
 const contexto=()=>({persona:()=>{ const p=X.persona(0); return {nombre:p.nombre,pos:p.pos,asp:p.asp,num:p.num,voz:p.voz||X.vozDe(p.nombre)}; },pinta:()=>pinta(),aviso:(t,ms)=>{ if(G.menu) dice(t); else X.aviso(t,ms); },marcas:X.marcas,nombres:X.nombres,seVa:X.seVa,suceso:X.suceso,llena:()=>{ dice('La sala '+red.sala+' está llena.'); deja(); },noExiste:()=>{ if(red&&!red.jefe){ dice('No encontramos la sala '+red.sala+'. Puede que ya haya terminado.'); deja(); } },empezar:async(m,c)=>{ cuenta=0; X.cierraSin(); vista='juego'; await X.empezar(m,c); },abreSala:async r=>{ vista='sala'; await X.fondo(); G.enRed=false; pinta(true); }});
 let aviso=''; const dice=t=>{ aviso=t; pinta(true); };
 function deja(){ if(red){ red.salir(); red=null; } cuenta=0; vista='lista'; pinta(true); }
-function crear(cfg,auto){ red=new Red(contexto(),canal,G); red.entra(codigo(),true,{n:X.PA.n,dur:X.PA.dur,dif:X.PA.dif,hora:X.PA.hora,clubs:[X.PA.club,X.PA.rival],...cfg}); cuenta=auto?Date.now()+15000:0; aviso=''; vista='sala'; pinta(true); }
+function crear(cfg,auto,s){ red=new Red(contexto(),canal,G); red.entra(s||codigo(),true,{n:X.PA.n,dur:X.PA.dur,dif:X.PA.dif,hora:X.PA.hora,clubs:[X.PA.club,X.PA.rival],...cfg}); cuenta=auto?Date.now()+15000:0; aviso=''; vista='sala'; pinta(true); }
 function entrar(s){ busca=0; red=new Red(contexto(),canal,G); red.entra(s,false); aviso=''; vista='sala'; pinta(true); }
 function mejorSala(){ busca=0; const L=[...salas.values()].filter(s=>s.c<s.m).sort((a,b)=>(a.e==='sala'?0:1)-(b.e==='sala'?0:1)||b.c-a.c); if(L.length) entrar(L[0].s); else crear({},true); }
 

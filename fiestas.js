@@ -58,7 +58,7 @@ const Fiestas = (function () {
     // ---- Mapa ----
     function sitios(w, h, FT, room) {
         const s = Math.max(.6, Math.min(1.15, w / 900, h / 560)), p = room !== 'centro', y = FT + (h - FT) * (p ? .24 : .42), k = p ? s : s * .85, a = p ? .2 : .16;
-        return { s, izq: { x: w * a, y, s: k }, der: { x: w * (1 - a), y, s: k }, regalo: { x: w * .3, y: h * .8 } };
+        return { s, izq: { x: w * a, y, s: k }, der: { x: w * (1 - a), y, s: k }, regalo: { x: w * .7, y: h * .85 } };
     }
     function pieza(c, p, fn, k, e) { c.save(); c.translate(p.x, p.y); c.scale(p.s * (k || 1), p.s * (k || 1)); fn(c, 0, e); c.restore(); }
     function fijo(c, room, w, h, FT, m) {
@@ -77,7 +77,7 @@ const Fiestas = (function () {
         if (m === 10 && !HALLO()) drawHalloween(c, room, w, h, t);
         if (room === 'plaza' && currentUserKey && hayRegalo()) {
             FiestasDibujos.cofre(c, S.regalo.x, S.regalo.y, hoy().mes, quieto ? 0 : t);
-            const d = Math.hypot(player.x - S.regalo.x, player.y - S.regalo.y + 14); if (d < 44 && player.isMoving && !cerca && !fcTutorialStep && $('main-home-menu').classList.contains('hidden')) { cerca = true; setTimeout(recoge, 0); } else if (d > 60) cerca = false;
+            const d = Math.hypot(player.x - S.regalo.x, player.y - S.regalo.y + 14); if (d < 44 && player.isMoving && !cerca && !fcTutorialStep && !Misiones.abierto() && !Misiones.caza() && $('main-home-menu').classList.contains('hidden')) { cerca = true; setTimeout(recoge, 0); } else if (d > 60) cerca = false;
         }
         c.restore(); OUT = o;
     };
