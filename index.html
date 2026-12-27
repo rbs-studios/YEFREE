@@ -51,7 +51,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.26-c">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-a">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -621,8 +621,8 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.26-c"></script>
-    <script src="cabana.js?v=2026.12.26-c"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-a"></script>
+    <script src="cabana.js?v=2026.12.27-a"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -1169,19 +1169,21 @@
         function tiles(c, w, h, FT, cols, fn) { const tw = w / cols; let y = FT, r = 0; while (y < h) { const th = 14 + r * 4.5; for (let i = 0; i < cols; i++) fn(i, r, i * tw, y, tw, th); y += th; r++; } }
         function neon(c, txt, x, y, size, col, a) { c.save(); c.globalAlpha = a == null ? 1 : a; c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.shadowColor = col; c.shadowBlur = glow(16); c.strokeStyle = col; c.lineWidth = 4; c.strokeText(txt, x, y); c.fillStyle = '#fff'; c.fillText(txt, x, y); c.restore(); }
         function sign(c, txt, x, y, size, col, bg) { c.save(); c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.fillStyle = bg || 'rgba(0,0,0,.55)'; const tw = c.measureText(txt).width + 16; c.fillRect(x - tw / 2, y - size, tw, size * 1.35); c.fillStyle = col; c.fillText(txt, x, y); c.restore(); }
-        function snow(c, w, h, t, n) { if (SETT.lowfx) return; c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < n; i++) { const sp = .4 + (i % 5) * .25; dot(c, ((i * 97) % w) + Math.sin(t * .02 + i) * 14, (t * sp + i * 53) % h, 1.2 + (i % 3) * .6, 'rgba(255,255,255,.85)'); } }
-        function pine(c, x, y, s) { box(c, x - 3 * s, y - 6 * s, 6 * s, 8 * s, '#5a3a1e'); [['#1f6b4a', 0], ['#2a8a5e', -16], ['#35a070', -30]].forEach(([col, dy], i) => { const wd = (28 - i * 6) * s; poly(c, [x - wd, y - 6 * s + dy * s, x + wd, y - 6 * s + dy * s, x, y - 34 * s + dy * s], col); poly(c, [x - wd * .45, y - 22 * s + dy * s, x + wd * .45, y - 22 * s + dy * s, x, y - 34 * s + dy * s], '#fff'); }); }
+        // Colores de la fiesta del mes para la Plaza y el Centro (los pone fiestas.js; vacío = los de siempre)
+        let TEMA = {};
+        function snow(c, w, h, t, n) { if (SETT.lowfx || TEMA.sinNieve) return; c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < n; i++) { const sp = .4 + (i % 5) * .25; dot(c, ((i * 97) % w) + Math.sin(t * .02 + i) * 14, (t * sp + i * 53) % h, 1.2 + (i % 3) * .6, 'rgba(255,255,255,.85)'); } }
+        function pine(c, x, y, s) { if (TEMA.arbol) { TEMA.arbol(c, x, y, s); return; } box(c, x - 3 * s, y - 6 * s, 6 * s, 8 * s, '#5a3a1e'); [['#1f6b4a', 0], ['#2a8a5e', -16], ['#35a070', -30]].forEach(([col, dy], i) => { const wd = (28 - i * 6) * s; poly(c, [x - wd, y - 6 * s + dy * s, x + wd, y - 6 * s + dy * s, x, y - 34 * s + dy * s], col); poly(c, [x - wd * .45, y - 22 * s + dy * s, x + wd * .45, y - 22 * s + dy * s, x, y - 34 * s + dy * s], '#fff'); }); }
         function lamp(c, x, y, hgt, glow) { box(c, x - 3, y, 6, hgt, '#2d3a50'); box(c, x - 9, y + hgt - 4, 18, 6, '#2d3a50'); dot(c, x, y, 9, glow ? '#fff1a8' : '#e8eef8', '#2d3a50', 3); }
 
         const SCENES = {
             // ---------------- PLAZA NEVADA ----------------
             plaza: {
                 s(c, w, h, FT) {
-                    box(c, 0, 0, w, h, gr(c, 0, 0, 0, FT, ['#3b86ff', '#9bd6ff', '#eaf7ff']));
+                    box(c, 0, 0, w, h, gr(c, 0, 0, 0, FT, TEMA.cielo || ['#3b86ff', '#9bd6ff', '#eaf7ff']));
                     const r = rnd(7);
                     for (let i = 0; i < 4; i++) { const cx = r() * w, cy = 12 + r() * FT * .35; [-1, 0, 1].forEach(k => ell(c, cx + k * 22, cy + Math.abs(k) * 3, 26, 10, 'rgba(255,255,255,.75)')); }
-                    [['#7fa8d6', 56], ['#b4d2ee', 36]].forEach(([col, amp]) => { const p = [0, FT]; for (let x = 0; x <= w + 80; x += 80 + r() * 50) { p.push(x, FT - amp * (.5 + r() * .5)); p.push(x + 40, FT - 6 - r() * 10); } p.push(w + 90, FT); poly(c, p, col); });
-                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, ['#f6fcff', '#cfe8fa']));
+                    [[(TEMA.montes || ['#7fa8d6'])[0], 56], [(TEMA.montes || ['', '#b4d2ee'])[1], 36]].forEach(([col, amp]) => { const p = [0, FT]; for (let x = 0; x <= w + 80; x += 80 + r() * 50) { p.push(x, FT - amp * (.5 + r() * .5)); p.push(x + 40, FT - 6 - r() * 10); } p.push(w + 90, FT); poly(c, p, col); });
+                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, TEMA.suelo || ['#f6fcff', '#cfe8fa']));
                     for (let x = 12; x < w; x += 32 + r() * 26) pine(c, x, FT + 8, .9 + r() * .3);
                     for (let i = 0; i < 7; i++) ell(c, r() * w, FT + 30 + r() * (h - FT - 30), 50 + r() * 60, 8 + r() * 8, 'rgba(255,255,255,.55)');
                     const cx = w / 2, cy = h * .6, R = Math.min(w * .3, 210);
@@ -1280,7 +1282,7 @@
                     const r = rnd(11); for (let i = 0; i < 40; i++) dot(c, r() * w, r() * FT * .6, .6 + r() * 1.1, 'rgba(255,255,255,.85)');
                     dot(c, w * .5, 22, 13, '#fffbe0'); dot(c, w * .5 + 5, 19, 12, '#12275c');
                     for (let x = 0; x < w; x += 24 + r() * 20) { const bh = 20 + r() * 40; box(c, x, FT - bh, 22, bh, '#0f2252'); }
-                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, ['#a9bfd6', '#e6f2fb', '#cfe3f3'])); box(c, 0, FT, w, 16, '#8aa1ba'); box(c, 0, FT + 14, w, 3, '#6d86a1');
+                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, TEMA.suelo || ['#a9bfd6', '#e6f2fb', '#cfe3f3'])); box(c, 0, FT, w, 16, '#8aa1ba'); box(c, 0, FT + 14, w, 3, '#6d86a1');
                     for (let i = 0; i < 6; i++) ell(c, r() * w, FT + 40 + r() * (h - FT - 40), 40 + r() * 50, 7 + r() * 6, 'rgba(255,255,255,.6)');
                     const sw = Math.min(w * .38, 280), T = FT * .16, sh = FT + 6 - T;
                     [[w * .03, '#5b3a8c', '#e04aa8', 'M'], [w - w * .03 - sw, '#8c3a2a', '#e8453a', 'P']].forEach(([x, wall, aw, kind]) => {
@@ -1297,7 +1299,7 @@
                 d(c, w, h, FT, t) {
                     const sw = Math.min(w * .38, 280), T = FT * .16;
                     sign(c, '🛍️ ROPA', w * .03 + sw / 2, T + 17, 14, '#ffd0ef', 'rgba(40,0,40,.7)'); sign(c, '🍕 PIZZERÍA', w - w * .03 - sw / 2, T + 17, 14, '#ffe2a0', 'rgba(50,10,0,.7)');
-                    if (w > 520) { const r = rnd(5); for (let i = 0; i < 16; i++) { const y = FT + 70 - 8 - r() * 56, x = w / 2 + (r() - .5) * 2 * (50 * (1 - (FT + 70 - y) / 70)) * 1.2; dot(c, x, y, 2.6, `hsl(${(i * 60) % 360},100%,${55 + 25 * Math.sin(t * .15 + i)}%)`); } }
+                    if (w > 520 && !TEMA.arbol) { const r = rnd(5); for (let i = 0; i < 16; i++) { const y = FT + 70 - 8 - r() * 56, x = w / 2 + (r() - .5) * 2 * (50 * (1 - (FT + 70 - y) / 70)) * 1.2; dot(c, x, y, 2.6, `hsl(${(i * 60) % 360},100%,${55 + 25 * Math.sin(t * .15 + i)}%)`, 'rgba(0,0,0,0)'); } }
                     snow(c, w, h, t, 60);
                 }
             }
@@ -1909,7 +1911,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-c'; // cámbiala también en version.json y en los ?v= de cabana*
+        const GAME_VERSION = '2026.12.27-a'; // cámbiala también en version.json y en los ?v= de cabana* y fiestas.js
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2622,6 +2624,11 @@
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ],
+            '2026.12.27-a': [
+                '🎉 NUEVO: Fiestas de temporada — cada mes el mundo cambia de decoración: Navidad, Carnaval, Primavera, Playa, Piratas, Halloween y más.',
+                '🎁 Cada fiesta esconde un regalo gratis en la Plaza Nevada. Es de esa edición: cuando termina el mes, no vuelve.',
+                '📖 Toca el botón de la fiesta, junto al Mapa, para ver cuántos días quedan y tu álbum de regalos.'
+            ],
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
                 '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
@@ -2652,5 +2659,7 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
+    <script src="fiestas-dibujos.js?v=2026.12.27-a"></script>
+    <script src="fiestas.js?v=2026.12.27-a"></script>
 </body>
 </html>

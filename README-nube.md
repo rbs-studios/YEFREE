@@ -147,7 +147,7 @@ on conflict do nothing;
   - **A TODOS:** lo recibe una vez cada jugador que ya jugaba cuando lo publicaste, aunque entre más tarde (hasta que caduque). Las cuentas y los invitados que llegan después no lo reciben.
   - **Solo a los CONECTADOS ahora:** lo recibe únicamente quien está jugando en ese momento (el panel te muestra cuántos y quiénes son).
 - 🏅 **Insignias propias** — creas nombre, emoji, color, «arcoíris» u «oculta hasta recibirla», y la regalas a todos o solo a los conectados.
-- 🎉 **Eventos** — Halloween (automático/encendido/apagado), monedas x2/x3/x5/x10 en minijuegos y un anuncio para todos.
+- 🎉 **Eventos** — fiesta de temporada (la del mes, apagada o una a tu elección, con vista previa solo para ti), Halloween (automático/encendido/apagado), monedas x2/x3/x5/x10 en minijuegos y un anuncio para todos.
 - 🎵 **Canciones** — fuerza una canción para todos o añade canciones nuevas a la radio (el archivo debe estar en tu GitHub).
 
 ### Si algo falla
