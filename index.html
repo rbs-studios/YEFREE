@@ -51,7 +51,8 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.26-c">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-a">
+    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-a">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -195,7 +196,10 @@
                     <canvas id="homePreviewCanvas" width="140" height="140" class="block"></canvas>
                 </div>
 
-                <button id="nav-customizer-btn" onclick="openCustomizerModal()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-xs sm:text-sm">👕 Personalizar Avatar</button>
+                <div class="w-full">
+                    <button id="nav-customizer-btn" onclick="openCustomizerModal()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-xs sm:text-sm">👕 Personalizar Avatar</button>
+                    <button data-masc="abre" class="w-full cp-button-green text-white font-display font-black py-2.5 mt-2 rounded-2xl text-xs sm:text-sm">🐾 Mis mascotas</button>
+                </div>
             </div>
 
             <div class="cp-box rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-4 shadow-2xl border-4 border-[#00f0ff]/40">
@@ -540,6 +544,7 @@
         <div class="flex flex-col gap-2">
             <button onclick="throwBall()" title="Bola de nieve (Q)" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">❄️</button>
             <button onclick="document.getElementById('emote-pop').classList.toggle('hidden')" title="Emotes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">😄</button>
+            <button data-masc="abre" title="Mascotas" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🐾</button>
             <button onclick="friendsOpen()" title="Amigos" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">👥</button>
             <button onclick="achOpen()" title="Logros" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🏆</button>
             <button onclick="setOpen()" title="Ajustes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">⚙️</button>
@@ -621,8 +626,10 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.26-c"></script>
-    <script src="cabana.js?v=2026.12.26-c"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-a"></script>
+    <script src="mascotas-dibujo.js?v=2026.12.27-a"></script>
+    <script src="mascotas.js?v=2026.12.27-a"></script>
+    <script src="cabana.js?v=2026.12.27-a"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -666,11 +673,11 @@
             facingLeft: false
         };
 
-        const activePet = { type: 'Yefito', x: 160, y: 180, aura: '#00f0ff', hat: 'none', currentFrame: 0 };
+        const activePet = { x: 160, y: 226, aura: '#00f0ff', hat: 'none', izq: false }; // la mascota que te acompaña: dónde pisa, su aura y su gorro (ver mascotas.js)
 
         const idleSpriteSheet = new Image(); let idleLoaded = false; idleSpriteSheet.onload = () => { idleLoaded = true; }; idleSpriteSheet.src = 'sprite.png';
         const walkSpriteSheet = new Image(); let walkLoaded = false; walkSpriteSheet.onload = () => { walkLoaded = true; }; walkSpriteSheet.src = 'sprite-walk.png';
-        const yefitoSpriteSheet = new Image(); let yefitoLoaded = true; yefitoSpriteSheet.src = 'yefito-sprite.png';
+        const yefitoSpriteSheet = new Image(); yefitoSpriteSheet.src = 'yefito-sprite.png';
         const infonitoSpriteSheet = new Image(); let infonitoLoaded = false; infonitoSpriteSheet.onload = () => { infonitoLoaded = true; }; infonitoSpriteSheet.src = 'infonito-sprite.png';
 
         const SPRITE_COLS = 4; const SPRITE_ROWS = 3; const TOTAL_FRAMES = 12;
@@ -744,6 +751,7 @@
                 const rect = targetCanvas.getBoundingClientRect();
                 const clickX = clientX - rect.left;
                 const clickY = clientY - rect.top;
+                if (Mascotas.toca(clickX, clickY)) return;
 
                 player.targetX = clickX;
                 player.targetY = clickY;
@@ -806,7 +814,7 @@
         function netUpdate(d) {
             const n = d.player; if (!n) return; const id = d.id; let p = remotePlayers[id];
             const loc = n.currentTab + '|' + n.currentRoom + '|' + n.currentIglooHost + '|' + (n.cr || 0);
-            if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 38, pety: n.y + 8 }; }
+            if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 42, pety: n.y + 26 }; }
             const kx = p.x, ky = p.y, snap = p.loc !== loc; Object.assign(p, n); p.loc = loc; p.tx = n.x; p.ty = n.y;
             p.x = snap ? n.x : kx; p.y = snap ? n.y : ky; lastMsgTime[id] = Date.now();
         }
@@ -817,34 +825,25 @@
                     if (p.tx == null) return; const dx = p.tx - p.x, dy = p.ty - p.y;
                     if (Math.hypot(dx, dy) > 300) { p.x = p.tx; p.y = p.ty; } else { p.x += dx * k; p.y += dy * k; }
                     p.mv = Math.hypot(p.tx - p.x, p.ty - p.y) > 2.5;
-                    const fl = Math.abs(p.tx - p.x) > 2.5 ? p.tx < p.x : p.facingLeft, gx = p.x + (fl ? 38 : -38), gy = p.y + 8;
+                    const fl = Math.abs(p.tx - p.x) > 2.5 ? p.tx < p.x : p.facingLeft, gx = p.x + (fl ? 42 : -42), gy = p.y + 26;
                     if (Math.hypot(gx - p.petx, gy - p.pety) > 400) { p.petx = gx; p.pety = gy; } else { p.petx += (gx - p.petx) * kp; p.pety += (gy - p.pety) * kp; }
                 });
                 netTick(now);
             });
         })(performance.now());
 
-        function renderRemotePet(c, p) {
-            if (p.petx == null) return; const s = 55, fl = Math.abs((p.tx == null ? p.x : p.tx) - p.x) > 2.5 ? p.tx < p.x : p.facingLeft;
-            c.save(); c.translate(p.petx, p.pety); if (fl) c.scale(-1, 1);
-            if (p.pa && p.pa !== 'none') { c.shadowColor = p.pa; c.shadowBlur = glow(12); }
-            if (yefitoLoaded && yefitoSpriteSheet.naturalWidth > 0) { const fw = yefitoSpriteSheet.width / SPRITE_COLS, fh = yefitoSpriteSheet.height / SPRITE_ROWS; c.drawImage(yefitoSpriteSheet, (activePet.currentFrame % SPRITE_COLS) * fw, Math.floor(activePet.currentFrame / SPRITE_COLS) * fh, fw, fw, -s / 2, -s / 2, s, s); }
-            else { c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fillStyle = p.pa && p.pa !== 'none' ? p.pa : '#88ccff'; c.fill(); }
-            c.shadowBlur = 0; drawHatAccessory(c, p.ph, 0, -s / 2 + 8); c.restore();
-        }
-
         // Solo envía cuando algo cambia (máx. ~12 veces/s) y un "sigo aquí" cada 1,5 s. Así el servidor público no se satura.
         function broadcastPlayerState() {
             const now = Date.now();
             if (mqttClient && mqttClient.connected && now - lastBroadcast >= 80) {
-                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp].join('|');
+                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp, Mascotas.red()].join('|');
                 if (sig !== lastSig || now - lastBroadcast >= 1500) {
                     lastSig = sig; lastBroadcast = now;
                     mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({
                         id: playerId,
                         player: {
                             name: player.name, v: GAME_VERSION, u: location.pathname.split('/').pop() || 'index.html', badge: player.badge || '', emote: player.emote || '', x: Math.round(player.x), y: Math.round(player.y), color: player.color, hat: player.hat,
-                            pa: activePet.aura, ph: activePet.hat, speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
+                            pa: activePet.aura, ph: activePet.hat, pm: Mascotas.red(), speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
                             currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp
                         }
                     }), { qos: 0 });
@@ -1013,7 +1012,7 @@
                 name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
                 color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
                 badges: cust.badges, badge: player.badge || '', stats: cust.stats,
-                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since
+                owned: cust.owned, quests: cust.quests, masc: Mascotas.datos(), friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since
             };
             localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
         }
@@ -1137,11 +1136,7 @@
             }
 
             player.currentFrame = Math.floor(animFrameCounter / 5) % TOTAL_FRAMES;
-            activePet.currentFrame = Math.floor(animFrameCounter / 4) % TOTAL_FRAMES;
-
-            const floatOffset = Math.sin(animFrameCounter * 0.08) * 6;
-            activePet.x += ((player.x + (player.facingLeft ? 35 : -35)) - activePet.x) * 0.1;
-            activePet.y += ((player.y - 20 + floatOffset) - activePet.y) * 0.1;
+            Mascotas.sigue();
 
             if(currentTab === 'mundo' && currentRoom === 'plaza') {
                 worldCoins.forEach((coin) => {
@@ -1498,7 +1493,7 @@
                 let h = '';
                 if (this.tab === 'cuerpo') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Color de cuerpo</p><div class="flex gap-2 flex-wrap items-center">` + COLORS.map(c => `<button onclick="cust.color('${c}')" class="w-8 h-8 rounded-full border-4 ${player.color === c ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${c}"></button>`).join('') + `<label class="text-[11px] text-cyan-200 font-bold flex items-center gap-1">Otro: <input type="color" value="${/^#[0-9a-f]{6}$/i.test(player.color) ? player.color : '#ffcc00'}" oninput="cust.color(this.value)" class="w-8 h-8 rounded bg-transparent"></label></div>`;
                 else if (this.tab === 'accesorios') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio (los 🔒 se desbloquean con insignias)</p>` + this.grid(HATS, player.hat, 'hat');
-                else if (this.tab === 'mascota') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Aura de Yefito</p><div class="flex gap-2 mb-3">` + AURAS.map(a => `<button onclick="cust.aura('${a}')" class="w-8 h-8 rounded-full border-4 ${activePet.aura === a ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${a === 'none' ? 'repeating-linear-gradient(45deg,#334,#334 4px,#556 4px,#556 8px)' : a}"></button>`).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio de Yefito</p>` + this.grid(HATS.filter(x => ['none', 'cap', 'tophat', 'party', 'bow', 'crown', 'wizard', 'halo'].includes(x[0])), activePet.hat, 'petHat');
+                else if (this.tab === 'mascota') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Aura de ${esc(Mascotas.nombre())}</p><div class="flex gap-2 mb-3">` + AURAS.map(a => `<button onclick="cust.aura('${a}')" class="w-8 h-8 rounded-full border-4 ${activePet.aura === a ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${a === 'none' ? 'repeating-linear-gradient(45deg,#334,#334 4px,#556 4px,#556 8px)' : a}"></button>`).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio de ${esc(Mascotas.nombre())}</p>` + this.grid(HATS.filter(x => ['none', 'cap', 'tophat', 'party', 'bow', 'crown', 'wizard', 'halo'].includes(x[0])), activePet.hat, 'petHat');
                 else {
                     const ids = Object.keys(BADGES).filter(id => (id !== 'owner' || this.ownerOK) && !(BADGES[id].hidden && !this.has(id)));
                     h = `<div class="flex justify-between items-center mb-1.5"><p class="text-xs font-bold text-cyan-200">${ids.filter(i => this.has(i)).length} / ${ids.length} desbloqueadas</p><button onclick="cust.equip('')" class="bg-[#004488] text-white font-display font-black text-[11px] px-2 py-0.5 rounded-lg">Quitar insignia</button></div><div class="grid gap-1.5">` + ids.map(id => { const b = BADGES[id], ok = this.has(id), eq = player.badge === id; return `<div class="flex items-center gap-2 rounded-xl p-2 ${ok ? 'bg-[#004488]' : 'bg-[#002244] opacity-70'}"><div class="text-2xl">${ok ? b.icon : '🔒'}</div><div class="flex-1 min-w-0 text-left"><div class="font-display font-black text-sm ${b.rainbow ? 'rainbow-text' : ''}" style="${b.rainbow ? '' : 'color:' + b.color}">${b.name}</div><div class="text-[10px] text-cyan-100 leading-tight">${b.how}</div></div>${ok ? `<button onclick="cust.equip('${id}')" class="${eq ? 'cp-button-green text-white' : 'cp-button text-[#442200]'} font-display font-black text-[11px] px-2 py-1 rounded-lg">${eq ? '✔ Puesta' : 'Equipar'}</button>` : ''}</div>`; }).join('') + `</div>`;
@@ -1589,18 +1584,20 @@
             trineo: { name: 'Piloto de Trineo', icon: '🛷', color: '#ff9bd0', how: 'Junta 20 monedas en la Carrera de Trineo.' },
             constante: { name: 'Constante', icon: '📅', color: '#ffe14a', how: 'Cobra las 3 misiones de un mismo día.' },
             amigo: { name: 'Sociable', icon: '🤝', color: '#9dffb0', how: 'Agrega 3 amigos.' },
+            refugio: { name: 'Corazón de Refugio', icon: '🐾', color: '#ffb0da', how: 'Adopta 3 mascotas robot.' },
+            entrenador: { name: 'Entrenador', icon: '🎓', color: '#ffd968', how: 'Lleva una mascota al nivel 10.' },
             rbs: { name: 'Cliente RBS', icon: '🏪', color: '#7cff9a', how: 'Vincula tu cuenta con la tienda RBSGstore.' }
         });
         const BASE_COLORS = COLORS.length;
         // cust.tx: lo que dio o costó cada cosa única ('c:'código, 'g:'regalo, 'o:'compra → monedas; los muebles regalados guardan la lista de muebles, ver cabana.js). Lo usa mergeSaves.
-        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
+        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [] });
         const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
         cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
         // cust.since: cuándo empezó a jugar. Los guardados anteriores a este campo cuentan como antiguos (0). Lo usa gClaim.
-        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); Cabana.reinicia(); };
+        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.syncColors(); Cabana.reinicia(); Mascotas.reinicia(); };
         cust.load = function (d) {
             this.since = Number(d.since) || 0; this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : [];
-            const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d);
+            this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d); Mascotas.carga(d);
         };
         const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
         const _lk = cust.has.bind(cust);
@@ -1610,7 +1607,7 @@
         cust.petHat = function (h) { const lk = this.lock(h); if (lk) { this.toast('🔒 ' + lk); return; } activePet.hat = h; this.render(); };
         cust.buy = function (id, price) { if (this.owned.includes(id)) return; if (coins < price) { this.toast('🪙 Te faltan ' + (price - coins) + ' monedas'); return; } coins -= price; this.owned.push(id); this.tx['o:' + id] = -price; this.syncColors(); updateDisplays(); saveUserData(); sfx('buy'); this.toast('🛍️ ¡Compraste ' + (id[0] === '#' ? 'un color nuevo!' : id + '!')); this.render(); };
         // ---- Misiones diarias ----
-        const QDEFS = [{ k: 'games', t: 'Juega {n} minijuegos', n: [2, 3, 4], r: 25 }, { k: 'snow', t: 'Lanza {n} bolas de nieve', n: [5, 8, 12], r: 20 }, { k: 'emote', t: 'Usa {n} emotes', n: [3, 5], r: 15 }, { k: 'rooms', t: 'Visita {n} salas distintas', n: [2, 3, 4], r: 20 }, { k: 'score', t: 'Gana {n} monedas en minijuegos', n: [30, 60], r: 30 }];
+        const QDEFS = [{ k: 'games', t: 'Juega {n} minijuegos', n: [2, 3, 4], r: 25 }, { k: 'snow', t: 'Lanza {n} bolas de nieve', n: [5, 8, 12], r: 20 }, { k: 'emote', t: 'Usa {n} emotes', n: [3, 5], r: 15 }, { k: 'rooms', t: 'Visita {n} salas distintas', n: [2, 3, 4], r: 20 }, { k: 'score', t: 'Gana {n} monedas en minijuegos', n: [30, 60], r: 30 }, { k: 'masc', t: 'Alimenta o juega con tu mascota {n} veces', n: [2, 3], r: 15 }];
         cust.daily = function () {
             const d = new Date(), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
             if (!this.quests || this.quests.date !== ds) { const r = rnd(parseInt(ds.replace(/-/g, '')) % 2147483646 + 1), pool = QDEFS.slice(), list = []; for (let i = 0; i < 3; i++) { const q = pool.splice(Math.floor(r() * pool.length), 1)[0], n = q.n[Math.floor(r() * q.n.length)]; list.push({ k: q.k, t: q.t.replace('{n}', n), need: n, have: 0, r: q.r, claimed: false }); } this.quests = { date: ds, list, rooms: [] }; }
@@ -1619,18 +1616,12 @@
         cust.qadd = function (k, n) { const q = this.daily(); q.list.forEach(x => { if (x.k === k && !x.claimed) x.have = Math.min(x.need, x.have + (n || 1)); }); saveUserData(); };
         cust.claim = function (i) { const x = this.daily().list[i]; if (!x || x.claimed || x.have < x.need) return; x.claimed = true; coins += x.r; updateDisplays(); saveUserData(); if (this.quests.list.every(q => q.claimed)) { this.award('constante'); Cabana.sorpresa('misiones:' + this.quests.date, 10, 100, 'Mueble sorpresa por tus misiones'); } this.render(); };
         const _vis = cust.visit.bind(cust); cust.visit = function (t) { _vis(t); if (t === 'mundo') { const q = this.daily(); if (!q.rooms.includes(currentRoom)) { q.rooms.push(currentRoom); this.qadd('rooms'); } } };
-        // ---- Mascota con vida ----
-        cust.feed = function () { if (coins < 5) { this.toast('🪙 Necesitas 5 monedas'); return; } coins -= 5; this.pet.hunger = Math.min(100, this.pet.hunger + 35); updateDisplays(); saveUserData(); sfx('buy'); this.render(); };
-        cust.play = function () { if (Date.now() < (this.pt || 0)) { this.toast('Yefito está cansado, espera un poco ⏳'); return; } this.pt = Date.now() + 15000; this.pet.mood = Math.min(100, this.pet.mood + 25); this.pet.hunger = Math.max(0, this.pet.hunger - 4); sfx('emote'); saveUserData(); this.render(); };
-        setInterval(() => { const p = cust.pet; p.hunger = Math.max(0, p.hunger - .6); p.mood = Math.max(0, p.mood - .4); p.t = Date.now(); }, 30000);
-        function drawPetMood(c, s) { const p = cust.pet; if (!p) return; const e = p.hunger < 30 ? '🍖' : p.mood < 30 ? '😢' : (p.hunger > 85 && p.mood > 85 ? '💖' : ''); if (!e) return; c.save(); if (player.facingLeft) c.scale(-1, 1); c.font = '16px serif'; c.textAlign = 'center'; c.fillText(e, 0, -s / 2 - 12 + Math.sin(animFrameCounter * .1) * 3); c.restore(); }
         // ---- Pestañas nuevas del personalizador ----
         const _render = cust.render.bind(cust);
         cust.render = function () {
             _render(); const g = id => document.getElementById(id); if (!g('cust-body')) return;
             g('cust-tabs').innerHTML = [['cuerpo', '🎨 Cuerpo'], ['accesorios', '🎩 Accesorios'], ['mascota', '🐾 Mascota'], ['insignias', '🏅 Insignias'], ['tienda', '🛍️ Tienda'], ['misiones', '📜 Misiones']].map(([k, l]) => `<button onclick="cust.tab='${k}';cust.render()" class="${this.tab === k ? 'cp-button text-[#442200]' : 'bg-[#004488] text-white'} font-display font-black text-xs px-2.5 py-1 rounded-xl">${l}</button>`).join('');
-            const bar = (l, v, col) => `<div class="text-[11px] font-black text-white flex justify-between"><span>${l}</span><span>${Math.round(v)}%</span></div><div class="h-2.5 bg-[#002244] rounded-full mb-1.5 overflow-hidden border border-[#14305c]"><div class="h-full" style="width:${v}%;background:${col}"></div></div>`;
-            if (this.tab === 'mascota') g('cust-body').innerHTML += `<div class="mt-3 p-2 rounded-xl bg-[#003366]"><p class="text-xs font-bold text-cyan-200 mb-1">Estado de Yefito</p>${bar('🍖 Hambre', this.pet.hunger, '#ff9a3c')}${bar('😊 Ánimo', this.pet.mood, '#5aff8a')}<div class="flex gap-2 mt-1"><button onclick="cust.feed()" class="cp-button text-[#442200] font-display font-black text-xs px-3 py-1 rounded-lg">Alimentar · 5 🪙</button><button onclick="cust.play()" class="cp-button-green text-white font-display font-black text-xs px-3 py-1 rounded-lg">Jugar</button></div></div>`;
+            if (this.tab === 'mascota') g('cust-body').innerHTML += '<button data-masc="abre" class="cp-button-green text-white font-display font-black text-sm w-full py-2 mt-3 rounded-xl">🐾 Adoptar, alimentar y jugar</button>';
             else if (this.tab === 'tienda') {
                 const it = (ico, nm, id, pr, st) => `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="text-2xl">${ico}</div><div class="flex-1 text-left text-sm font-display font-black text-white">${nm}</div>${this.owned.includes(id) ? '<span class="text-green-300 text-[11px] font-black">✔ Tuyo</span>' : `<button onclick="cust.buy('${id}',${pr})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">${pr} 🪙</button>`}</div>`;
                 g('cust-body').innerHTML = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorios</p><div class="grid gap-1.5 mb-3">` + Object.keys(HAT_SHOP).map(h => { const x = HATS.find(a => a[0] === h); return it(x[1], x[2], h, HAT_SHOP[h]); }).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Colores especiales</p><div class="grid gap-1.5">` + Object.keys(SHOP_COLORS).map(c => it(`<span class="inline-block w-6 h-6 rounded-full border-2 border-white" style="background:${c}"></span>`, 'Color ' + c, c, SHOP_COLORS[c])).join('') + `</div>`;
@@ -1834,7 +1825,7 @@
                 else { unknownGift = true; r.claimed = r.claimed.filter(x => x !== id); } // no se sabe qué dio: queda sin cobrar y gClaim lo entrega si sigue publicado
             });
             missing('owned').forEach(id => { const k = 'o:' + id, price = own(HAT_SHOP, id) ? HAT_SHOP[id] : own(SHOP_COLORS, id) ? SHOP_COLORS[id] : own(KART_PRICES, id) ? KART_PRICES[id] : 0; settle(k, own(tx, k) ? tx[k] : !own(KART_PRICES, id) && (gifted.has(id) || unknownGift) ? 0 : -price); });
-            diff += Cabana.une(r, base, other, forced);
+            diff += Cabana.une(r, base, other, forced); Mascotas.une(r, base, other);
             r.coins = Math.max(0, (Number(base.coins) || 0) + diff);
         }
         // Une dos guardados. Gana el que tiene MÁS progreso (insignias, compras, códigos...) y, si empatan, el más reciente.
@@ -1909,7 +1900,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-c'; // cámbiala también en version.json y en los ?v= de cabana*
+        const GAME_VERSION = '2026.12.27-a'; // cámbiala también en version.json y en los ?v= de cabana* y mascotas*
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2144,11 +2135,11 @@
             // Jugadores remotos sincronizados
             Object.values(remotePlayers).forEach(p => {
                 if(p.currentTab === 'mundo' && (p.currentRoom || 'plaza') === currentRoom) { 
-                    renderRemotePet(ctx, p); renderRemoteRobot(ctx, p); 
+                    Mascotas.remota(ctx, p); renderRemoteRobot(ctx, p); 
                 }
             });
 
-            renderYefito(ctx, activePet.x, activePet.y);
+            Mascotas.propia(ctx, activePet.x, activePet.y);
             renderRobot(ctx, player.x, player.y);
             renderSpeechBubble(ctx, player.x, player.y, player.speech);
         }
@@ -2199,21 +2190,6 @@
             }
         }
 
-        function renderYefito(context, x, y) {
-            context.save(); context.translate(x, y);
-            if(player.facingLeft) context.scale(-1, 1);
-            const petSize = 55;
-            if (cust.pet && cust.pet.hunger < 20) context.filter = 'grayscale(.85)';
-            if(activePet.aura !== 'none') { context.shadowColor = activePet.aura; context.shadowBlur = glow(12); }
-            if(yefitoLoaded && yefitoSpriteSheet.naturalWidth > 0) {
-                const fw = yefitoSpriteSheet.width / SPRITE_COLS; const fh = yefitoSpriteSheet.height / SPRITE_ROWS;
-                context.drawImage(yefitoSpriteSheet, (activePet.currentFrame % SPRITE_COLS) * fw, Math.floor(activePet.currentFrame / SPRITE_COLS) * fh, fw, fw, -petSize/2, -petSize/2, petSize, petSize);
-            }
-            drawHatAccessory(context, activePet.hat, 0, -petSize / 2 + 8);
-            context.filter = 'none'; drawPetMood(context, petSize);
-            context.restore();
-        }
-
         function drawHatAccessory(ctx, hatType, x, y) {
             ctx.fillStyle = '#ff2244';
             if(hatType === 'cap') { ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0, false); ctx.fill(); ctx.fillRect(x, y - 2, 18, 4); }
@@ -2224,11 +2200,11 @@
 
         function renderPreview() {
             previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-            renderYefito(previewCtx, 110, 80); renderRobot(previewCtx, 60, 95);
+            Mascotas.previa(previewCtx, 116, 128); renderRobot(previewCtx, 60, 95);
         }
         function renderHomePreview() {
             homePreviewCtx.clearRect(0, 0, homePreviewCanvas.width, homePreviewCanvas.height);
-            renderYefito(homePreviewCtx, 100, 75); renderRobot(homePreviewCtx, 55, 90);
+            Mascotas.previa(homePreviewCtx, 108, 122); renderRobot(homePreviewCtx, 55, 90);
         }
 
         function renderSpeechBubble(context, x, y, text) {
@@ -2473,7 +2449,7 @@
             mente: () => [cust.stats.simon || 0, 8], melomano: () => [(cust.stats.songs || []).length, 4], explorador: () => [(cust.stats.rooms || []).length, 4],
             guerrero: () => [cust.stats.hits || 0, 10], pescador: () => [cust.stats.pesca || 0, 15], trineo: () => [cust.stats.trineo || 0, 20],
             pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.friends.length, 3], mejorAmigo: () => [cust.friends.length, 10],
-            coleccionista: () => [cust.owned.length, 5], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
+            coleccionista: () => [cust.owned.length, 5], refugio: () => [Math.min(Mascotas.cuantas(), 3), 3], entrenador: () => [Mascotas.mejorNivel(), 10], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
             fiestero: () => [(cust.stats.emotesUsed || []).length, 6], racha7: () => [Math.min(cust.streak.n || 0, 7), 7], explorador3d: () => [m3dPlayedCount(), 4], fiestaDelCaos: () => [Math.min(m3dChaosJoined(), 1), 1]
         };
         function achProgress(id) { const f = ACHP[id]; if (!f) return null; try { const [h, n] = f(); return { h: Math.max(0, h), n }; } catch (e) { return null; } }
@@ -2621,6 +2597,13 @@
                 '💾 Al juntar tu progreso de dos dispositivos o importar una copia, ya no se pierden las monedas de tus códigos y regalos.',
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
+            ],
+            '2026.12.27-a': [
+                '🐾 NUEVO: mascotas robot. Adopta un perrito, una gata, un pingüino, un dragón y más: hay 9 nuevas, y Yefito sigue contigo.',
+                '🍕 Aliméntalas con tus monedas, lánzales la pelota y acarícialas tocándolas en el mapa. Cada una tiene su comida favorita.',
+                '⭐ Suben de nivel con cariño y aprenden trucos que ven todos: giro, voltereta, baile y fuegos artificiales.',
+                '😴 Cuando se cansan duermen en tu cabaña. Ponles una camita y recuperan energía el doble de rápido.',
+                '🎁 Una mascota bien cuidada te trae monedas cada día. Si tiene hambre se pone triste, pero nunca se va.'
             ],
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
