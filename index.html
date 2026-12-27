@@ -51,7 +51,12 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.26-c">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="pase.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="pesca.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="misiones.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="amigos.css?v=2026.12.27-f">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -195,7 +200,10 @@
                     <canvas id="homePreviewCanvas" width="140" height="140" class="block"></canvas>
                 </div>
 
-                <button id="nav-customizer-btn" onclick="openCustomizerModal()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-xs sm:text-sm">👕 Personalizar Avatar</button>
+                <div class="w-full">
+                    <button id="nav-customizer-btn" onclick="openCustomizerModal()" class="w-full cp-button text-[#442200] font-display font-black py-2.5 rounded-2xl text-xs sm:text-sm">👕 Personalizar Avatar</button>
+                    <button data-masc="abre" class="w-full cp-button-green text-white font-display font-black py-2.5 mt-2 rounded-2xl text-xs sm:text-sm">🐾 Mis mascotas</button>
+                </div>
             </div>
 
             <div class="cp-box rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-4 shadow-2xl border-4 border-[#00f0ff]/40">
@@ -218,6 +226,7 @@
                 <div>
                     <h3 class="font-display font-black text-lg sm:text-xl text-[#ffcc00] mb-2">🚀 Acceso Rápido</h3>
                     <div class="space-y-2">
+                        <button data-pase="abre" class="pase-inicio"><span class="pase-anillo"><span class="pase-nv">0</span></span><span><b class="pase-nombre">Pase de temporada</b><small class="pase-sub">Juega y gana premios gratis</small></span></button>
                         <button id="nav-codes-btn" onclick="openCodeModal()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
                             <span class="text-xl sm:text-2xl">🎁</span>
                             <div>
@@ -231,6 +240,14 @@
                                 <div class="font-display font-black text-white text-xs sm:text-sm">Visitar Cabañas</div>
                                 <div class="text-[9px] sm:text-[10px] text-cyan-200">Entra a las cabañas de otros</div>
                             </div>
+                        </button>
+                        <button data-am="abre" class="am-con w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
+                            <span class="text-xl sm:text-2xl">👥</span>
+                            <div>
+                                <div class="font-display font-black text-white text-xs sm:text-sm">Amigos y grupo</div>
+                                <div class="text-[9px] sm:text-[10px] text-cyan-200">Entren juntos a cualquier juego</div>
+                            </div>
+                            <span class="am-globo" hidden></span>
                         </button>
                         <button onclick="achOpen()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
                             <span class="text-xl sm:text-2xl">🏆</span>
@@ -275,6 +292,7 @@
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
             <button onclick="startInteractiveTutorial()" class="bg-[#00b0ff] text-white font-display font-black px-2.5 py-1 rounded-xl text-xs">❓ Guía</button>
+            <button data-pase="abre" class="pase-anillo" aria-label="Pase de temporada"><span class="pase-nv">0</span></button>
             <div class="flex items-center gap-1 bg-[#002244]/60 border-2 border-[#0066cc] px-2.5 py-1 rounded-xl">
                 <span class="text-base sm:text-xl">🪙</span>
                 <span class="font-display font-black text-sm sm:text-lg text-[#ffcc00]" id="coin-counter">0</span>
@@ -466,6 +484,10 @@
                     <span>🏪 RBSGstore</span>
                     <span class="text-xs text-cyan-100">Tienda de juegos</span>
                 </a>
+                <button onclick="Pesca.abre(); closeMapModal();" class="p-3 bg-[#0077b6] hover:bg-[#0a8fd4] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-white text-base flex items-center justify-between">
+                    <span>🎣 Laguna Helada</span>
+                    <span class="text-xs text-cyan-100">Pesca y llena tu álbum</span>
+                </button>
                 <button onclick="mgOpen(); closeMapModal();" class="p-3 bg-[#0a7a3a] hover:bg-[#0c9a48] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-white text-base flex items-center justify-between">
                     <span>🎮 Minijuegos</span>
                     <span class="text-xs text-cyan-100">Gana monedas</span>
@@ -503,6 +525,7 @@
                 <button onclick="mgStart('tiro')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🎯 Tiro de Nieve</button>
                 <button onclick="mgStart('dance')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">💃 Dance Contest</button>
                 <button onclick="mgStart('simon')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🧠 Simón Puffle</button>
+                <button onclick="Pesca.abre()" class="cp-button-green text-white font-display font-black py-3 rounded-2xl text-lg">🐟 Laguna Helada · álbum y acuario</button>
                 <button onclick="mgStart('pesca')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🎣 Pesca en Hielo</button>
                 <button onclick="mgStart('trineo')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🛷 Carrera de Trineo</button>
                 <button onclick="mgStart('pizza')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🍕 Pizzería YEFREE</button>
@@ -540,20 +563,13 @@
         <div class="flex flex-col gap-2">
             <button onclick="throwBall()" title="Bola de nieve (Q)" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">❄️</button>
             <button onclick="document.getElementById('emote-pop').classList.toggle('hidden')" title="Emotes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">😄</button>
-            <button onclick="friendsOpen()" title="Amigos" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">👥</button>
+            <button data-masc="abre" title="Mascotas" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🐾</button>
+            <button data-am="abre" title="Amigos y grupo" class="am-con w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">👥<span class="am-globo" hidden></span></button>
             <button onclick="achOpen()" title="Logros" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">🏆</button>
             <button onclick="setOpen()" title="Ajustes" class="w-11 h-11 rounded-full cp-button text-xl flex items-center justify-center">⚙️</button>
         </div>
     </div>
     <div id="joy" style="display:none" class="fixed left-4 bottom-24 z-[54] w-24 h-24 rounded-full bg-white/15 border-4 border-white/40 touch-none"><div id="joy-k" class="absolute w-10 h-10 rounded-full bg-white/80 border-4 border-[#14305c]" style="left:24px;top:24px"></div></div>
-    <div id="friends-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3">
-        <div class="cp-box w-full max-w-sm rounded-3xl p-4 space-y-2">
-            <div class="flex justify-between items-center"><h3 class="font-display font-black text-xl text-[#ffcc00]">👥 Amigos</h3><button onclick="friendsClose()" class="cp-button text-[#442200] font-display font-black px-3 rounded-xl">✕</button></div>
-            <div class="flex gap-2"><input id="friend-input" maxlength="16" placeholder="Nombre exacto del jugador" class="flex-1 bg-[#002244] border-2 border-[#0066cc] rounded-xl px-3 py-1.5 text-sm font-bold text-white focus:outline-none"><button onclick="friendsAdd()" class="cp-button-green text-white font-display font-black px-3 rounded-xl text-sm">Agregar</button></div>
-            <div id="friends-list" class="grid gap-1.5 max-h-[50vh] overflow-y-auto"></div>
-        </div>
-    </div>
-
     <!-- LOGROS -->
     <div id="ach-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-3">
         <div class="cp-box w-full max-w-md rounded-3xl p-4 space-y-2 max-h-[88vh] flex flex-col">
@@ -621,8 +637,14 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.26-c"></script>
-    <script src="cabana.js?v=2026.12.26-c"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-f"></script>
+    <script src="mascotas-dibujo.js?v=2026.12.27-f"></script>
+    <script src="mascotas.js?v=2026.12.27-f"></script>
+    <script src="pesca-peces.js?v=2026.12.27-f"></script>
+    <script src="cabana.js?v=2026.12.27-f"></script>
+    <!-- Amigos y grupos: amigos-red.js (cifrado y estado), amigos.js (pantalla) y, al final de la página, amigos-isla.js -->
+    <script src="amigos-red.js?v=2026.12.27-f"></script>
+    <script src="amigos.js?v=2026.12.27-f"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -666,11 +688,11 @@
             facingLeft: false
         };
 
-        const activePet = { type: 'Yefito', x: 160, y: 180, aura: '#00f0ff', hat: 'none', currentFrame: 0 };
+        const activePet = { x: 160, y: 226, aura: '#00f0ff', hat: 'none', izq: false }; // la mascota que te acompaña: dónde pisa, su aura y su gorro (ver mascotas.js)
 
         const idleSpriteSheet = new Image(); let idleLoaded = false; idleSpriteSheet.onload = () => { idleLoaded = true; }; idleSpriteSheet.src = 'sprite.png';
         const walkSpriteSheet = new Image(); let walkLoaded = false; walkSpriteSheet.onload = () => { walkLoaded = true; }; walkSpriteSheet.src = 'sprite-walk.png';
-        const yefitoSpriteSheet = new Image(); let yefitoLoaded = true; yefitoSpriteSheet.src = 'yefito-sprite.png';
+        const yefitoSpriteSheet = new Image(); yefitoSpriteSheet.src = 'yefito-sprite.png';
         const infonitoSpriteSheet = new Image(); let infonitoLoaded = false; infonitoSpriteSheet.onload = () => { infonitoLoaded = true; }; infonitoSpriteSheet.src = 'infonito-sprite.png';
 
         const SPRITE_COLS = 4; const SPRITE_ROWS = 3; const TOTAL_FRAMES = 12;
@@ -744,6 +766,7 @@
                 const rect = targetCanvas.getBoundingClientRect();
                 const clickX = clientX - rect.left;
                 const clickY = clientY - rect.top;
+                if (Mascotas.toca(clickX, clickY)) return;
 
                 player.targetX = clickX;
                 player.targetY = clickY;
@@ -806,7 +829,7 @@
         function netUpdate(d) {
             const n = d.player; if (!n) return; const id = d.id; let p = remotePlayers[id];
             const loc = n.currentTab + '|' + n.currentRoom + '|' + n.currentIglooHost + '|' + (n.cr || 0);
-            if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 38, pety: n.y + 8 }; }
+            if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 42, pety: n.y + 26 }; }
             const kx = p.x, ky = p.y, snap = p.loc !== loc; Object.assign(p, n); p.loc = loc; p.tx = n.x; p.ty = n.y;
             p.x = snap ? n.x : kx; p.y = snap ? n.y : ky; lastMsgTime[id] = Date.now();
         }
@@ -817,35 +840,26 @@
                     if (p.tx == null) return; const dx = p.tx - p.x, dy = p.ty - p.y;
                     if (Math.hypot(dx, dy) > 300) { p.x = p.tx; p.y = p.ty; } else { p.x += dx * k; p.y += dy * k; }
                     p.mv = Math.hypot(p.tx - p.x, p.ty - p.y) > 2.5;
-                    const fl = Math.abs(p.tx - p.x) > 2.5 ? p.tx < p.x : p.facingLeft, gx = p.x + (fl ? 38 : -38), gy = p.y + 8;
+                    const fl = Math.abs(p.tx - p.x) > 2.5 ? p.tx < p.x : p.facingLeft, gx = p.x + (fl ? 42 : -42), gy = p.y + 26;
                     if (Math.hypot(gx - p.petx, gy - p.pety) > 400) { p.petx = gx; p.pety = gy; } else { p.petx += (gx - p.petx) * kp; p.pety += (gy - p.pety) * kp; }
                 });
                 netTick(now);
             });
         })(performance.now());
 
-        function renderRemotePet(c, p) {
-            if (p.petx == null) return; const s = 55, fl = Math.abs((p.tx == null ? p.x : p.tx) - p.x) > 2.5 ? p.tx < p.x : p.facingLeft;
-            c.save(); c.translate(p.petx, p.pety); if (fl) c.scale(-1, 1);
-            if (p.pa && p.pa !== 'none') { c.shadowColor = p.pa; c.shadowBlur = glow(12); }
-            if (yefitoLoaded && yefitoSpriteSheet.naturalWidth > 0) { const fw = yefitoSpriteSheet.width / SPRITE_COLS, fh = yefitoSpriteSheet.height / SPRITE_ROWS; c.drawImage(yefitoSpriteSheet, (activePet.currentFrame % SPRITE_COLS) * fw, Math.floor(activePet.currentFrame / SPRITE_COLS) * fh, fw, fw, -s / 2, -s / 2, s, s); }
-            else { c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fillStyle = p.pa && p.pa !== 'none' ? p.pa : '#88ccff'; c.fill(); }
-            c.shadowBlur = 0; drawHatAccessory(c, p.ph, 0, -s / 2 + 8); c.restore();
-        }
-
         // Solo envía cuando algo cambia (máx. ~12 veces/s) y un "sigo aquí" cada 1,5 s. Así el servidor público no se satura.
         function broadcastPlayerState() {
             const now = Date.now();
             if (mqttClient && mqttClient.connected && now - lastBroadcast >= 80) {
-                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp].join('|');
+                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp, Mascotas.red(), window.Pase ? Pase.estela() : '', Amigos.visible()].join('|');
                 if (sig !== lastSig || now - lastBroadcast >= 1500) {
                     lastSig = sig; lastBroadcast = now;
                     mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({
                         id: playerId,
                         player: {
                             name: player.name, v: GAME_VERSION, u: location.pathname.split('/').pop() || 'index.html', badge: player.badge || '', emote: player.emote || '', x: Math.round(player.x), y: Math.round(player.y), color: player.color, hat: player.hat,
-                            pa: activePet.aura, ph: activePet.hat, speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
-                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp
+                            pa: activePet.aura, ph: activePet.hat, pm: Mascotas.red(), speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
+                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp, es: window.Pase ? Pase.estela() : '', ac: Amigos.visible()
                         }
                     }), { qos: 0 });
                 }
@@ -1013,7 +1027,8 @@
                 name: player.name, coins: coins, redeemedCodes: redeemedCodes, hasCompletedTutorial: hasCompletedTutorial,
                 color: player.color, hat: player.hat, petAura: activePet.aura, petHat: activePet.hat,
                 badges: cust.badges, badge: player.badge || '', stats: cust.stats,
-                owned: cust.owned, quests: cust.quests, pet: cust.pet, friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since
+                owned: cust.owned, quests: cust.quests, masc: Mascotas.datos(), friends: cust.friends, cab: Cabana.datos(), claimed: cust.claimed, cb: cust.cb, tx: cust.tx, since: cust.since,
+                am: Amigos.datos()
             };
             localStorage.setItem(currentUserKey, JSON.stringify(dataToSave));
         }
@@ -1137,11 +1152,7 @@
             }
 
             player.currentFrame = Math.floor(animFrameCounter / 5) % TOTAL_FRAMES;
-            activePet.currentFrame = Math.floor(animFrameCounter / 4) % TOTAL_FRAMES;
-
-            const floatOffset = Math.sin(animFrameCounter * 0.08) * 6;
-            activePet.x += ((player.x + (player.facingLeft ? 35 : -35)) - activePet.x) * 0.1;
-            activePet.y += ((player.y - 20 + floatOffset) - activePet.y) * 0.1;
+            Mascotas.sigue();
 
             if(currentTab === 'mundo' && currentRoom === 'plaza') {
                 worldCoins.forEach((coin) => {
@@ -1169,19 +1180,21 @@
         function tiles(c, w, h, FT, cols, fn) { const tw = w / cols; let y = FT, r = 0; while (y < h) { const th = 14 + r * 4.5; for (let i = 0; i < cols; i++) fn(i, r, i * tw, y, tw, th); y += th; r++; } }
         function neon(c, txt, x, y, size, col, a) { c.save(); c.globalAlpha = a == null ? 1 : a; c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.shadowColor = col; c.shadowBlur = glow(16); c.strokeStyle = col; c.lineWidth = 4; c.strokeText(txt, x, y); c.fillStyle = '#fff'; c.fillText(txt, x, y); c.restore(); }
         function sign(c, txt, x, y, size, col, bg) { c.save(); c.font = `800 ${size}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.fillStyle = bg || 'rgba(0,0,0,.55)'; const tw = c.measureText(txt).width + 16; c.fillRect(x - tw / 2, y - size, tw, size * 1.35); c.fillStyle = col; c.fillText(txt, x, y); c.restore(); }
-        function snow(c, w, h, t, n) { if (SETT.lowfx) return; c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < n; i++) { const sp = .4 + (i % 5) * .25; dot(c, ((i * 97) % w) + Math.sin(t * .02 + i) * 14, (t * sp + i * 53) % h, 1.2 + (i % 3) * .6, 'rgba(255,255,255,.85)'); } }
-        function pine(c, x, y, s) { box(c, x - 3 * s, y - 6 * s, 6 * s, 8 * s, '#5a3a1e'); [['#1f6b4a', 0], ['#2a8a5e', -16], ['#35a070', -30]].forEach(([col, dy], i) => { const wd = (28 - i * 6) * s; poly(c, [x - wd, y - 6 * s + dy * s, x + wd, y - 6 * s + dy * s, x, y - 34 * s + dy * s], col); poly(c, [x - wd * .45, y - 22 * s + dy * s, x + wd * .45, y - 22 * s + dy * s, x, y - 34 * s + dy * s], '#fff'); }); }
+        // Colores de la fiesta del mes para la Plaza y el Centro (los pone fiestas.js; vacío = los de siempre)
+        let TEMA = {};
+        function snow(c, w, h, t, n) { if (SETT.lowfx || TEMA.sinNieve) return; c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < n; i++) { const sp = .4 + (i % 5) * .25; dot(c, ((i * 97) % w) + Math.sin(t * .02 + i) * 14, (t * sp + i * 53) % h, 1.2 + (i % 3) * .6, 'rgba(255,255,255,.85)'); } }
+        function pine(c, x, y, s) { if (TEMA.arbol) { TEMA.arbol(c, x, y, s); return; } box(c, x - 3 * s, y - 6 * s, 6 * s, 8 * s, '#5a3a1e'); [['#1f6b4a', 0], ['#2a8a5e', -16], ['#35a070', -30]].forEach(([col, dy], i) => { const wd = (28 - i * 6) * s; poly(c, [x - wd, y - 6 * s + dy * s, x + wd, y - 6 * s + dy * s, x, y - 34 * s + dy * s], col); poly(c, [x - wd * .45, y - 22 * s + dy * s, x + wd * .45, y - 22 * s + dy * s, x, y - 34 * s + dy * s], '#fff'); }); }
         function lamp(c, x, y, hgt, glow) { box(c, x - 3, y, 6, hgt, '#2d3a50'); box(c, x - 9, y + hgt - 4, 18, 6, '#2d3a50'); dot(c, x, y, 9, glow ? '#fff1a8' : '#e8eef8', '#2d3a50', 3); }
 
         const SCENES = {
             // ---------------- PLAZA NEVADA ----------------
             plaza: {
                 s(c, w, h, FT) {
-                    box(c, 0, 0, w, h, gr(c, 0, 0, 0, FT, ['#3b86ff', '#9bd6ff', '#eaf7ff']));
+                    box(c, 0, 0, w, h, gr(c, 0, 0, 0, FT, TEMA.cielo || ['#3b86ff', '#9bd6ff', '#eaf7ff']));
                     const r = rnd(7);
                     for (let i = 0; i < 4; i++) { const cx = r() * w, cy = 12 + r() * FT * .35; [-1, 0, 1].forEach(k => ell(c, cx + k * 22, cy + Math.abs(k) * 3, 26, 10, 'rgba(255,255,255,.75)')); }
-                    [['#7fa8d6', 56], ['#b4d2ee', 36]].forEach(([col, amp]) => { const p = [0, FT]; for (let x = 0; x <= w + 80; x += 80 + r() * 50) { p.push(x, FT - amp * (.5 + r() * .5)); p.push(x + 40, FT - 6 - r() * 10); } p.push(w + 90, FT); poly(c, p, col); });
-                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, ['#f6fcff', '#cfe8fa']));
+                    [[(TEMA.montes || ['#7fa8d6'])[0], 56], [(TEMA.montes || ['', '#b4d2ee'])[1], 36]].forEach(([col, amp]) => { const p = [0, FT]; for (let x = 0; x <= w + 80; x += 80 + r() * 50) { p.push(x, FT - amp * (.5 + r() * .5)); p.push(x + 40, FT - 6 - r() * 10); } p.push(w + 90, FT); poly(c, p, col); });
+                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, TEMA.suelo || ['#f6fcff', '#cfe8fa']));
                     for (let x = 12; x < w; x += 32 + r() * 26) pine(c, x, FT + 8, .9 + r() * .3);
                     for (let i = 0; i < 7; i++) ell(c, r() * w, FT + 30 + r() * (h - FT - 30), 50 + r() * 60, 8 + r() * 8, 'rgba(255,255,255,.55)');
                     const cx = w / 2, cy = h * .6, R = Math.min(w * .3, 210);
@@ -1280,7 +1293,7 @@
                     const r = rnd(11); for (let i = 0; i < 40; i++) dot(c, r() * w, r() * FT * .6, .6 + r() * 1.1, 'rgba(255,255,255,.85)');
                     dot(c, w * .5, 22, 13, '#fffbe0'); dot(c, w * .5 + 5, 19, 12, '#12275c');
                     for (let x = 0; x < w; x += 24 + r() * 20) { const bh = 20 + r() * 40; box(c, x, FT - bh, 22, bh, '#0f2252'); }
-                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, ['#a9bfd6', '#e6f2fb', '#cfe3f3'])); box(c, 0, FT, w, 16, '#8aa1ba'); box(c, 0, FT + 14, w, 3, '#6d86a1');
+                    box(c, 0, FT, w, h - FT, gr(c, 0, FT, 0, h, TEMA.suelo || ['#a9bfd6', '#e6f2fb', '#cfe3f3'])); box(c, 0, FT, w, 16, '#8aa1ba'); box(c, 0, FT + 14, w, 3, '#6d86a1');
                     for (let i = 0; i < 6; i++) ell(c, r() * w, FT + 40 + r() * (h - FT - 40), 40 + r() * 50, 7 + r() * 6, 'rgba(255,255,255,.6)');
                     const sw = Math.min(w * .38, 280), T = FT * .16, sh = FT + 6 - T;
                     [[w * .03, '#5b3a8c', '#e04aa8', 'M'], [w - w * .03 - sw, '#8c3a2a', '#e8453a', 'P']].forEach(([x, wall, aw, kind]) => {
@@ -1297,7 +1310,7 @@
                 d(c, w, h, FT, t) {
                     const sw = Math.min(w * .38, 280), T = FT * .16;
                     sign(c, '🛍️ ROPA', w * .03 + sw / 2, T + 17, 14, '#ffd0ef', 'rgba(40,0,40,.7)'); sign(c, '🍕 PIZZERÍA', w - w * .03 - sw / 2, T + 17, 14, '#ffe2a0', 'rgba(50,10,0,.7)');
-                    if (w > 520) { const r = rnd(5); for (let i = 0; i < 16; i++) { const y = FT + 70 - 8 - r() * 56, x = w / 2 + (r() - .5) * 2 * (50 * (1 - (FT + 70 - y) / 70)) * 1.2; dot(c, x, y, 2.6, `hsl(${(i * 60) % 360},100%,${55 + 25 * Math.sin(t * .15 + i)}%)`); } }
+                    if (w > 520 && !TEMA.arbol) { const r = rnd(5); for (let i = 0; i < 16; i++) { const y = FT + 70 - 8 - r() * 56, x = w / 2 + (r() - .5) * 2 * (50 * (1 - (FT + 70 - y) / 70)) * 1.2; dot(c, x, y, 2.6, `hsl(${(i * 60) % 360},100%,${55 + 25 * Math.sin(t * .15 + i)}%)`, 'rgba(0,0,0,0)'); } }
                     snow(c, w, h, t, 60);
                 }
             }
@@ -1498,7 +1511,7 @@
                 let h = '';
                 if (this.tab === 'cuerpo') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Color de cuerpo</p><div class="flex gap-2 flex-wrap items-center">` + COLORS.map(c => `<button onclick="cust.color('${c}')" class="w-8 h-8 rounded-full border-4 ${player.color === c ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${c}"></button>`).join('') + `<label class="text-[11px] text-cyan-200 font-bold flex items-center gap-1">Otro: <input type="color" value="${/^#[0-9a-f]{6}$/i.test(player.color) ? player.color : '#ffcc00'}" oninput="cust.color(this.value)" class="w-8 h-8 rounded bg-transparent"></label></div>`;
                 else if (this.tab === 'accesorios') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio (los 🔒 se desbloquean con insignias)</p>` + this.grid(HATS, player.hat, 'hat');
-                else if (this.tab === 'mascota') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Aura de Yefito</p><div class="flex gap-2 mb-3">` + AURAS.map(a => `<button onclick="cust.aura('${a}')" class="w-8 h-8 rounded-full border-4 ${activePet.aura === a ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${a === 'none' ? 'repeating-linear-gradient(45deg,#334,#334 4px,#556 4px,#556 8px)' : a}"></button>`).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio de Yefito</p>` + this.grid(HATS.filter(x => ['none', 'cap', 'tophat', 'party', 'bow', 'crown', 'wizard', 'halo'].includes(x[0])), activePet.hat, 'petHat');
+                else if (this.tab === 'mascota') h = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Aura de ${esc(Mascotas.nombre())}</p><div class="flex gap-2 mb-3">` + AURAS.map(a => `<button onclick="cust.aura('${a}')" class="w-8 h-8 rounded-full border-4 ${activePet.aura === a ? 'border-white scale-110' : 'border-[#002244]'}" style="background:${a === 'none' ? 'repeating-linear-gradient(45deg,#334,#334 4px,#556 4px,#556 8px)' : a}"></button>`).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorio de ${esc(Mascotas.nombre())}</p>` + this.grid(HATS.filter(x => ['none', 'cap', 'tophat', 'party', 'bow', 'crown', 'wizard', 'halo'].includes(x[0])), activePet.hat, 'petHat');
                 else {
                     const ids = Object.keys(BADGES).filter(id => (id !== 'owner' || this.ownerOK) && !(BADGES[id].hidden && !this.has(id)));
                     h = `<div class="flex justify-between items-center mb-1.5"><p class="text-xs font-bold text-cyan-200">${ids.filter(i => this.has(i)).length} / ${ids.length} desbloqueadas</p><button onclick="cust.equip('')" class="bg-[#004488] text-white font-display font-black text-[11px] px-2 py-0.5 rounded-lg">Quitar insignia</button></div><div class="grid gap-1.5">` + ids.map(id => { const b = BADGES[id], ok = this.has(id), eq = player.badge === id; return `<div class="flex items-center gap-2 rounded-xl p-2 ${ok ? 'bg-[#004488]' : 'bg-[#002244] opacity-70'}"><div class="text-2xl">${ok ? b.icon : '🔒'}</div><div class="flex-1 min-w-0 text-left"><div class="font-display font-black text-sm ${b.rainbow ? 'rainbow-text' : ''}" style="${b.rainbow ? '' : 'color:' + b.color}">${b.name}</div><div class="text-[10px] text-cyan-100 leading-tight">${b.how}</div></div>${ok ? `<button onclick="cust.equip('${id}')" class="${eq ? 'cp-button-green text-white' : 'cp-button text-[#442200]'} font-display font-black text-[11px] px-2 py-1 rounded-lg">${eq ? '✔ Puesta' : 'Equipar'}</button>` : ''}</div>`; }).join('') + `</div>`;
@@ -1589,18 +1602,20 @@
             trineo: { name: 'Piloto de Trineo', icon: '🛷', color: '#ff9bd0', how: 'Junta 20 monedas en la Carrera de Trineo.' },
             constante: { name: 'Constante', icon: '📅', color: '#ffe14a', how: 'Cobra las 3 misiones de un mismo día.' },
             amigo: { name: 'Sociable', icon: '🤝', color: '#9dffb0', how: 'Agrega 3 amigos.' },
+            refugio: { name: 'Corazón de Refugio', icon: '🐾', color: '#ffb0da', how: 'Adopta 3 mascotas robot.' },
+            entrenador: { name: 'Entrenador', icon: '🎓', color: '#ffd968', how: 'Lleva una mascota al nivel 10.' },
             rbs: { name: 'Cliente RBS', icon: '🏪', color: '#7cff9a', how: 'Vincula tu cuenta con la tienda RBSGstore.' }
         });
         const BASE_COLORS = COLORS.length;
         // cust.tx: lo que dio o costó cada cosa única ('c:'código, 'g:'regalo, 'o:'compra → monedas; los muebles regalados guardan la lista de muebles, ver cabana.js). Lo usa mergeSaves.
-        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [], pet: { hunger: 80, mood: 80, t: Date.now() } });
+        Object.assign(cust, { tx: {}, cb: {}, claimed: [], owned: [], quests: null, friends: [] });
         const _ld = cust.load.bind(cust), _rs = cust.reset.bind(cust);
         cust.syncColors = function () { COLORS.length = BASE_COLORS; this.owned.filter(x => x[0] === '#').forEach(x => COLORS.push(x)); };
         // cust.since: cuándo empezó a jugar. Los guardados anteriores a este campo cuentan como antiguos (0). Lo usa gClaim.
-        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.pet = { hunger: 80, mood: 80, t: Date.now() }; this.syncColors(); Cabana.reinicia(); };
+        cust.reset = function () { _rs(); this.since = Date.now(); this.tx = {}; this.cb = {}; this.claimed = []; this.owned = []; this.quests = null; this.friends = []; this.syncColors(); Cabana.reinicia(); Mascotas.reinicia(); Amigos.reinicia(); };
         cust.load = function (d) {
             this.since = Number(d.since) || 0; this.tx = d.tx && typeof d.tx === 'object' && !Array.isArray(d.tx) ? d.tx : {}; this.cb = {}; if (d.cb && typeof d.cb === 'object') Object.keys(d.cb).forEach(id => { if (/^b[a-z0-9]+$/.test(id) && d.cb[id]) { BADGES[id] = cleanBadge(d.cb[id]); this.cb[id] = BADGES[id]; } }); _ld(d); this.claimed = Array.isArray(d.claimed) ? d.claimed : []; this.owned = Array.isArray(d.owned) ? d.owned : []; this.quests = d.quests || null; this.friends = Array.isArray(d.friends) ? d.friends.slice(0, 30) : [];
-            const p = d.pet || { hunger: 80, mood: 80, t: Date.now() }, m = Math.max(0, (Date.now() - (p.t || Date.now())) / 60000); this.pet = { hunger: Math.max(0, p.hunger - m * 1.2), mood: Math.max(0, p.mood - m * .8), t: Date.now() }; this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d);
+            this.stats.hits = this.stats.hits || 0; this.syncColors(); Cabana.carga(d); Mascotas.carga(d); Amigos.carga(d.am);
         };
         const _aw = cust.award.bind(cust); cust.award = function (id) { const n = this.badges.length; _aw(id); if (this.badges.length > n) sfx('badge'); };
         const _lk = cust.has.bind(cust);
@@ -1610,7 +1625,7 @@
         cust.petHat = function (h) { const lk = this.lock(h); if (lk) { this.toast('🔒 ' + lk); return; } activePet.hat = h; this.render(); };
         cust.buy = function (id, price) { if (this.owned.includes(id)) return; if (coins < price) { this.toast('🪙 Te faltan ' + (price - coins) + ' monedas'); return; } coins -= price; this.owned.push(id); this.tx['o:' + id] = -price; this.syncColors(); updateDisplays(); saveUserData(); sfx('buy'); this.toast('🛍️ ¡Compraste ' + (id[0] === '#' ? 'un color nuevo!' : id + '!')); this.render(); };
         // ---- Misiones diarias ----
-        const QDEFS = [{ k: 'games', t: 'Juega {n} minijuegos', n: [2, 3, 4], r: 25 }, { k: 'snow', t: 'Lanza {n} bolas de nieve', n: [5, 8, 12], r: 20 }, { k: 'emote', t: 'Usa {n} emotes', n: [3, 5], r: 15 }, { k: 'rooms', t: 'Visita {n} salas distintas', n: [2, 3, 4], r: 20 }, { k: 'score', t: 'Gana {n} monedas en minijuegos', n: [30, 60], r: 30 }];
+        const QDEFS = [{ k: 'games', t: 'Juega {n} minijuegos', n: [2, 3, 4], r: 25 }, { k: 'snow', t: 'Lanza {n} bolas de nieve', n: [5, 8, 12], r: 20 }, { k: 'emote', t: 'Usa {n} emotes', n: [3, 5], r: 15 }, { k: 'rooms', t: 'Visita {n} salas distintas', n: [2, 3, 4], r: 20 }, { k: 'score', t: 'Gana {n} monedas en minijuegos', n: [30, 60], r: 30 }, { k: 'masc', t: 'Alimenta o juega con tu mascota {n} veces', n: [2, 3], r: 15 }];
         cust.daily = function () {
             const d = new Date(), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
             if (!this.quests || this.quests.date !== ds) { const r = rnd(parseInt(ds.replace(/-/g, '')) % 2147483646 + 1), pool = QDEFS.slice(), list = []; for (let i = 0; i < 3; i++) { const q = pool.splice(Math.floor(r() * pool.length), 1)[0], n = q.n[Math.floor(r() * q.n.length)]; list.push({ k: q.k, t: q.t.replace('{n}', n), need: n, have: 0, r: q.r, claimed: false }); } this.quests = { date: ds, list, rooms: [] }; }
@@ -1619,18 +1634,12 @@
         cust.qadd = function (k, n) { const q = this.daily(); q.list.forEach(x => { if (x.k === k && !x.claimed) x.have = Math.min(x.need, x.have + (n || 1)); }); saveUserData(); };
         cust.claim = function (i) { const x = this.daily().list[i]; if (!x || x.claimed || x.have < x.need) return; x.claimed = true; coins += x.r; updateDisplays(); saveUserData(); if (this.quests.list.every(q => q.claimed)) { this.award('constante'); Cabana.sorpresa('misiones:' + this.quests.date, 10, 100, 'Mueble sorpresa por tus misiones'); } this.render(); };
         const _vis = cust.visit.bind(cust); cust.visit = function (t) { _vis(t); if (t === 'mundo') { const q = this.daily(); if (!q.rooms.includes(currentRoom)) { q.rooms.push(currentRoom); this.qadd('rooms'); } } };
-        // ---- Mascota con vida ----
-        cust.feed = function () { if (coins < 5) { this.toast('🪙 Necesitas 5 monedas'); return; } coins -= 5; this.pet.hunger = Math.min(100, this.pet.hunger + 35); updateDisplays(); saveUserData(); sfx('buy'); this.render(); };
-        cust.play = function () { if (Date.now() < (this.pt || 0)) { this.toast('Yefito está cansado, espera un poco ⏳'); return; } this.pt = Date.now() + 15000; this.pet.mood = Math.min(100, this.pet.mood + 25); this.pet.hunger = Math.max(0, this.pet.hunger - 4); sfx('emote'); saveUserData(); this.render(); };
-        setInterval(() => { const p = cust.pet; p.hunger = Math.max(0, p.hunger - .6); p.mood = Math.max(0, p.mood - .4); p.t = Date.now(); }, 30000);
-        function drawPetMood(c, s) { const p = cust.pet; if (!p) return; const e = p.hunger < 30 ? '🍖' : p.mood < 30 ? '😢' : (p.hunger > 85 && p.mood > 85 ? '💖' : ''); if (!e) return; c.save(); if (player.facingLeft) c.scale(-1, 1); c.font = '16px serif'; c.textAlign = 'center'; c.fillText(e, 0, -s / 2 - 12 + Math.sin(animFrameCounter * .1) * 3); c.restore(); }
         // ---- Pestañas nuevas del personalizador ----
         const _render = cust.render.bind(cust);
         cust.render = function () {
             _render(); const g = id => document.getElementById(id); if (!g('cust-body')) return;
             g('cust-tabs').innerHTML = [['cuerpo', '🎨 Cuerpo'], ['accesorios', '🎩 Accesorios'], ['mascota', '🐾 Mascota'], ['insignias', '🏅 Insignias'], ['tienda', '🛍️ Tienda'], ['misiones', '📜 Misiones']].map(([k, l]) => `<button onclick="cust.tab='${k}';cust.render()" class="${this.tab === k ? 'cp-button text-[#442200]' : 'bg-[#004488] text-white'} font-display font-black text-xs px-2.5 py-1 rounded-xl">${l}</button>`).join('');
-            const bar = (l, v, col) => `<div class="text-[11px] font-black text-white flex justify-between"><span>${l}</span><span>${Math.round(v)}%</span></div><div class="h-2.5 bg-[#002244] rounded-full mb-1.5 overflow-hidden border border-[#14305c]"><div class="h-full" style="width:${v}%;background:${col}"></div></div>`;
-            if (this.tab === 'mascota') g('cust-body').innerHTML += `<div class="mt-3 p-2 rounded-xl bg-[#003366]"><p class="text-xs font-bold text-cyan-200 mb-1">Estado de Yefito</p>${bar('🍖 Hambre', this.pet.hunger, '#ff9a3c')}${bar('😊 Ánimo', this.pet.mood, '#5aff8a')}<div class="flex gap-2 mt-1"><button onclick="cust.feed()" class="cp-button text-[#442200] font-display font-black text-xs px-3 py-1 rounded-lg">Alimentar · 5 🪙</button><button onclick="cust.play()" class="cp-button-green text-white font-display font-black text-xs px-3 py-1 rounded-lg">Jugar</button></div></div>`;
+            if (this.tab === 'mascota') g('cust-body').innerHTML += '<button data-masc="abre" class="cp-button-green text-white font-display font-black text-sm w-full py-2 mt-3 rounded-xl">🐾 Adoptar, alimentar y jugar</button>';
             else if (this.tab === 'tienda') {
                 const it = (ico, nm, id, pr, st) => `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="text-2xl">${ico}</div><div class="flex-1 text-left text-sm font-display font-black text-white">${nm}</div>${this.owned.includes(id) ? '<span class="text-green-300 text-[11px] font-black">✔ Tuyo</span>' : `<button onclick="cust.buy('${id}',${pr})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">${pr} 🪙</button>`}</div>`;
                 g('cust-body').innerHTML = `<p class="text-xs font-bold text-cyan-200 mb-1.5">Accesorios</p><div class="grid gap-1.5 mb-3">` + Object.keys(HAT_SHOP).map(h => { const x = HATS.find(a => a[0] === h); return it(x[1], x[2], h, HAT_SHOP[h]); }).join('') + `</div><p class="text-xs font-bold text-cyan-200 mb-1.5">Colores especiales</p><div class="grid gap-1.5">` + Object.keys(SHOP_COLORS).map(c => it(`<span class="inline-block w-6 h-6 rounded-full border-2 border-white" style="background:${c}"></span>`, 'Color ' + c, c, SHOP_COLORS[c])).join('') + `</div>`;
@@ -1689,16 +1698,7 @@
         function chatPre(id) { const i = document.getElementById(id); if (!i) return false; const t = i.value.trim(); if (t[0] === '/') { i.value = ''; runCmd(t); return true; } i.value = filterText(i.value); return false; }
         const _scm = sendChatMessage; sendChatMessage = function () { if (chatPre('chat-input')) return; _scm(); };
         const _smm = sendMobileChatMessage; sendMobileChatMessage = function () { if (chatPre('mobile-chat-input')) return; _smm(); };
-        // ---- Amigos ----
-        cust.addFriend = function (n) { n = String(n || '').trim().slice(0, 16); if (!n || this.norm(n) === this.norm(player.name) || this.friends.some(f => this.norm(f) === this.norm(n)) || this.friends.length >= 30) return; this.friends.push(n); saveUserData(); if (this.friends.length >= 3) this.award('amigo'); friendsRender(); };
-        cust.delFriend = function (i) { this.friends.splice(i, 1); saveUserData(); friendsRender(); };
-        let _frT = 0;
-        function friendsOpen() { document.getElementById('friends-modal').classList.remove('hidden'); friendsRender(); clearInterval(_frT); _frT = setInterval(friendsRender, 2000); }
-        function friendsClose() { document.getElementById('friends-modal').classList.add('hidden'); clearInterval(_frT); }
-        function friendsAdd() { const i = document.getElementById('friend-input'); cust.addFriend(i.value); i.value = ''; }
-        function friendOnline(f) { return Object.values(remotePlayers).find(p => cust.norm(p.name) === cust.norm(f)); }
-        function friendGo(i) { const p = friendOnline(cust.friends[i]); if (!p) return; if (p.currentTab === 'casa') teleportToIgloo(p.currentIglooHost); else switchRoom(p.currentRoom); friendsClose(); }
-        function friendsRender() { const L = document.getElementById('friends-list'); if (!L) return; L.innerHTML = cust.friends.length ? cust.friends.map((f, i) => { const p = friendOnline(f); return `<div class="flex items-center gap-2 rounded-xl p-2 bg-[#004488]"><div class="flex-1 text-left"><div class="font-display font-black text-sm text-white">${esc(f)}</div><div class="text-[10px] text-cyan-100">${p ? '🟢 ' + (p.currentTab === 'casa' ? '🏠 cabaña de ' + esc(p.currentIglooHost) : '📍 ' + esc(ROOM_NAMES[p.currentRoom] || p.currentRoom)) : '⚫ desconectado'}</div></div>${p ? `<button onclick="friendGo(${i})" class="cp-button text-[#442200] font-display font-black text-[11px] px-2 py-1 rounded-lg">Ir</button>` : ''}<button onclick="cust.delFriend(${i})" class="text-white font-black px-1">✕</button></div>`; }).join('') : '<p class="text-xs text-cyan-200">Aún no tienes amigos agregados.</p>'; }
+        // Amigos y grupos: ver amigos.js y amigos-isla.js (cust.friends es la lista antigua, solo nombres)
         // ---- Minijuegos nuevos ----
         MGG.pesca = {
             t: '🎣 Pesca en Hielo', h: 'Toca cuando el pez pase bajo el anzuelo. ¡Cuidado con los tiburones 🦈!',
@@ -1834,7 +1834,7 @@
                 else { unknownGift = true; r.claimed = r.claimed.filter(x => x !== id); } // no se sabe qué dio: queda sin cobrar y gClaim lo entrega si sigue publicado
             });
             missing('owned').forEach(id => { const k = 'o:' + id, price = own(HAT_SHOP, id) ? HAT_SHOP[id] : own(SHOP_COLORS, id) ? SHOP_COLORS[id] : own(KART_PRICES, id) ? KART_PRICES[id] : 0; settle(k, own(tx, k) ? tx[k] : !own(KART_PRICES, id) && (gifted.has(id) || unknownGift) ? 0 : -price); });
-            diff += Cabana.une(r, base, other, forced);
+            diff += Cabana.une(r, base, other, forced); Mascotas.une(r, base, other);
             r.coins = Math.max(0, (Number(base.coins) || 0) + diff);
         }
         // Une dos guardados. Gana el que tiene MÁS progreso (insignias, compras, códigos...) y, si empatan, el más reciente.
@@ -1847,6 +1847,7 @@
             const st = {}, sa = a.stats || {}, sb = b.stats || {}; new Set([...Object.keys(sa), ...Object.keys(sb)]).forEach(k => { const x = sa[k], y = sb[k]; st[k] = Array.isArray(x) || Array.isArray(y) ? un(x, y) : typeof x === 'number' || typeof y === 'number' ? Math.max(x || 0, y || 0) : (x !== undefined ? x : y); }); r.stats = st;
             r.since = Math.min(Number(a.since) || 0, Number(b.since) || 0);
             settleMerge(r, n, n === a ? b : a, forceB);
+            r.am = Amigos.une(a.am, b.am, forceB);
             return r;
         }
         const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
@@ -1909,7 +1910,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-c'; // cámbiala también en version.json y en los ?v= de cabana*
+        const GAME_VERSION = '2026.12.27-f'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2060,7 +2061,7 @@
         }
         verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
         // ================= MUNDO 3D =================
-        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial'], ['kart', '🏎️ YEFREE Kart'], ['torre', '🗼 Torre de Robots'], ['escondite', '🫥 Escondite Caótico'], ['impostor', '🕵️ El Impostor de la Pizzería']];
+        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial'], ['kart', '🏎️ YEFREE Kart'], ['torre', '🗼 Torre de Robots'], ['escondite', '🫥 Escondite Caótico'], ['impostor', '🕵️ El Impostor de la Pizzería'], ['party', '🎲 YEFREE Party']];
         const m3dName = id => { const b = M3D_BUILTIN.find(x => x[0] === id); if (b) return b[1]; const c = ((G.cfg || {}).games3d || []).find(x => 'c_' + String(x.id).replace(/[^\w-]/g, '') === id); return c ? (c.emoji || '🎮') + ' ' + c.name : ''; };
         function goMundo3D(id, ts, seed) {
             if (!currentUserKey) { alert('Entra a tu cuenta (o como invitado) primero.'); return; }
@@ -2144,11 +2145,11 @@
             // Jugadores remotos sincronizados
             Object.values(remotePlayers).forEach(p => {
                 if(p.currentTab === 'mundo' && (p.currentRoom || 'plaza') === currentRoom) { 
-                    renderRemotePet(ctx, p); renderRemoteRobot(ctx, p); 
+                    Mascotas.remota(ctx, p); renderRemoteRobot(ctx, p); 
                 }
             });
 
-            renderYefito(ctx, activePet.x, activePet.y);
+            Mascotas.propia(ctx, activePet.x, activePet.y);
             renderRobot(ctx, player.x, player.y);
             renderSpeechBubble(ctx, player.x, player.y, player.speech);
         }
@@ -2199,36 +2200,13 @@
             }
         }
 
-        function renderYefito(context, x, y) {
-            context.save(); context.translate(x, y);
-            if(player.facingLeft) context.scale(-1, 1);
-            const petSize = 55;
-            if (cust.pet && cust.pet.hunger < 20) context.filter = 'grayscale(.85)';
-            if(activePet.aura !== 'none') { context.shadowColor = activePet.aura; context.shadowBlur = glow(12); }
-            if(yefitoLoaded && yefitoSpriteSheet.naturalWidth > 0) {
-                const fw = yefitoSpriteSheet.width / SPRITE_COLS; const fh = yefitoSpriteSheet.height / SPRITE_ROWS;
-                context.drawImage(yefitoSpriteSheet, (activePet.currentFrame % SPRITE_COLS) * fw, Math.floor(activePet.currentFrame / SPRITE_COLS) * fh, fw, fw, -petSize/2, -petSize/2, petSize, petSize);
-            }
-            drawHatAccessory(context, activePet.hat, 0, -petSize / 2 + 8);
-            context.filter = 'none'; drawPetMood(context, petSize);
-            context.restore();
-        }
-
-        function drawHatAccessory(ctx, hatType, x, y) {
-            ctx.fillStyle = '#ff2244';
-            if(hatType === 'cap') { ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0, false); ctx.fill(); ctx.fillRect(x, y - 2, 18, 4); }
-            else if(hatType === 'tophat') { ctx.fillStyle = '#111'; ctx.fillRect(x - 10, y - 16, 20, 16); ctx.fillRect(x - 14, y, 28, 4); }
-            else if(hatType === 'headphones') { ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 8, 16, Math.PI, 0, false); ctx.stroke(); }
-            else if(hatType === 'glasses') { ctx.fillStyle = '#000'; ctx.fillRect(x - 12, y + 14, 24, 6); }
-        }
-
         function renderPreview() {
             previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-            renderYefito(previewCtx, 110, 80); renderRobot(previewCtx, 60, 95);
+            Mascotas.previa(previewCtx, 116, 128); renderRobot(previewCtx, 60, 95);
         }
         function renderHomePreview() {
             homePreviewCtx.clearRect(0, 0, homePreviewCanvas.width, homePreviewCanvas.height);
-            renderYefito(homePreviewCtx, 100, 75); renderRobot(homePreviewCtx, 55, 90);
+            Mascotas.previa(homePreviewCtx, 108, 122); renderRobot(homePreviewCtx, 55, 90);
         }
 
         function renderSpeechBubble(context, x, y, text) {
@@ -2472,8 +2450,8 @@
             ahorrador: () => [Math.min(coins, 500), 500], tirador: () => [cust.stats.tiro || 0, 25], bailarin: () => [cust.stats.dance || 0, 30],
             mente: () => [cust.stats.simon || 0, 8], melomano: () => [(cust.stats.songs || []).length, 4], explorador: () => [(cust.stats.rooms || []).length, 4],
             guerrero: () => [cust.stats.hits || 0, 10], pescador: () => [cust.stats.pesca || 0, 15], trineo: () => [cust.stats.trineo || 0, 20],
-            pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.friends.length, 3], mejorAmigo: () => [cust.friends.length, 10],
-            coleccionista: () => [cust.owned.length, 5], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
+            pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.amigosN(), 3], mejorAmigo: () => [cust.amigosN(), 10],
+            coleccionista: () => [cust.owned.length, 5], refugio: () => [Math.min(Mascotas.cuantas(), 3), 3], entrenador: () => [Mascotas.mejorNivel(), 10], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
             fiestero: () => [(cust.stats.emotesUsed || []).length, 6], racha7: () => [Math.min(cust.streak.n || 0, 7), 7], explorador3d: () => [m3dPlayedCount(), 4], fiestaDelCaos: () => [Math.min(m3dChaosJoined(), 1), 1]
         };
         function achProgress(id) { const f = ACHP[id]; if (!f) return null; try { const [h, n] = f(); return { h: Math.max(0, h), n }; } catch (e) { return null; } }
@@ -2622,10 +2600,20 @@
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ],
+            '2026.12.27-f': [
+                '🎉 NUEVO: Fiestas de temporada. Cada mes cambia la decoración y hay un regalo gratis en la Plaza Nevada. ¡La Navidad termina el 31 de diciembre!',
+                '🐾 NUEVO: mascotas robot. Yefito sigue contigo y hay 9 más para adoptar. Aliméntalas, juega con ellas y enséñales trucos.',
+                '🌌 NUEVO: Pase Aurora. Subes de nivel jugando a lo que quieras, en 2D o en 3D, y es gratis: 30 niveles con premios hasta el 31 de marzo.',
+                '🎣 NUEVO: Laguna Helada, en el 🗺️ Mapa. Pesca 24 especies, llena tu álbum y pon un acuario en tu cabaña.',
+                '🕵️ NUEVO: misiones secretas. Busca la caja que dice «¡Psst!» en la Plaza Nevada: hay 6 casos y uno exprés cada día.',
+                '🎲 NUEVO: YEFREE Party, en el Mundo 3D. Un tablero con dados y 10 minijuegos para 4 amigos. Los bots ocupan los lugares libres.',
+                '👥 NUEVO: amigos y grupos. Agrega amigos, mira a qué juegan y entren juntos a la misma sala.',
+                '👑 Arreglado: la corona, el gorro de mago, las orejas, la aureola, el moño y el gorro de fiesta no se veían puestos. Ahora sí.'
+            ],
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
                 '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
-            ]
+            ],
         };
         function whatsnewCheck() {
             let seen = ''; try { seen = localStorage.getItem('yefree_seen_ver') || ''; } catch (e) { }
@@ -2652,5 +2640,16 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
+    <script src="fiestas-dibujos.js?v=2026.12.27-f"></script>
+    <script src="fiestas.js?v=2026.12.27-f"></script>
+    <!-- Pase de temporada: cambia el ?v= junto con GAME_VERSION -->
+    <script src="pase-datos.js?v=2026.12.27-f"></script>
+    <script src="pase-premios.js?v=2026.12.27-f"></script>
+    <script src="pase.js?v=2026.12.27-f"></script>
+    <script src="pesca.js?v=2026.12.27-f"></script>
+    <!-- Misiones secretas: van al final porque se enganchan a las funciones de arriba -->
+    <script src="misiones-casos.js?v=2026.12.27-f"></script>
+    <script src="misiones.js?v=2026.12.27-f"></script>
+    <script src="amigos-isla.js?v=2026.12.27-f"></script>
 </body>
 </html>

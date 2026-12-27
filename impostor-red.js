@@ -1,6 +1,7 @@
 /* El Impostor de la Pizzería · partidas en línea por MQTT, el mismo servicio público que usan la plaza, Rivals y Golazo.
    Quien crea la sala lleva la partida. A cada persona le llega por separado lo que solo ella debe saber (su papel, sus pistas).
    Todo lo que llega de afuera se revisa: números con tope, textos recortados y nada se inserta como HTML. */
+import { deGrupo, espera } from './grupo-sala.js';
 import { Partida, VEL, COLORES, contexto } from './impostor-logica.js';
 import { choca, EST } from './impostor-mapa.js';
 
@@ -66,11 +67,11 @@ export class Red {
   a(id, o, qos = 1) { o.id = this.yo; this.c.di(this.tp + '/p/' + id, o, qos); }
   latido() {
     const t = ahora(); this.k++;
-    if (this.anf) { for (const p of this.gente) if (p.id !== this.yo && t - p.v > 9) this.sale(p.id); if (this.k % 2) this.difunde(); if (this.k % 3 === 1) this.c.di(BASE + '/salas', { s: this.sala, h: this.X.nombre, c: this.G.size, n: this.cfg.n, e: this.estado }); const s = this.gente.find(p => p.id !== this.yo); if (s && this.P && this.estado === 'juego' && this.k % 2 === 0) this.a(s.id, { t: 'copia', P: this.P.guarda() }, 0); }
+    if (this.anf) { for (const p of this.gente) if (p.id !== this.yo && t - p.v > 9) this.sale(p.id); if (this.k % 2) this.difunde(); if (this.k % 3 === 1 && !deGrupo(this.sala)) this.c.di(BASE + '/salas', { s: this.sala, h: this.X.nombre, c: this.G.size, n: this.cfg.n, e: this.estado }); const s = this.gente.find(p => p.id !== this.yo); if (s && this.P && this.estado === 'juego' && this.k % 2 === 0) this.a(s.id, { t: 'copia', P: this.P.guarda() }, 0); }
     else {
       this.di({ t: 'hola', n: this.X.nombre, c: this.X.color }, 0);
       if (this.jefe && t - this.tJefe > 5) { const k = this.gente.filter(p => p.id !== this.jefe).findIndex(p => p.id === this.yo); if (k >= 0 && t - this.tJefe > 5 + k * 2) this.asume(); }
-      if (!this.jefe && t - this.t0 > 7) this.X.noExiste();
+      if (!this.jefe && t - this.t0 > espera(this.sala, 7)) this.X.noExiste();
     }
     this.X.pinta();
   }

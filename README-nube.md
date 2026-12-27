@@ -147,7 +147,7 @@ on conflict do nothing;
   - **A TODOS:** lo recibe una vez cada jugador que ya jugaba cuando lo publicaste, aunque entre más tarde (hasta que caduque). Las cuentas y los invitados que llegan después no lo reciben.
   - **Solo a los CONECTADOS ahora:** lo recibe únicamente quien está jugando en ese momento (el panel te muestra cuántos y quiénes son).
 - 🏅 **Insignias propias** — creas nombre, emoji, color, «arcoíris» u «oculta hasta recibirla», y la regalas a todos o solo a los conectados.
-- 🎉 **Eventos** — Halloween (automático/encendido/apagado), monedas x2/x3/x5/x10 en minijuegos y un anuncio para todos.
+- 🎉 **Eventos** — fiesta de temporada (la del mes, apagada o una a tu elección, con vista previa solo para ti), Halloween (automático/encendido/apagado), monedas x2/x3/x5/x10 en minijuegos y un anuncio para todos.
 - 🎵 **Canciones** — fuerza una canción para todos o añade canciones nuevas a la radio (el archivo debe estar en tu GitHub).
 
 ### Si algo falla
@@ -524,6 +524,55 @@ Juego 3D de 4 a 8 cocineros, dentro del Mundo 3D. Todos preparan pizzas y uno la
 
 ---
 
+## 👥 Amigos y grupos (nuevo)
+
+Botón 👥 en la isla y en el Mundo 3D. No hay que crear tablas ni cambiar nada en Supabase.
+
+- **Código de amigo**: cada cuenta crea el suyo (`ABCD-EFGH-JK23`). Se comparte tal cual o con un enlace. También se puede agregar a quien esté conectado; cada persona decide si aparece ahí.
+- **Quién está en línea**: solo tus amigos y tu grupo ven dónde estás. Las solicitudes llegan cuando ambas personas están conectadas.
+- **Grupos de hasta 8**: quien dirige elige un juego y los demás reciben un aviso de 5 segundos, con opción de decir que no.
+- **Misma sala**: YEFREE Kart, Torre, Escondite, Impostor, Golazo y Rivals. Los demás juegos se abren a la vez, pero cada quien juega su partida. La sala del grupo no sale en la lista pública.
+- **Seguridad**: la red de juego es pública y cualquiera puede ponerse un nombre ajeno. Por eso la amistad va atada al código, no al nombre, y los mensajes entre amigos viajan cifrados. La llave de cada cuenta se guarda con su progreso (campo `am`): quien tenga tu contraseña o una copia exportada de tu cuenta también tiene esa llave. Las salas de los juegos siguen siendo públicas para quien conozca el código.
+- **Límites**: 5 segundos sin conexión de quien creó la sala bastan para que otra persona pase a dirigirla dentro de algunos juegos. Las cuentas de invitado pierden sus amigos al salir.
+
+Archivos: `amigos-red.js` (cifrado, solicitudes y grupos), `amigos.js` y `amigos.css` (pantalla), `amigos-isla.js` (unión con la isla) y `grupo-sala.js` (los juegos la usan para abrir la sala del grupo con `?sala=CÓDIGO&grupo=1`, más `&crea=1` para quien dirige). Un juego nuevo con salas se añade en `CON_SALA` de `amigos-red.js`.
+
+---
+
+## 🎲 YEFREE Party — tablero, dados y minijuegos (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Fiesta**). Cuatro robots recorren una isla con dados, juntan tuercas y compran coronas. Al final de cada ronda juegan un minijuego. Gana quien tenga más coronas; si hay empate, deciden las tuercas.
+
+**Archivos**
+- `party.html` y `party-mini.jpg`, en la misma carpeta que `mundo3d.html`.
+- La carpeta `party/`, con sus archivos dentro de `party/js/`.
+- También usa archivos que ya estaban: `arena-robot.js`, `robot-lite.glb` y la música `FancyDay.mp3`, `PixelatedMorning.mp3` y `PhsychoDumb.mp3`.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D, con la tarjeta *YEFREE Party*. En línea se entra con código, con enlace o con *Partida rápida*.
+- Son 4 lugares y los bots ocupan los libres. Si alguien se va, un bot toma su lugar. Quien llega tarde toma el lugar de un bot. Si se va quien creó la sala, la fiesta sigue.
+
+**Reglas**
+- Se juegan 4, 6 o 10 rondas: unos 6, 9 o 14 minutos.
+- La corona cuesta 20 tuercas. Cuando alguien la compra, aparece en otro lugar.
+- Casillas: tuercas (+3), roja (−3), suerte, objeto, falla y portal. En las dos últimas rondas las de tuercas y las rojas valen el doble.
+- Objetos (caben dos): dado doble, elegir el número, imán, trampa y cohete.
+- Minijuegos: Barra Loca, Color Traidor, Hielo Sumo, Lluvia de Tuercas, Bomba Caliente, Pintura Fresca, Infonito Te Ve, ¿Cuántos Eran?, Baile Robot, e Infla y Revienta. Dan 10, 6, 3 y 1 tuercas según el puesto.
+- Al final hay dos coronas sorpresa.
+
+**Controles**: barra espaciadora o clic para tirar el dado. En los minijuegos, WASD o flechas y barra espaciadora. En el celular, palanca y botón en pantalla. También funciona con mando.
+
+**Monedas**: 60, 45, 32 o 22 por fiesta según tu puesto; en las de 4 rondas, el 65 %. Cuentan para el límite diario del Mundo 3D. Practicar un minijuego no da monedas.
+
+**Al cambiar algo del juego**: sube el número `PV` de `party.html` y el `?v=` de su tarjeta en `m3d-games.js`.
+
+**Limitaciones honestas**
+- En línea usa la misma red pública y sin contraseña que los demás juegos: alguien que sepa programar podría hacer trampa. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- En línea no hay pausa.
+
+---
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).
@@ -533,3 +582,16 @@ Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que 
 - 🔥 **Racha diaria**: al entrar cada día ganas más monedas si vienes seguido (hasta 60 🪙 al 7º día). Se guarda en tu cuenta, así que viaja entre dispositivos igual que tus monedas.
 - ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos (quita la nieve, los focos de la disco, los brillos, las animaciones y el confeti; Rivals usa gráficos *Baja* si no elegiste otros).
 - 🔑 **Recargar sin volver a entrar**: la sesión se recuerda solo en esa pestaña. Se borra al cerrarla o al tocar *Salir*, y la contraseña nunca se guarda.
+
+---
+
+## 🌌 Pase de temporada gratis (nuevo)
+
+Archivos: `pase-datos.js` (niveles, puntos y lista de premios), `pase-premios.js` (dibujos de los premios), `pase.js` (ventana y cobro) y `pase.css`. No hay tablas nuevas: el progreso va en el campo `pase` de tu guardado.
+
+- **30 niveles.** Se abre con el círculo que muestra tu nivel, junto a las monedas, o desde el menú de inicio. Los premios se cobran en el mundo 2D.
+- **Puntos:** minijuegos 2D 20 a 50 (5 si terminas en cero), partidas del Mundo 3D 20 a 80, 5 por minuto jugando en 3D, 50 por misión del día, 40 por entrar cada día y 30 extra por cada juego distinto, hasta 5 al día. El tope es de 900 al día.
+- **Temporadas:** duran un trimestre y cambian solas (la primera, *Aurora*, termina el 31 de marzo de 2027). Lo que alguien no haya cobrado le llega al entrar.
+- **Premios de la temporada siguiente:** si no agregas nada, el pase da monedas y muebles sorpresa. Para darle premios propios, añade su número a `TEMAS` en `pase-datos.js`.
+- **Juegos nuevos:** los minijuegos que terminan con `mgEnd` y los juegos del marco 3D que envían `m3d_reward` suman solos. Otro juego 2D puede llamar a `window.Pase?.suma(puntos, 'id')`.
+- Como las monedas, los puntos se guardan en el navegador: alguien con conocimientos técnicos podría falsearlos hasta que el servidor los controle.

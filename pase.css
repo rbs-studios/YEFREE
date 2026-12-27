@@ -1,0 +1,54 @@
+/* Pase de temporada: escalera de bloques de hielo bajo la aurora */
+.pase-anillo { --p: 0; position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: conic-gradient(#5ff2c0 calc(var(--p) * 1%), #16264f 0); font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 15px; line-height: 1; color: #fff; }
+.pase-anillo > span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #1b2a66; }
+.pase-anillo.hay::after { content: ''; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #ffcc00; border: 2px solid #002244; }
+.pase-inicio { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; border: 2px solid #002244; border-radius: 16px; background: linear-gradient(100deg, #1b2a66 40%, #1d6b74 78%, #5b4fb8); }
+.pase-inicio:hover { filter: brightness(1.12); }
+.pase-inicio b, .pase-inicio small { display: block; } .pase-inicio b { font: 800 14px/1.2 'Baloo 2', sans-serif; color: #fff; } .pase-inicio small { font-size: 11px; color: #c9fbe9; }
+
+#pase-modal { position: fixed; inset: 0; z-index: 66; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(4, 8, 28, .78); }
+#pase-modal.hidden { display: none; }
+.pase-caja { position: relative; width: 100%; max-width: 860px; max-height: 100%; overflow: hidden auto; border: 4px solid #0b1236; border-radius: 26px; background: #141d52; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); color: #eef8ff; }
+#pase-cielo { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+.pase-dentro { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px 0 0; }
+.pase-dentro > header, .pase-av, #pase-det { padding: 0 20px; }
+.pase-dentro > header { display: flex; justify-content: space-between; align-items: flex-start; }
+.pase-dentro h3 { font: 800 34px/1 'Baloo 2', sans-serif; text-shadow: 0 2px 0 #0b1236; }
+.pase-dentro header p { font-size: 13px; font-weight: 600; color: #d5e6ff; text-shadow: 0 1px 3px #0b1236; }
+.pase-x { width: 44px; height: 44px; margin: -8px -10px 0 0; font-size: 20px; font-weight: 800; color: #fff; }
+.pase-av { display: flex; align-items: center; gap: 14px; }
+.pase-av strong { font: 800 22px/1 'Baloo 2', sans-serif; white-space: nowrap; } .pase-av > div { flex: 1; min-width: 0; }
+.pase-av p { margin-top: 4px; font-size: 12px; font-weight: 600; color: #d5e6ff; }
+.pase-barra { height: 14px; padding: 3px; border-radius: 99px; background: #0b1236; } .pase-barra i { display: block; height: 100%; min-width: 8px; border-radius: 99px; background: #5ff2c0; transition: width .5s; }
+#pase-modal .cp-button, #pase-modal .cp-button-green { flex: none; min-height: 44px; padding: 6px 18px; border-radius: 16px; font: 800 15px/1.1 'Baloo 2', sans-serif; } #pase-modal .cp-button { color: #442200; text-shadow: none; } #pase-modal .cp-button-green { color: #fff; }
+
+#pase-pista { display: flex; align-items: flex-end; overflow-x: auto; padding: 8px 20px 0; border-bottom: 10px solid #eef8ff; scrollbar-width: thin; scrollbar-color: #9fd4f5 #141d52; touch-action: pan-x pan-y; }
+.pase-n { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; }
+.pase-n canvas { width: 88px; height: 84px; image-rendering: auto; margin-bottom: -3px; position: relative; transition: transform .18s; }
+.pase-n .bloque { width: 100%; height: var(--alto); padding-top: 5px; border: 2px solid #0b1236; border-bottom: 0; border-radius: 9px 9px 0 0; font: 800 17px/1 'Baloo 2', sans-serif; color: #0f2a52; background: linear-gradient(#e6f8ff 0 7px, #9fd4f5 7px, #6fb1de); }
+.pase-n.cerrado .bloque { color: #c3d3f2; background: linear-gradient(#5d74b0 0 7px, #3c4f8c 7px, #2d3d74); }
+.pase-n.cerrado canvas { filter: saturate(.55) brightness(.8); }
+.pase-n.listo .bloque { color: #4a2a00; background: linear-gradient(#fff3a8 0 7px, #ffd23c 7px, #ff9d1c); }
+.pase-n.cobrado canvas { opacity: .5; } .pase-n.cobrado .bloque::after { content: '✓'; display: block; margin-top: 2px; font-size: 15px; color: #0a7a4a; }
+.pase-n.sel canvas { transform: translateY(-7px) scale(1.06); opacity: 1; filter: none; } .pase-n.sel .bloque { box-shadow: inset 0 0 0 3px #fff; }
+#pase-modal button:focus-visible, .pase-anillo:focus-visible, .pase-inicio:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+#pase-det { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; }
+#pase-det b { font: 800 20px/1.15 'Baloo 2', sans-serif; } #pase-det p { font-size: 13px; line-height: 1.35; color: #d5e6ff; max-height: 5.4em; overflow-y: auto; } .pase-pide { flex: none; font-size: 13px; font-weight: 700; color: #c3d3f2; }
+.pase-como { padding: 12px 20px 16px; background: rgba(8, 13, 42, .72); font-size: 13px; } .pase-como p { font-weight: 700; margin-bottom: 6px; }
+.pase-como ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 3px 28px; } .pase-como li { display: flex; justify-content: space-between; gap: 10px; color: #d5e6ff; } .pase-como li b { color: #5ff2c0; white-space: nowrap; }
+
+#pase-aviso { position: fixed; left: 50%; bottom: 84px; z-index: 74; display: flex; align-items: center; gap: 10px; padding: 7px 18px 7px 8px; border: 3px solid #0b1236; border-radius: 99px; background: #1b2a66; color: #fff; pointer-events: none; opacity: 0; transform: translate(-50%, 24px); transition: opacity .25s, transform .25s; white-space: nowrap; }
+#pase-aviso.on { opacity: 1; transform: translate(-50%, 0); } #pase-aviso b, #pase-aviso small { display: block; } #pase-aviso b { font: 800 15px/1.15 'Baloo 2', sans-serif; } #pase-aviso small { font-size: 11px; color: #c9fbe9; }
+
+@media (max-width: 520px) {
+    .pase-dentro { gap: 9px; padding-top: 14px; } .pase-dentro > header, .pase-av, #pase-det { padding: 0 14px; } .pase-dentro h3 { font-size: 27px; } .pase-av { flex-wrap: wrap; } .pase-av strong { font-size: 19px; } .pase-av > div { min-width: 60%; }
+    #pase-todo { width: 100%; } #pase-todo[style*="hidden"] { display: none; } .pase-anillo { width: 32px; height: 32px; font-size: 13px; } .pase-anillo > span { width: 24px; height: 24px; }
+}
+@media (max-height: 460px) {
+    .pase-dentro { gap: 5px; padding-top: 6px; } .pase-dentro > header { height: 24px; } .pase-dentro h3 { font-size: 22px; } .pase-dentro header p { display: none; } #pase-det { min-height: 48px; }
+    .pase-n { width: 76px; } .pase-n canvas { width: 66px; height: 63px; } .pase-n .bloque { height: calc(var(--alto) * .8); } #pase-pista { border-bottom-width: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .pase-n canvas, #pase-aviso, .pase-barra i { transition: none; } }
+/* En celulares angostos el círculo del pase ocupa el lugar del nombre; queda el logo */
+@media (max-width: 380px) { body > header > div:first-child > div > span { display: none; } }

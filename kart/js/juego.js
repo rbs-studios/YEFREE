@@ -10,6 +10,7 @@ import { Mando } from './mando.js';
 import { Cuenta, Ajustes as A, guarda, LS, enMarco, pocoEfecto } from './cuenta.js';
 import { Red, Canal, Salas, traeMqtt, codigo, salaOk, limpiaCodigo, FRASES, MAX } from './red.js';
 import { reloj, lim, mez, mod } from './mate.js';
+import { CREA, deGrupo } from '../../grupo-sala.js';
 import { cargarRobot } from '../../arena-robot.js';
 import { THREE } from './util3d.js';
 
@@ -137,14 +138,14 @@ function sigue() { G.pausa = false; cierra(); if (!G.red) son.pausa(false); }
 // ───────── en línea ─────────
 let canal = null, salas = null, vistaR = '', firma = '', busca = 0;
 async function enLinea(cod) {
-  son.abre(); vistaR = 'abre'; const espera = t => abre('hoja', cab('En línea', cierraRed), h('div', { class: 'cu' }, h('p', { class: 'nota' }, t))); espera('Conectando…'); if (!canal) { const ok = await traeMqtt(); if (vistaR !== 'abre') return; if (!ok) { espera('No se pudo cargar la conexión. Revisa tu internet y vuelve a intentarlo.'); return; } canal = new Canal(); canal.conecta(() => pintaRed(true)); } salas ||= new Salas(canal, () => pintaRed()); vistaR = 'lista'; if (salaOk(cod)) entrar(cod); else pintaRed(true);
+  son.abre(); vistaR = 'abre'; const espera = t => abre('hoja', cab('En línea', cierraRed), h('div', { class: 'cu' }, h('p', { class: 'nota' }, t))); espera('Conectando…'); if (!canal) { const ok = await traeMqtt(); if (vistaR !== 'abre') return; if (!ok) { espera('No se pudo cargar la conexión. Revisa tu internet y vuelve a intentarlo.'); return; } canal = new Canal(); canal.conecta(() => pintaRed(true)); } salas ||= new Salas(canal, () => pintaRed()); vistaR = 'lista'; if (salaOk(cod)) { if (CREA && deGrupo(cod)) crear(false, cod); else entrar(cod); } else pintaRed(true);
 }
 function cierraRed() { vistaR = ''; busca = 0; if (G.red) dejaSala(); salas?.cierra(); salas = null; const c = canal; canal = null; if (c) setTimeout(() => c.cierra(), 300); menu(); }
 const ctx = () => ({ persona: yoFicha, pinta: () => pintaRed(), aviso: t => aviso(t, 2400), llena: () => { aviso('Esa sala está llena'); dejaSala(); pintaRed(true); }, noExiste: () => { aviso('No encontramos la sala ' + G.red.sala); dejaSala(); pintaRed(true); },
   arma: async (cfg, L) => { clearTimeout(G.vuelve); vistaR = 'juego'; pantalla(); G.fase = 'arma'; G.copa = null; G.pausa = false; document.body.dataset.fase = 'carrera'; cierra(); tapa(DEFS.find(d => d.id === cfg.pista).nombre); await cuadro(); G.cfg = cfg; G.L = L; const C = arma(cfg, L, 'red'); await prepara(C); if (G.C !== C) return null; presenta(C, null); aviso('Esperando a los demás…', 9000); return C; },
   larga: () => { if (G.C) { $('aviso').className = ''; largada(G.C); } }, fin: R => { const C = G.C; if (!C || G.modo !== 'red') return; for (const r of R) { const k = C.K[r.i]; if (!k) continue; if (r.est) { k.fin = 0; k.est = r.t; } else k.fin = r.t; } C.orden.sort((a, b) => R.findIndex(r => r.i === a.i) - R.findIndex(r => r.i === b.i)); C.orden.forEach((k, i) => k.puesto = i); C.fase = 'fin'; if (G.fase === 'carrera') { G.pausa = false; acaba(C); } } });
 function dejaSala() { G.red?.salir(); G.red = null; if (vistaR === 'sala' || vistaR === 'juego') vistaR = 'lista'; }
-function crear(auto) { G.red = new Red(ctx(), canal); G.red.entra(codigo(), true, { pista: DEFS[Math.random() * 4 | 0].id, vueltas: 3, dif: .6 }); if (auto) G.red.cuenta = performance.now() / 1000 + 25; vistaR = 'sala'; pintaRed(true); }
+function crear(auto, s) { G.red = new Red(ctx(), canal); G.red.entra(s || codigo(), true, { pista: DEFS[Math.random() * 4 | 0].id, vueltas: 3, dif: .6 }); if (auto) G.red.cuenta = performance.now() / 1000 + 25; vistaR = 'sala'; pintaRed(true); }
 function entrar(s) { busca = 0; G.red = new Red(ctx(), canal); G.red.entra(s, false); vistaR = 'sala'; pintaRed(true); }
 function rapidaRed() { busca = 1; pintaRed(true); setTimeout(() => { if (!busca || vistaR !== 'lista') return; busca = 0; const L = salas.lista.filter(s => s.c < MAX); if (L.length) entrar(L[0].s); else crear(true); }, 2300); }
 function aSala() { clearTimeout(G.vuelve); if (!G.red) return menu(); G.red.C = null; vistaR = 'sala'; G.fase = 'menu'; document.body.dataset.fase = 'menu'; son.musica('menu'); const r = G.red; G.red = null; demo(); G.red = r; if (r.anf && r.auto !== false) { const i = DEFS.findIndex(d => d.id === r.cfg.pista); r.ajusta({ pista: DEFS[(i + 1) % DEFS.length].id }); } pintaRed(true); }

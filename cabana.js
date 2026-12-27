@@ -12,7 +12,7 @@ const Cabana = (function () {
     const TIPOS = { sala: 'Sala', dormitorio: 'Dormitorio', cocina: 'Cocina', bano: 'Baño', juegos: 'Sala de juegos', estudio: 'Estudio', musica: 'Sala de música', jardin: 'Jardín de invierno', fiesta: 'Sala de fiestas', secreta: 'Habitación secreta' };
     const CAPAS = { w: [PAREDES, 'pared', 'troncos'], f: [SUELOS, 'suelo', 'tablas'], s: [FORMAS, 'forma', 'clasica'] };
     // Insignia → mueble de premio
-    const PREMIOS = { pescador: 'pez_trofeo', trineo: 'trineo_deco', pizzero: 'horno_pizza', guerrero: 'muneco', bailarin: 'cabina_dj', melomano: 'gramola', explorador: 'globo', explorador3d: 'telescopio', polifacetico: 'copa', decorador: 'arana', racha7: 'estatua', halloween: 'calabaza' };
+    const PREMIOS = { pescador: 'pez_trofeo', trineo: 'trineo_deco', pizzero: 'horno_pizza', guerrero: 'muneco', bailarin: 'cabina_dj', melomano: 'gramola', explorador: 'globo', explorador3d: 'telescopio', polifacetico: 'copa', decorador: 'arana', racha7: 'estatua', halloween: 'calabaza', leyenda: 'tablero_pistas' };
     const INICIO = [['alfombra_redonda', 480, 430, 0, 1], ['ventana', 480, 118, 0, 0], ['sillon', 480, 372, 0, 0], ['mesita', 610, 330, 0, 0], ['planta', 800, 318, 0, 0]];
 
     const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
@@ -105,8 +105,9 @@ const Cabana = (function () {
 
     // ===================== QUIÉN Y DÓNDE =====================
     const mia = () => currentIglooHost === player.name, visita = () => visitas[norm(currentIglooHost)], casa = () => mia() ? S : visita() || null;
+    const conMascotas = () => ({ rooms: casa().rooms, ms: mia() ? Mascotas.enCasa() : casa().ms }), camas = () => S.rooms.reduce((s, r) => s + r.it.filter(i => M[i[0]].cama).length, 0);
     function actual() { const c = casa(); if (!c || !c.rooms.length) return null; if (cuarto >= c.rooms.length) cuarto = 0; return c.rooms[cuarto]; }
-    function ponJugador(x, y) { player.x = player.targetX = x; player.y = player.targetY = y; activePet.x = x - 35; activePet.y = y - 15; armada = false; }
+    function ponJugador(x, y) { player.x = player.targetX = x; player.y = player.targetY = y; activePet.x = x - 35; activePet.y = y + 26; armada = false; }
     function entra() { cuarto = 0; if (ed.on) edita(false); ponJugador(130, 330); if (!mia()) pide(); titulo(); talla(); }
     function sale() { if (ed.on) edita(false); }
     function vaCuarto(i, x) { const c = casa(); if (!c || i < 0 || i >= c.rooms.length) return; cuarto = i; ed.sel = -1; ed.prev = null; vista.pan = 0; if (x) ponJugador(x, 320); titulo(); pinta(); }
@@ -128,7 +129,7 @@ const Cabana = (function () {
     // ===================== VISITAS (por el mismo canal del multijugador) =====================
     const manda = o => { if (mqttClient && mqttClient.connected) mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify(Object.assign({ id: playerId }, o)), { qos: 0 }); };
     let tEmite = 0, uEmite = 0, uPide = 0, tEntra = 0;
-    function emite() { clearTimeout(tEmite); tEmite = 0; uEmite = Date.now(); manda({ cab: S.pub ? { h: player.name, pub: 1, rooms: S.rooms } : { h: player.name, pub: 0 } }); }
+    function emite() { clearTimeout(tEmite); tEmite = 0; uEmite = Date.now(); manda({ cab: S.pub ? { h: player.name, pub: 1, rooms: S.rooms, ms: Mascotas.enCasa(), pz: Pesca.acuario() } : { h: player.name, pub: 0 } }); }
     const programa = () => { if (!tEmite) tEmite = setTimeout(emite, Math.max(60, 700 - (Date.now() - uEmite))); };
     function avisaRed() { if (Object.values(remotePlayers).some(p => p.currentTab === 'casa' && p.currentIglooHost === player.name)) programa(); }
     function pide() { uPide = Date.now(); if (!visita()) tEntra = uPide; manda({ cabq: currentIglooHost }); }
@@ -136,7 +137,7 @@ const Cabana = (function () {
     function red(d) {
         if (d.cabq) { if (norm(d.cabq) === norm(player.name) && currentUserKey) programa(); return; }
         const c = d.cab, p = remotePlayers[d.id]; if (!c || typeof c !== 'object' || !p || norm(p.name) !== norm(c.h)) return;
-        const k = norm(c.h); visitas[k] = { pub: !!c.pub, t: Date.now(), rooms: c.pub ? (Array.isArray(c.rooms) ? c.rooms : []).slice(0, MAX_CUARTOS).map(sala) : [] };
+        const k = norm(c.h); visitas[k] = { pub: !!c.pub, t: Date.now(), ms: Mascotas.limpia(c.ms), pz: Pesca.limpia(c.pz), rooms: c.pub ? (Array.isArray(c.rooms) ? c.rooms : []).slice(0, MAX_CUARTOS).map(sala) : [] };
         if (c.pub && !visitas[k].rooms.length) visitas[k].rooms.push(vacia()); if (currentTab === 'casa' && k === norm(currentIglooHost)) { titulo(); revisa(); }
     }
     function revisa() {
@@ -175,7 +176,7 @@ const Cabana = (function () {
         const m = M[i[0]], o = copia(m, i[4]); c.save(); c.translate(i[1], i[2]);
         if (m.k === 'f' || (m.k === 'm' && i[2] > PISO)) { c.fillStyle = 'rgba(24,20,48,.2)'; c.beginPath(); c.ellipse(0, -1, m.w * .54, m.k === 'm' ? 5 : 9, 0, 0, 7); c.fill(); }
         if (m.luz && !SETT.lowfx) CabanaMuebles.halo(c, i[3] ? -m.luz[0] : m.luz[0], m.luz[1], m.luz[2], '255,214,130', .26);
-        if (i[3]) c.scale(-1, 1); c.drawImage(o.c, o.x, o.y, o.w, o.h); if (m.a) m.a(c, t, m.col[i[4]]); c.restore();
+        if (i[3]) c.scale(-1, 1); c.drawImage(o.c, o.x, o.y, o.w, o.h); if (m.a) m.a(c, t, m.col[i[4]], mia() ? Pesca.acuario() : (visita() || {}).pz); c.restore(); // el último dato son los peces del acuario
     }
     // Mesa, repisa o mueble donde se apoya una cosa pequeña
     const apoyo = (r, i) => r.it.find(f => M[f[0]].sup && f !== i && Math.abs(i[1] - f[1]) < M[f[0]].w / 2 && Math.abs(i[2] - (f[2] + M[f[0]].sup + 2)) < 3);
@@ -207,9 +208,9 @@ const Cabana = (function () {
         if (!SETT.lowfx) de('c').forEach(i => { if (M[i[0]].disco) for (let j = 0; j < 14; j++) { const a = t * .012 + j * .9; c.fillStyle = `hsla(${j * 47 + t}, 95%, 70%, .3)`; c.beginPath(); c.ellipse(i[1] + Math.cos(a) * (90 + j * 26), 430 + Math.sin(a * 1.3 + j) * 130, 20, 9, 0, 0, 7); c.fill(); } });
         de('p').forEach(i => pone(c, i, t));
         // muebles y personajes, de atrás hacia adelante
-        const L = orden(r).map(([y, i]) => [y, () => pone(c, i, t)]);
-        Object.values(remotePlayers).forEach(p => { if (conmigo(p)) L.push([p.y + PIES, () => { renderRemotePet(c, p); renderRemoteRobot(c, p); }]); });
-        L.push([player.y + PIES, () => { if (ed.on) c.globalAlpha = .45; renderYefito(c, activePet.x, activePet.y); renderRobot(c, player.x, player.y); c.globalAlpha = 1; }]);
+        const L = orden(r).map(([y, i]) => [y, () => pone(c, i, t)]).concat(Mascotas.dibujaEnCasa(c, conMascotas(), cuarto));
+        Object.values(remotePlayers).forEach(p => { if (conmigo(p)) L.push([p.y + PIES, () => { Mascotas.remota(c, p); renderRemoteRobot(c, p); }]); });
+        L.push([player.y + PIES, () => { if (ed.on) c.globalAlpha = .45; Mascotas.propia(c, activePet.x, activePet.y); renderRobot(c, player.x, player.y); c.globalAlpha = 1; }]);
         L.sort((a, b) => a[0] - b[0]).forEach(x => x[1]()); de('c').forEach(i => pone(c, i, t)); c.restore();
         SNOWF.draw(c, 'casa', ANCHO, ALTO); renderSpeechBubble(c, player.x, player.y, player.speech);
         const i = ed.on && !ed.prev && r.it[ed.sel]; if (i) { const [x0, y0, x1, y1] = caja(M[i[0]]); c.save(); c.setLineDash([9, 6]); c.lineDashOffset = -animFrameCounter * .4; c.lineWidth = 3.5; c.strokeStyle = '#fff'; c.shadowColor = '#000'; c.shadowBlur = 5; c.beginPath(); c.roundRect(i[1] + x0 - 8, i[2] + y0 - 8, x1 - x0 + 16, y1 - y0 + 16, 10); c.stroke(); c.restore(); }
@@ -221,7 +222,7 @@ const Cabana = (function () {
         const donde = e => { const b = cv.getBoundingClientRect(), q = cv.width / b.width; return [((e.clientX - b.left) * q) / vista.s + vista.x, ((e.clientY - b.top) * q - vista.y) / vista.s]; }; let ag = null;
         cv.addEventListener('pointerdown', e => {
             const r = actual(); if (!r) return; e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); const [x, y] = donde(e);
-            if (!ed.on) { const p = y > 70 && y < PISO + 10 && (Math.abs(x - 75) < 46 ? 75 : Math.abs(x - 885) < 46 && cuarto < casa().rooms.length - 1 ? 885 : 0); player.targetX = p || lim(x, 34, ANCHO - 34); player.targetY = p ? PISO - 20 : lim(y - PIES * .6, PISO - 6, ALTO - 38); return; }
+            if (!ed.on) { if (Mascotas.tocaEnCasa(x, y, conMascotas(), cuarto, mia())) return; const p = y > 70 && y < PISO + 10 && (Math.abs(x - 75) < 46 ? 75 : Math.abs(x - 885) < 46 && cuarto < casa().rooms.length - 1 ? 885 : 0); player.targetX = p || lim(x, 34, ANCHO - 34); player.targetY = p ? PISO - 20 : lim(y - PIES * .6, PISO - 6, ALTO - 38); return; }
             if (ed.prev) return; cv.setPointerCapture(e.pointerId); const n = toca(r, x, y);
             if (n < 0) { ag = { pan: e.clientX, foco: vista.foco }; if (ed.sel >= 0) { ed.sel = -1; pinta(); } return; }
             const i = r.it[n]; if (ed.sel !== n) { ed.sel = n; pinta(); }
@@ -283,11 +284,11 @@ const Cabana = (function () {
         } else h = capas(ed.tab, r);
         tira.innerHTML = h; tira.dataset.t = ed.tab; if (tab0 !== ed.tab) tira.scrollLeft = tira.scrollTop = 0; else tira.scrollLeft = x0;
     }
-    function capas(k, r) { const [cat, pre] = CAPAS[k]; return Object.values(cat).map(o => { const mio = !o.p || compro(pre + ':' + o.id), on = ed.prev && ed.prev.k === k ? ed.prev.id === o.id : r[k] === o.id; return ficha('capa', k + ':' + o.id, miniCapa(k, o.id), o.n, r[k] === o.id ? 'Puesta' : mio ? 'Tuya' : o.p + ' 🪙', on ? 'on' : ''); }).join(''); }
-    function eligeCapa(k, id) { const r = actual(), [cat, pre] = CAPAS[k]; if (!r || !tiene(cat, id)) return; ed.sel = -1; if (r[k] === id) ed.prev = null; else if (!cat[id].p || compro(pre + ':' + id)) { ed.prev = null; r[k] = id; sfx('coin'); guarda(); } else ed.prev = { k, id }; pinta(); }
+    function capas(k, r) { const [cat, pre] = CAPAS[k]; return Object.values(cat).map(o => { const mio = !o.p || compro(pre + ':' + o.id), on = ed.prev && ed.prev.k === k ? ed.prev.id === o.id : r[k] === o.id; return ficha('capa', k + ':' + o.id, miniCapa(k, o.id), o.n, r[k] === o.id ? 'Puesta' : mio ? 'Tuya' : o.como ? '🔒 ' + o.como : o.p + ' 🪙', on ? 'on' : ''); }).join(''); }
+    function eligeCapa(k, id) { const r = actual(), [cat, pre] = CAPAS[k]; if (!r || !tiene(cat, id)) return; ed.sel = -1; if (r[k] === id) ed.prev = null; else if (!cat[id].p || compro(pre + ':' + id)) { ed.prev = null; r[k] = id; sfx('coin'); guarda(); } else if (cat[id].como) cust.toast('🔒 ' + cat[id].n + ': ' + cat[id].como); else ed.prev = { k, id }; pinta(); }
 
     // ---- Tienda ----
-    function abreTienda() { $('furniture-shop-modal').classList.remove('hidden'); tienda(); }
+    function abreTienda(cat) { if (CATS.some(k => k[0] === cat)) ed.cat = cat; $('furniture-shop-modal').classList.remove('hidden'); tienda(); }
     function tienda() {
         $('cab-cats').innerHTML = CATS.map(([k, n]) => `<button data-cab="cat" data-v="${k}" class="${ed.cat === k ? 'on' : ''}">${n}</button>`).join(''); $('cab-saldo').textContent = coins + ' 🪙';
         $('cab-nota').textContent = ed.cat === 'premios' ? 'Los premios no se compran: se ganan jugando.' : 'Cobra las 3 misiones del día y te llevas un mueble sorpresa gratis.';
@@ -307,5 +308,5 @@ const Cabana = (function () {
     document.addEventListener('change', e => { if (e.target.id === 'cab-tipo' && tiene(TIPOS, e.target.value)) { actual().t = e.target.value; e.target.blur(); guarda(); titulo(); } });
 
     const opciones = () => CATS.map(([k, n]) => `<optgroup label="${n}">${Object.values(M).filter(m => m.cat === k).map(m => `<option value="${m.id}">${m.n}</option>`).join('')}</optgroup>`).join('');
-    return { reinicia, carga, datos, une, regala, idsRegalo, sorpresa, puestos, entra, sale, mueve, titulo, publica, red, estado, directorio, talla, dibuja, controles, edita: () => edita(!ed.on), abreTienda, cierraTienda, opciones, nombreMueble, visible: p => conmigo(p), cuarto: () => cuarto };
+    return { reinicia, carga, datos, une, regala, idsRegalo, sorpresa, puestos, camas, avisaRed, entra, sale, mueve, titulo, publica, red, estado, directorio, talla, dibuja, controles, edita: () => edita(!ed.on), abreTienda, cierraTienda, opciones, nombreMueble, visible: p => conmigo(p), cuarto: () => cuarto };
 })();
