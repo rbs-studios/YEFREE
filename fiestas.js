@@ -58,7 +58,7 @@ const Fiestas = (function () {
     // ---- Mapa ----
     function sitios(w, h, FT, room) {
         const s = Math.max(.6, Math.min(1.15, w / 900, h / 560)), p = room !== 'centro', y = FT + (h - FT) * (p ? .24 : .42), k = p ? s : s * .85, a = p ? .2 : .16;
-        return { s, izq: { x: w * a, y, s: k }, der: { x: w * (1 - a), y, s: k }, regalo: { x: w * .7, y: h * .85 } };
+        return { s, izq: { x: w * a, y, s: k }, der: { x: w * (1 - a), y, s: k }, regalo: { x: w * .7, y: h * .8 } };
     }
     function pieza(c, p, fn, k, e) { c.save(); c.translate(p.x, p.y); c.scale(p.s * (k || 1), p.s * (k || 1)); fn(c, 0, e); c.restore(); }
     function fijo(c, room, w, h, FT, m) {
