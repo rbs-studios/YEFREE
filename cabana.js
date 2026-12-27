@@ -129,7 +129,7 @@ const Cabana = (function () {
     // ===================== VISITAS (por el mismo canal del multijugador) =====================
     const manda = o => { if (mqttClient && mqttClient.connected) mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify(Object.assign({ id: playerId }, o)), { qos: 0 }); };
     let tEmite = 0, uEmite = 0, uPide = 0, tEntra = 0;
-    function emite() { clearTimeout(tEmite); tEmite = 0; uEmite = Date.now(); manda({ cab: S.pub ? { h: player.name, pub: 1, rooms: S.rooms, ms: Mascotas.enCasa() } : { h: player.name, pub: 0 } }); }
+    function emite() { clearTimeout(tEmite); tEmite = 0; uEmite = Date.now(); manda({ cab: S.pub ? { h: player.name, pub: 1, rooms: S.rooms, ms: Mascotas.enCasa(), pz: Pesca.acuario() } : { h: player.name, pub: 0 } }); }
     const programa = () => { if (!tEmite) tEmite = setTimeout(emite, Math.max(60, 700 - (Date.now() - uEmite))); };
     function avisaRed() { if (Object.values(remotePlayers).some(p => p.currentTab === 'casa' && p.currentIglooHost === player.name)) programa(); }
     function pide() { uPide = Date.now(); if (!visita()) tEntra = uPide; manda({ cabq: currentIglooHost }); }
@@ -137,7 +137,7 @@ const Cabana = (function () {
     function red(d) {
         if (d.cabq) { if (norm(d.cabq) === norm(player.name) && currentUserKey) programa(); return; }
         const c = d.cab, p = remotePlayers[d.id]; if (!c || typeof c !== 'object' || !p || norm(p.name) !== norm(c.h)) return;
-        const k = norm(c.h); visitas[k] = { pub: !!c.pub, t: Date.now(), ms: Mascotas.limpia(c.ms), rooms: c.pub ? (Array.isArray(c.rooms) ? c.rooms : []).slice(0, MAX_CUARTOS).map(sala) : [] };
+        const k = norm(c.h); visitas[k] = { pub: !!c.pub, t: Date.now(), ms: Mascotas.limpia(c.ms), pz: Pesca.limpia(c.pz), rooms: c.pub ? (Array.isArray(c.rooms) ? c.rooms : []).slice(0, MAX_CUARTOS).map(sala) : [] };
         if (c.pub && !visitas[k].rooms.length) visitas[k].rooms.push(vacia()); if (currentTab === 'casa' && k === norm(currentIglooHost)) { titulo(); revisa(); }
     }
     function revisa() {
@@ -176,7 +176,7 @@ const Cabana = (function () {
         const m = M[i[0]], o = copia(m, i[4]); c.save(); c.translate(i[1], i[2]);
         if (m.k === 'f' || (m.k === 'm' && i[2] > PISO)) { c.fillStyle = 'rgba(24,20,48,.2)'; c.beginPath(); c.ellipse(0, -1, m.w * .54, m.k === 'm' ? 5 : 9, 0, 0, 7); c.fill(); }
         if (m.luz && !SETT.lowfx) CabanaMuebles.halo(c, i[3] ? -m.luz[0] : m.luz[0], m.luz[1], m.luz[2], '255,214,130', .26);
-        if (i[3]) c.scale(-1, 1); c.drawImage(o.c, o.x, o.y, o.w, o.h); if (m.a) m.a(c, t, m.col[i[4]]); c.restore();
+        if (i[3]) c.scale(-1, 1); c.drawImage(o.c, o.x, o.y, o.w, o.h); if (m.a) m.a(c, t, m.col[i[4]], mia() ? Pesca.acuario() : (visita() || {}).pz); c.restore(); // el último dato son los peces del acuario
     }
     // Mesa, repisa o mueble donde se apoya una cosa pequeña
     const apoyo = (r, i) => r.it.find(f => M[f[0]].sup && f !== i && Math.abs(i[1] - f[1]) < M[f[0]].w / 2 && Math.abs(i[2] - (f[2] + M[f[0]].sup + 2)) < 3);

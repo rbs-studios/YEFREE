@@ -1,0 +1,34 @@
+/* Laguna Helada: pesca, carta del pez y álbum */
+#pesca { position: fixed; inset: 0; z-index: 64; background: #0d3a7d; font-family: 'Baloo 2', sans-serif; color: #fff; user-select: none; -webkit-user-select: none; overflow: hidden; }
+#pesca.hidden, #pesca .hidden { display: none; }
+#pesca canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: pointer; }
+.pes-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: .4rem; padding: calc(.6rem + env(safe-area-inset-top)) .6rem 0; pointer-events: none; }
+.pes-top > * { pointer-events: auto; } .pes-top #pes-hora { margin-left: auto; }
+.pes-b { min-height: 40px; padding: 0 .85rem; border-radius: .9rem; font: 800 .9rem 'Baloo 2', sans-serif; color: #442200; white-space: nowrap; } .pes-b.v { color: #fff; }
+.pes-chip { background: #002244d9; border: 2px solid #0066cc; border-radius: .9rem; padding: .3rem .6rem; font-weight: 800; font-size: .82rem; line-height: 1.2; white-space: nowrap; } .pes-chip.oro { color: #ffcc00; }
+#pes-pista { position: absolute; left: 50%; top: calc(4rem + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: min(30rem, 92vw); background: #002244d9; border-radius: 1rem; padding: .4rem .9rem; font-weight: 700; font-size: .92rem; line-height: 1.25; text-align: center; pointer-events: none; } #pes-pista:empty { display: none; }
+#pes-cebos { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: .5rem; padding: .3rem .6rem calc(.7rem + env(safe-area-inset-bottom)); transition: opacity .2s; pointer-events: none; }
+#pes-cebos.off { opacity: 0; } #pes-cebos.off button { pointer-events: none; }
+.pes-cebo { pointer-events: auto; display: flex; align-items: center; gap: .35rem; min-height: 56px; padding: .25rem .7rem .25rem .4rem; border-radius: 1rem; background: #f6e3c1; color: #4a2a12; border: 4px solid #4a2a12; text-align: left; }
+.pes-cebo img { width: 48px; height: 40px; } .pes-cebo b { display: block; font-size: .86rem; line-height: 1.05; } .pes-cebo small { font-size: .75rem; font-weight: 700; color: #7a4a1c; } .pes-cebo.on { background: #fff6df; border-color: #ffcc00; }
+#pes-carta, #pes-album { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: .75rem; background: #00143399; }
+.pes-tarj { width: min(330px, 100%); max-height: 100%; overflow-y: auto; background: #fff6df; color: #4a2a12; border: 6px solid var(--r); border-radius: 1.6rem; padding: 1rem; text-align: center; animation: pes-sale .35s cubic-bezier(.2, 1.5, .5, 1); }
+.pes-tarj em { display: inline-block; font-style: normal; font-weight: 800; font-size: .95rem; background: var(--r); color: #14213d; border-radius: 1rem; padding: .1rem .9rem; }
+.pes-tarj img { width: 224px; height: 182px; margin: .2rem auto; display: block; max-width: 100%; object-fit: contain; }
+.pes-tarj h3 { font-size: 1.5rem; font-weight: 800; line-height: 1.1; } .pes-tarj p { font-size: .95rem; line-height: 1.25; font-weight: 500; margin: .35rem 0; }
+.pes-dat { display: flex; justify-content: center; gap: .4rem; flex-wrap: wrap; } .pes-dat b { background: #f0dcb4; border-radius: .7rem; padding: .05rem .6rem; font-size: .88rem; } .pes-premio { background: #ffe14a; border-radius: .9rem; padding: .4rem .6rem; }
+.pes-tarj button { margin-top: .4rem; width: 100%; min-height: 46px; }
+@keyframes pes-sale { from { transform: scale(.6); opacity: 0; } }
+.pes-libro { width: min(860px, 100%); height: min(720px, 100%); border-radius: 1.6rem; padding: .9rem; display: flex; flex-direction: column; gap: .6rem; }
+.pes-cab, .pes-pie { display: flex; align-items: center; justify-content: space-between; gap: .6rem; } .pes-cab h3 { font-size: 1.25rem; font-weight: 800; color: #ffcc00; } .pes-pie { font-weight: 700; font-size: .88rem; min-height: 40px; }
+.pes-barra { position: relative; height: 26px; border-radius: 13px; background: #002244; border: 2px solid #0066cc; overflow: hidden; } .pes-barra i { position: absolute; inset: 0 auto 0 0; background: #1f9d55; } .pes-barra span { position: absolute; inset: 0; text-align: center; font-weight: 800; font-size: .85rem; line-height: 22px; }
+.pes-premios { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .4rem; } .pes-premios span { font-size: .78rem; font-weight: 700; background: #002244; border-radius: .7rem; padding: .1rem .6rem; color: #cfe8ff; } .pes-premios .ok { background: #ffcc00; color: #442200; }
+#pes-fichas { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: .5rem; align-content: start; }
+.pes-f { display: flex; flex-direction: column; align-items: center; background: #f6e3c1; color: #4a2a12; border: 3px solid var(--r); border-radius: 1rem; padding: .3rem .4rem .45rem; text-align: center; }
+.pes-f i { font-style: normal; font-size: .7rem; font-weight: 800; background: var(--r); color: #14213d; border-radius: .6rem; padding: 0 .55rem; } .pes-f img { width: 112px; height: 88px; object-fit: contain; } .pes-f b { font-size: .88rem; line-height: 1.05; } .pes-f small { font-size: .73rem; line-height: 1.15; color: #6b4320; font-weight: 600; flex: 1; margin: .15rem 0 .3rem; }
+.pes-f button { width: 100%; min-height: 32px; border-radius: .7rem; font-weight: 800; font-size: .74rem; background: #004488; color: #fff; } .pes-f button.on { background: #ffcc00; color: #442200; }
+.pes-f.no { background: #a9cdea; } .pes-f.no img { opacity: .55; } .pes-f.no small { color: #17375f; }
+#pesca button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 620px) { .pes-top { gap: .3rem; } .pes-b { padding: 0 .6rem; font-size: .82rem; } .pes-chip { font-size: .74rem; padding: .3rem .45rem; } #pes-cebos { gap: .35rem; padding-left: .4rem; padding-right: .4rem; } .pes-cebo { flex: 1 1 0; flex-direction: column; gap: 0; padding: .2rem; text-align: center; } .pes-cebo b { font-size: .78rem; } .pes-cebo small { font-size: .7rem; } #pes-fichas { grid-template-columns: repeat(2, 1fr); } .pes-libro { padding: .7rem; } }
+@media (max-height: 480px) { .pes-tarj { width: min(560px, 100%); padding: .6rem 1rem; } .pes-tarj img { height: 100px; } #pes-pista { top: 3.4rem; font-size: .82rem; } .pes-cebo { min-height: 46px; } .pes-cebo img { height: 32px; } .pes-libro { gap: .35rem; } }
+@media (prefers-reduced-motion: reduce) { .pes-tarj { animation: none; } }
