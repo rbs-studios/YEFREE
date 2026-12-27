@@ -51,12 +51,12 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.27-f">
-    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-f">
-    <link rel="stylesheet" href="pase.css?v=2026.12.27-f">
-    <link rel="stylesheet" href="pesca.css?v=2026.12.27-f">
-    <link rel="stylesheet" href="misiones.css?v=2026.12.27-f">
-    <link rel="stylesheet" href="amigos.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-g">
+    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-g">
+    <link rel="stylesheet" href="pase.css?v=2026.12.27-g">
+    <link rel="stylesheet" href="pesca.css?v=2026.12.27-g">
+    <link rel="stylesheet" href="misiones.css?v=2026.12.27-g">
+    <link rel="stylesheet" href="amigos.css?v=2026.12.27-g">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -637,14 +637,14 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.27-f"></script>
-    <script src="mascotas-dibujo.js?v=2026.12.27-f"></script>
-    <script src="mascotas.js?v=2026.12.27-f"></script>
-    <script src="pesca-peces.js?v=2026.12.27-f"></script>
-    <script src="cabana.js?v=2026.12.27-f"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-g"></script>
+    <script src="mascotas-dibujo.js?v=2026.12.27-g"></script>
+    <script src="mascotas.js?v=2026.12.27-g"></script>
+    <script src="pesca-peces.js?v=2026.12.27-g"></script>
+    <script src="cabana.js?v=2026.12.27-g"></script>
     <!-- Amigos y grupos: amigos-red.js (cifrado y estado), amigos.js (pantalla) y, al final de la página, amigos-isla.js -->
-    <script src="amigos-red.js?v=2026.12.27-f"></script>
-    <script src="amigos.js?v=2026.12.27-f"></script>
+    <script src="amigos-red.js?v=2026.12.27-g"></script>
+    <script src="amigos.js?v=2026.12.27-g"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -692,7 +692,6 @@
 
         const idleSpriteSheet = new Image(); let idleLoaded = false; idleSpriteSheet.onload = () => { idleLoaded = true; }; idleSpriteSheet.src = 'sprite.png';
         const walkSpriteSheet = new Image(); let walkLoaded = false; walkSpriteSheet.onload = () => { walkLoaded = true; }; walkSpriteSheet.src = 'sprite-walk.png';
-        const yefitoSpriteSheet = new Image(); yefitoSpriteSheet.src = 'yefito-sprite.png';
         const infonitoSpriteSheet = new Image(); let infonitoLoaded = false; infonitoSpriteSheet.onload = () => { infonitoLoaded = true; }; infonitoSpriteSheet.src = 'infonito-sprite.png';
 
         const SPRITE_COLS = 4; const SPRITE_ROWS = 3; const TOTAL_FRAMES = 12;
@@ -1602,7 +1601,7 @@
             trineo: { name: 'Piloto de Trineo', icon: '🛷', color: '#ff9bd0', how: 'Junta 20 monedas en la Carrera de Trineo.' },
             constante: { name: 'Constante', icon: '📅', color: '#ffe14a', how: 'Cobra las 3 misiones de un mismo día.' },
             amigo: { name: 'Sociable', icon: '🤝', color: '#9dffb0', how: 'Agrega 3 amigos.' },
-            refugio: { name: 'Corazón de Refugio', icon: '🐾', color: '#ffb0da', how: 'Adopta 3 mascotas robot.' },
+            refugio: { name: 'Corazón de Refugio', icon: '🐾', color: '#ffb0da', how: 'Adopta a Bit y a Data.' },
             entrenador: { name: 'Entrenador', icon: '🎓', color: '#ffd968', how: 'Lleva una mascota al nivel 10.' },
             rbs: { name: 'Cliente RBS', icon: '🏪', color: '#7cff9a', how: 'Vincula tu cuenta con la tienda RBSGstore.' }
         });
@@ -1910,7 +1909,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.27-f'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
+        const GAME_VERSION = '2026.12.27-g'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2451,7 +2450,7 @@
             mente: () => [cust.stats.simon || 0, 8], melomano: () => [(cust.stats.songs || []).length, 4], explorador: () => [(cust.stats.rooms || []).length, 4],
             guerrero: () => [cust.stats.hits || 0, 10], pescador: () => [cust.stats.pesca || 0, 15], trineo: () => [cust.stats.trineo || 0, 20],
             pizzero: () => [cust.stats.pizza || 0, 10], amigo: () => [cust.amigosN(), 3], mejorAmigo: () => [cust.amigosN(), 10],
-            coleccionista: () => [cust.owned.length, 5], refugio: () => [Math.min(Mascotas.cuantas(), 3), 3], entrenador: () => [Mascotas.mejorNivel(), 10], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
+            coleccionista: () => [cust.owned.length, 5], refugio: () => [Mascotas.cuantas(), 2], entrenador: () => [Mascotas.mejorNivel(), 10], decorador: () => [Cabana.puestos(), 8], polifacetico: () => [(cust.stats.played || []).length, 6],
             fiestero: () => [(cust.stats.emotesUsed || []).length, 6], racha7: () => [Math.min(cust.streak.n || 0, 7), 7], explorador3d: () => [m3dPlayedCount(), 4], fiestaDelCaos: () => [Math.min(m3dChaosJoined(), 1), 1]
         };
         function achProgress(id) { const f = ACHP[id]; if (!f) return null; try { const [h, n] = f(); return { h: Math.max(0, h), n }; } catch (e) { return null; } }
@@ -2600,6 +2599,11 @@
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ],
+            '2026.12.27-g': [
+                '🐶 Bit estrena sus propias animaciones: respira, mueve la cola y camina a tu lado.',
+                '🐱 Data también: se queda atenta cuando paras y corre para alcanzarte.',
+                '🐾 Las mascotas son ahora Yefito, Bit y Data. Si habías adoptado otra, te devolvimos sus monedas.'
+            ],
             '2026.12.27-f': [
                 '🎉 NUEVO: Fiestas de temporada. Cada mes cambia la decoración y hay un regalo gratis en la Plaza Nevada. ¡La Navidad termina el 31 de diciembre!',
                 '🐾 NUEVO: mascotas robot. Yefito sigue contigo y hay 9 más para adoptar. Aliméntalas, juega con ellas y enséñales trucos.',
@@ -2640,16 +2644,16 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
-    <script src="fiestas-dibujos.js?v=2026.12.27-f"></script>
-    <script src="fiestas.js?v=2026.12.27-f"></script>
+    <script src="fiestas-dibujos.js?v=2026.12.27-g"></script>
+    <script src="fiestas.js?v=2026.12.27-g"></script>
     <!-- Pase de temporada: cambia el ?v= junto con GAME_VERSION -->
-    <script src="pase-datos.js?v=2026.12.27-f"></script>
-    <script src="pase-premios.js?v=2026.12.27-f"></script>
-    <script src="pase.js?v=2026.12.27-f"></script>
-    <script src="pesca.js?v=2026.12.27-f"></script>
+    <script src="pase-datos.js?v=2026.12.27-g"></script>
+    <script src="pase-premios.js?v=2026.12.27-g"></script>
+    <script src="pase.js?v=2026.12.27-g"></script>
+    <script src="pesca.js?v=2026.12.27-g"></script>
     <!-- Misiones secretas: van al final porque se enganchan a las funciones de arriba -->
-    <script src="misiones-casos.js?v=2026.12.27-f"></script>
-    <script src="misiones.js?v=2026.12.27-f"></script>
-    <script src="amigos-isla.js?v=2026.12.27-f"></script>
+    <script src="misiones-casos.js?v=2026.12.27-g"></script>
+    <script src="misiones.js?v=2026.12.27-g"></script>
+    <script src="amigos-isla.js?v=2026.12.27-g"></script>
 </body>
 </html>
