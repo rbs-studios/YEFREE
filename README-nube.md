@@ -533,3 +533,16 @@ Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que 
 - 🔥 **Racha diaria**: al entrar cada día ganas más monedas si vienes seguido (hasta 60 🪙 al 7º día). Se guarda en tu cuenta, así que viaja entre dispositivos igual que tus monedas.
 - ⚙️ **Ajustes**: volumen de los efectos de sonido y un modo "reducir efectos" para equipos lentos (quita la nieve, los focos de la disco, los brillos, las animaciones y el confeti; Rivals usa gráficos *Baja* si no elegiste otros).
 - 🔑 **Recargar sin volver a entrar**: la sesión se recuerda solo en esa pestaña. Se borra al cerrarla o al tocar *Salir*, y la contraseña nunca se guarda.
+
+---
+
+## 🌌 Pase de temporada gratis (nuevo)
+
+Archivos: `pase-datos.js` (niveles, puntos y lista de premios), `pase-premios.js` (dibujos de los premios), `pase.js` (ventana y cobro) y `pase.css`. No hay tablas nuevas: el progreso va en el campo `pase` de tu guardado.
+
+- **30 niveles.** Se abre con el círculo que muestra tu nivel, junto a las monedas, o desde el menú de inicio. Los premios se cobran en el mundo 2D.
+- **Puntos:** minijuegos 2D 20 a 50 (5 si terminas en cero), partidas del Mundo 3D 20 a 80, 5 por minuto jugando en 3D, 50 por misión del día, 40 por entrar cada día y 30 extra por cada juego distinto, hasta 5 al día. El tope es de 900 al día.
+- **Temporadas:** duran un trimestre y cambian solas (la primera, *Aurora*, termina el 31 de marzo de 2027). Lo que alguien no haya cobrado le llega al entrar.
+- **Premios de la temporada siguiente:** si no agregas nada, el pase da monedas y muebles sorpresa. Para darle premios propios, añade su número a `TEMAS` en `pase-datos.js`.
+- **Juegos nuevos:** los minijuegos que terminan con `mgEnd` y los juegos del marco 3D que envían `m3d_reward` suman solos. Otro juego 2D puede llamar a `window.Pase?.suma(puntos, 'id')`.
+- Como las monedas, los puntos se guardan en el navegador: alguien con conocimientos técnicos podría falsearlos hasta que el servidor los controle.

@@ -51,7 +51,8 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.26-c">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-a">
+    <link rel="stylesheet" href="pase.css?v=2026.12.27-a">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -218,6 +219,7 @@
                 <div>
                     <h3 class="font-display font-black text-lg sm:text-xl text-[#ffcc00] mb-2">🚀 Acceso Rápido</h3>
                     <div class="space-y-2">
+                        <button data-pase="abre" class="pase-inicio"><span class="pase-anillo"><span class="pase-nv">0</span></span><span><b class="pase-nombre">Pase de temporada</b><small class="pase-sub">Juega y gana premios gratis</small></span></button>
                         <button id="nav-codes-btn" onclick="openCodeModal()" class="w-full bg-[#004488] hover:bg-[#0055a5] border-2 border-[#002244] p-2.5 sm:p-3 rounded-2xl flex items-center gap-3 text-left transition">
                             <span class="text-xl sm:text-2xl">🎁</span>
                             <div>
@@ -275,6 +277,7 @@
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
             <button onclick="startInteractiveTutorial()" class="bg-[#00b0ff] text-white font-display font-black px-2.5 py-1 rounded-xl text-xs">❓ Guía</button>
+            <button data-pase="abre" class="pase-anillo" aria-label="Pase de temporada"><span class="pase-nv">0</span></button>
             <div class="flex items-center gap-1 bg-[#002244]/60 border-2 border-[#0066cc] px-2.5 py-1 rounded-xl">
                 <span class="text-base sm:text-xl">🪙</span>
                 <span class="font-display font-black text-sm sm:text-lg text-[#ffcc00]" id="coin-counter">0</span>
@@ -621,8 +624,8 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.26-c"></script>
-    <script src="cabana.js?v=2026.12.26-c"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-a"></script>
+    <script src="cabana.js?v=2026.12.27-a"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -837,7 +840,7 @@
         function broadcastPlayerState() {
             const now = Date.now();
             if (mqttClient && mqttClient.connected && now - lastBroadcast >= 80) {
-                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp].join('|');
+                const cab = Cabana.estado(), sig = [Math.round(player.x), Math.round(player.y), player.facingLeft, player.isMoving, player.emote || '', player.speech, currentTab, currentRoom, currentIglooHost, player.badge || '', player.hat, player.color, player.name, activePet.aura, activePet.hat, cab.cr, cab.cp, window.Pase ? Pase.estela() : ''].join('|');
                 if (sig !== lastSig || now - lastBroadcast >= 1500) {
                     lastSig = sig; lastBroadcast = now;
                     mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({
@@ -845,7 +848,7 @@
                         player: {
                             name: player.name, v: GAME_VERSION, u: location.pathname.split('/').pop() || 'index.html', badge: player.badge || '', emote: player.emote || '', x: Math.round(player.x), y: Math.round(player.y), color: player.color, hat: player.hat,
                             pa: activePet.aura, ph: activePet.hat, speech: player.speech, isMoving: player.isMoving, facingLeft: player.facingLeft,
-                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp
+                            currentTab: currentTab, currentRoom: currentRoom, currentIglooHost: currentIglooHost, cr: cab.cr, cp: cab.cp, es: window.Pase ? Pase.estela() : ''
                         }
                     }), { qos: 0 });
                 }
@@ -1909,7 +1912,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-c'; // cámbiala también en version.json y en los ?v= de cabana*
+        const GAME_VERSION = '2026.12.27-a'; // cámbiala también en version.json y en los ?v= de cabana* y pase*
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2625,6 +2628,11 @@
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
                 '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
+            ],
+            '2026.12.27-a': [
+                '🌌 NUEVO: Pase Aurora. Subes de nivel jugando a lo que quieras, en 2D o en 3D, y es gratis.',
+                '🎁 30 niveles con premios: 730 monedas, muebles, accesorios, una pared y un suelo para tu cabaña y una estela de luz.',
+                '⭕ Toca el círculo con tu nivel, junto a tus monedas, para ver el pase y cobrar. Termina el 31 de marzo.'
             ]
         };
         function whatsnewCheck() {
@@ -2652,5 +2660,9 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
+    <!-- Pase de temporada: cambia el ?v= junto con GAME_VERSION -->
+    <script src="pase-datos.js?v=2026.12.27-a"></script>
+    <script src="pase-premios.js?v=2026.12.27-a"></script>
+    <script src="pase.js?v=2026.12.27-a"></script>
 </body>
 </html>
