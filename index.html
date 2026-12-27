@@ -51,7 +51,8 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.26-c">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-a">
+    <link rel="stylesheet" href="pesca.css?v=2026.12.27-a">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -466,6 +467,10 @@
                     <span>🏪 RBSGstore</span>
                     <span class="text-xs text-cyan-100">Tienda de juegos</span>
                 </a>
+                <button onclick="Pesca.abre(); closeMapModal();" class="p-3 bg-[#0077b6] hover:bg-[#0a8fd4] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-white text-base flex items-center justify-between">
+                    <span>🎣 Laguna Helada</span>
+                    <span class="text-xs text-cyan-100">Pesca y llena tu álbum</span>
+                </button>
                 <button onclick="mgOpen(); closeMapModal();" class="p-3 bg-[#0a7a3a] hover:bg-[#0c9a48] border-2 border-[#002244] rounded-2xl text-left font-display font-black text-white text-base flex items-center justify-between">
                     <span>🎮 Minijuegos</span>
                     <span class="text-xs text-cyan-100">Gana monedas</span>
@@ -503,6 +508,7 @@
                 <button onclick="mgStart('tiro')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🎯 Tiro de Nieve</button>
                 <button onclick="mgStart('dance')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">💃 Dance Contest</button>
                 <button onclick="mgStart('simon')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🧠 Simón Puffle</button>
+                <button onclick="Pesca.abre()" class="cp-button-green text-white font-display font-black py-3 rounded-2xl text-lg">🐟 Laguna Helada · álbum y acuario</button>
                 <button onclick="mgStart('pesca')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🎣 Pesca en Hielo</button>
                 <button onclick="mgStart('trineo')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🛷 Carrera de Trineo</button>
                 <button onclick="mgStart('pizza')" class="cp-button text-[#442200] font-display font-black py-3 rounded-2xl text-lg">🍕 Pizzería YEFREE</button>
@@ -621,8 +627,9 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.26-c"></script>
-    <script src="cabana.js?v=2026.12.26-c"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-a"></script>
+    <script src="pesca-peces.js?v=2026.12.27-a"></script>
+    <script src="cabana.js?v=2026.12.27-a"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -1909,7 +1916,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.26-c'; // cámbiala también en version.json y en los ?v= de cabana*
+        const GAME_VERSION = '2026.12.27-a'; // cámbiala también en version.json y en los ?v= de cabana*
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2625,6 +2632,12 @@
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
                 '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
+            ],
+            '2026.12.27-a': [
+                '🎣 NUEVO: Laguna Helada, un rincón tranquilo para pescar. Está en el 🗺️ Mapa y en 🎮 Juegos.',
+                '📖 24 especies para completar tu álbum: algunas solo salen de noche o en lo más hondo.',
+                '🐠 Atrapa 3 especies y ganas un acuario para tu cabaña. Tú eliges qué peces nadan dentro y tus visitas los ven.',
+                '🐉 Hay 3 peces legendarios y una insignia para quien complete el álbum.'
             ]
         };
         function whatsnewCheck() {
@@ -2652,5 +2665,6 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
+    <script src="pesca.js?v=2026.12.27-a"></script>
 </body>
 </html>
