@@ -198,6 +198,7 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
     <form class="sbar" id="sform" role="search"><svg viewBox="0 0 24 24"><path d="M15.500 14h-.790l-.280-.270A6.471 6.471 0 0 0 16 9.500 6.500 6.500 0 1 0 9.500 16c1.610 0 3.090-.590 4.230-1.570l.270.280v.790l5 4.990L20.490 19l-4.990-5zm-6 0C7.010 14 5 11.990 5 9.500S7.010 5 9.500 5 14 7.010 14 9.500 11.990 14 9.500 14z"/></svg><input id="q" placeholder="Buscar" autocomplete="off" aria-label="Buscar juegos"></form>
     <div class="right">
       <div class="coins" title="Tus monedas de YEFREE"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5b400"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a86f00" stroke-width="1.6"/><path d="M12 7.5v9M9.8 10c0-1 1-1.6 2.200-1.600S14.200 9 14.200 10s-1 1.300-2.200 1.700-2.200.7-2.200 1.800 1 1.600 2.200 1.600 2.200-.6 2.200-1.600" fill="none" stroke="#a86f00" stroke-width="1.3"/></svg><span id="coins">0</span></div>
+      <button class="ib am-con" data-am="abre" title="Amigos y grupo" aria-label="Amigos y grupo"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.8 2 2 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z"/></svg><span class="am-globo" hidden></span></button>
       <button class="me" id="me-chip" data-n="avatar" aria-label="Tu avatar"><img id="head" alt=""><span id="who-name"></span></button>
       <button class="btn exit-l" id="back">Volver a YEFREE</button>
     </div>
@@ -271,6 +272,10 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 <div id="toast" role="status"></div>
 <div id="fail"><h2>No pude cargar el motor 3D</h2><p style="max-width:420px;color:var(--tx2)">Hace falta conexión a internet (Three.js se descarga de jsDelivr) y un navegador con WebGL.</p><button class="btn pri" onclick="location.href='index.html?back=1'">Volver a YEFREE</button></div>
 
+<!-- Amigos y grupos: cambia el ?v= junto con M3D_VERSION -->
+<link rel="stylesheet" href="amigos.css?v=2026.12.27-f">
+<script src="amigos-red.js?v=2026.12.27-f"></script>
+<script src="amigos.js?v=2026.12.27-f"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -278,10 +283,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.26-a';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.27-f';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.26-a';
+const M3D_VERSION = '2026.12.27-f';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -405,8 +410,8 @@ const IC = {
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', play: 'M8 5v14l11-7z', up: 'M1 21h4V9H1zm22-11a2 2 0 0 0-2-2h-6.300l1-4.600v-.3c0-.4-.2-.8-.4-1.100L14.200 1 7.600 7.600C7.200 8 7 8.500 7 9v10c0 1.100.9 2 2 2h9c.8 0 1.500-.5 1.800-1.200l3-7c.1-.2.200-.5.200-.8z',
   back: 'M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z', cl: 'M15.400 7.400 14 6l-6 6 6 6 1.400-1.400L10.800 12z', cr: 'M8.600 16.600 13.200 12 8.600 7.400 10 6l6 6-6 6z',
   dice: 'M19 3H5c-1.100 0-2 .9-2 2v14c0 1.100.9 2 2 2h14c1.100 0 2-.9 2-2V5c0-1.100-.9-2-2-2zM7.500 18c-.830 0-1.500-.670-1.500-1.500S6.670 15 7.500 15s1.500.670 1.500 1.500S8.330 18 7.500 18zm0-9C6.670 9 6 8.330 6 7.500S6.670 6 7.500 6 9 6.670 9 7.500 8.330 9 7.500 9zm4.500 4.500c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500zM16.500 18c-.830 0-1.500-.670-1.500-1.500s.670-1.500 1.500-1.500 1.500.670 1.500 1.500-.670 1.500-1.500 1.500zm0-9c-.830 0-1.500-.670-1.500-1.500S15.670 6 16.500 6s1.500.670 1.500 1.500S17.330 9 16.500 9z',
-  people: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.8 2 2 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z',
-  obby: 'M3 17h5v4H3zM9.500 12h5v4h-5zM16 7h5v4h-5z', tycoon: 'M2 21V9l6 3V9l6 3V5h4v7h4v9z', aventura: 'M20.500 3l-.2.100L15 5.100 9 3 3.400 4.900c-.2.100-.4.300-.4.600v15a.5.5 0 0 0 .5.500l.2-.1L9 18.900l6 2.100 5.600-1.900c.2-.1.400-.3.400-.6V3.500a.5.500 0 0 0-.5-.500zM15 19l-6-2.100V5l6 2.100z', survival: 'M7 2v11h3v9l7-12h-4l4-8z', carreras: 'M5 21V3h2v1.300c4.300-2.300 8.300 2.300 13 0v9.700c-4.700 2.300-8.700-2.300-13 0V21z', deportes: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 7.900l3.900 2.800-1.500 4.600H9.600l-1.500-4.600zM11.400 6.900V3.600h1.200v3.300zM16.700 9.900l3.100-1 .4 1-3.200 1zM15.400 15.800l2 2.700-.9.600-1.900-2.700zM9.400 16.400l-1.900 2.700-.9-.6 2-2.700zM7 10.900l-3.200-1 .4-1 3.100 1z', simulacion: 'M12 1.500c3 2.300 4.500 5.700 4.500 9.300l2.700 3v5.200l-4.200-1.900H9l-4.200 1.900v-5.200l2.700-3c0-3.600 1.500-7 4.500-9.300zM12 7.700a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zM10 18.300h4l-2 4.200z', comunidad: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13z'
+  people: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.8 2 2 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z',
+  obby: 'M3 17h5v4H3zM9.500 12h5v4h-5zM16 7h5v4h-5z', tycoon: 'M2 21V9l6 3V9l6 3V5h4v7h4v9z', aventura: 'M20.500 3l-.2.100L15 5.100 9 3 3.400 4.900c-.2.100-.4.300-.4.600v15a.5.5 0 0 0 .5.500l.2-.1L9 18.900l6 2.100 5.600-1.900c.2-.1.400-.3.400-.6V3.500a.5.500 0 0 0-.5-.500zM15 19l-6-2.100V5l6 2.100z', survival: 'M7 2v11h3v9l7-12h-4l4-8z', carreras: 'M5 21V3h2v1.300c4.300-2.300 8.300 2.300 13 0v9.700c-4.700 2.300-8.700-2.300-13 0V21z', deportes: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 7.900l3.900 2.800-1.500 4.600H9.600l-1.500-4.600zM11.400 6.900V3.600h1.200v3.300zM16.700 9.900l3.100-1 .4 1-3.200 1zM15.400 15.800l2 2.700-.9.600-1.900-2.700zM9.400 16.400l-1.900 2.700-.9-.6 2-2.700zM7 10.900l-3.200-1 .4-1 3.100 1z', simulacion: 'M12 1.500c3 2.300 4.500 5.700 4.500 9.300l2.700 3v5.200l-4.200-1.900H9l-4.200 1.900v-5.200l2.700-3c0-3.600 1.500-7 4.500-9.300zM12 7.700a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zM10 18.300h4l-2 4.200z', comunidad: 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13z'
 };
 const svg = (k, st) => '<svg viewBox="0 0 24 24"' + (st ? ' style="' + st + '"' : '') + '><path d="' + IC[k] + '"/></svg>';
 
@@ -442,7 +447,7 @@ function fallbackThumb(g) {
 // ───────── Presencia real en el Mundo 3D ─────────
 const PRES = {}, PID = 'm' + Math.random().toString(36).slice(2, 9); let mq = null, myGame = '';
 const PRES_TOPIC = 'yefree/global/m3d';
-function pubPres(bye) { try { if (mq && mq.connected) mq.publish(PRES_TOPIC, JSON.stringify({ i: PID, n: user.name, g: myGame, nc: user.nc, bye: bye ? 1 : 0 }), { qos: 0 }); } catch (e) { } }
+function pubPres(bye) { Amigos.pulso(); try { if (mq && mq.connected) mq.publish(PRES_TOPIC, JSON.stringify({ i: PID, n: user.name, g: myGame, nc: user.nc, ac: Amigos.visible(), bye: bye ? 1 : 0 }), { qos: 0 }); } catch (e) { } }
 
 // ───────── Modo Caos: red en vivo (música + eventos del admin, global para todas las salas) ─────────
 const CHAOS_TOPIC = 'yefree/global/chaos';
@@ -515,6 +520,22 @@ function presUI() {
 }
 setInterval(() => { pubPres(); presUI(); }, 8000); addEventListener('pagehide', () => pubPres(true));
 
+// ───────── Amigos y grupos (amigos.js) ─────────
+const amigosJuegos = () => allGames().filter(g => !g.hidden).map(g => ({ id: g.id, n: g.name, img: fallbackThumb(g) }));
+Amigos.prepara({
+  tema: '3d', hay: () => true, red: () => mq, yo: () => ({ n: user.name, co: (readSave() || {}).color }), donde: () => ({ l: '3d', g: myGame }), filtra: t => t,
+  guarda: am => { const s = readSave(); if (s) { s.am = am; s.savedAt = Date.now(); try { localStorage.setItem(user.key, JSON.stringify(s)); } catch (e) { } queuePush(); } else LS.set('m3d_guest_am', am); },
+  cerca: () => Object.values(PRES).map(p => ({ c: p.ac, n: p.n })), juegos: amigosJuegos, juego: id => { const g = byId(id); return g && !g.hidden ? { id, n: g.name } : null; },
+  abre: j => { if (modeNow() === 'boot' || modeNow() === 'intro') { $('skip').click(); setTimeout(() => Amigos.N && byId(j.id) && launch(j.id, { seed: j.seed }), 1600); return; } if (jugando()) exitGame(true); launch(j.id, { seed: j.seed }); },
+  ocupado: jugando, ir: () => null, invitado: () => !/^yefree_account_/.test(user.key || ''), total() { }, viejos: () => { const s = readSave(); return s && Array.isArray(s.friends) ? s.friends.filter(x => typeof x === 'string') : []; },
+  quitaViejo: n => { const s = readSave(); if (s && Array.isArray(s.friends)) { s.friends = s.friends.filter(x => x !== n); try { localStorage.setItem(user.key, JSON.stringify(s)); } catch (e) { } queuePush(); } }, cambia: () => { const e = $('am-tira'), h = amigosTira(); if (e && e.innerHTML !== h && e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } }
+});
+Amigos.carga(user.key ? (readSave() || {}).am : LS.get('m3d_guest_am', null));
+function amigosTira() {
+  const L = Amigos.amigos(), n = L.filter(f => f.s).length; if (!L.length) return '<div class="rh"><h2>Tus amigos</h2><a data-am="agrega">Agregar</a></div><p style="color:var(--tx2)">Agrega a tus amigos y entren juntos a cualquier juego.</p>';
+  return '<div class="rh"><h2>Tus amigos' + (n ? ' (' + n + ' en línea)' : '') + '</h2><a data-am="amigos">Ver todos</a></div><div class="strip">' + L.slice(0, 20).map(f => '<button class="fr" data-am="amigos"' + (f.s ? '' : ' style="opacity:.55"') + '><div class="av" style="background:' + esc(f.co) + ';color:#10233d">' + esc((f.n || '?')[0].toUpperCase()) + (f.s ? '<i></i>' : '') + '</div><div class="fn">' + esc(f.n) + '</div><div class="fs">' + (f.s ? esc(Amigos.donde(f.s)) : 'Sin conexión') + '</div></button>').join('') + '</div>';
+}
+
 // ───────── Aplicación ─────────
 let nav = LS.get('m3d_nav', 'home'), prevNav = 'home', query = '', slim = LS.get('m3d_slim', false), chip = 'all', gtab = 'about'; const mode = { v: 'boot' }; const modeNow = () => mode.v;
 if (/^game:/.test(nav) || nav === 'search') nav = 'home';
@@ -539,7 +560,7 @@ function friendsHtml() {
 function sideHtml() {
   return SIDE.map(([k, ic, l]) => k === '_' ? '<hr><h6>' + ic + '</h6>' : '<a class="it ' + (nav === k ? 'on' : '') + '" data-n="' + k + '" title="' + esc(l) + '">' + svg(ic) + '<span>' + l + '</span></a>').join('') + '<hr><a class="it" id="side-back" title="Volver a YEFREE">' + svg('back') + '<span>Volver a YEFREE</span></a>';
 }
-function tabbarHtml() { return [['home', 'home'], ['discover', 'compass'], ['fav', 'starO'], ['avatar', 'user']].map(([k, ic]) => '<a data-n="' + k + '" class="' + (nav === k ? 'on' : '') + '" aria-label="' + k + '">' + svg(ic) + '</a>').join(''); }
+function tabbarHtml() { return [['home', 'home'], ['discover', 'compass'], ['fav', 'starO'], ['avatar', 'user']].map(([k, ic]) => '<a data-n="' + k + '" class="' + (nav === k ? 'on' : '') + '" aria-label="' + k + '">' + svg(ic) + '</a>').join('') + '<a data-am="abre" aria-label="Amigos y grupo">' + svg('people') + '</a>'; }
 function refreshStats() { const b = $('coins'); if (b) b.textContent = getCoins(); }
 function renderHub() {
   const A = allGames().filter(g => !g.hidden), P = $('page'), q = query.trim().toLowerCase(); let h = '';
@@ -551,7 +572,7 @@ function renderHub() {
     const rec = recents().map(byId).filter(Boolean), fv = favs().map(byId).filter(Boolean), go = CFG.go3d && byId(CFG.go3d.id) && Date.now() - CFG.go3d.ts < 3600000 ? byId(CFG.go3d.id) : null;
     const pop = A.slice().sort((a, b) => presIn(b.id) - presIn(a.id) || plays(b.id) - plays(a.id));
     h = '<div class="wrap"><div class="greet"><img src="' + HEAD + '" alt="" ' + (HEAD ? '' : 'style="visibility:hidden"') + '><div><h1>' + greeting() + ', ' + nameHtml() + '</h1><p>' + (user.bt ? esc(user.bt) + ' · ' : '') + (user.key ? 'Tus monedas se guardan en tu cuenta' : 'Modo invitado: entra desde YEFREE para guardar tus monedas') + '</p></div></div>' +
-      '<section class="row"><div class="rh"><h2>Conectados ahora (<span id="fr-n">' + (Object.keys(PRES).length + 1) + '</span>)</h2></div><div class="strip" id="fr-row">' + friendsHtml() + '</div></section>' +
+      '<section class="row" id="am-tira">' + amigosTira() + '</section><section class="row"><div class="rh"><h2>Conectados ahora (<span id="fr-n">' + (Object.keys(PRES).length + 1) + '</span>)</h2></div><div class="strip" id="fr-row">' + friendsHtml() + '</div></section>' +
       (go ? rowHtml('Recomendado por el administrador', [go]) : '') + rowHtml('Continuar', rec) + rowHtml('Tus favoritos', fv) + rowHtml('Recomendados para ti', pop) + Object.keys(CATS).map(k => rowHtml(CATS[k][1], A.filter(g => g.cat === k), 'cat:' + k)).join('') + '<div class="foot">YEFREE Mundo 3D · versión ' + M3D_VERSION + '</div></div>';
   } else if (nav === 'discover') {
     h = '<div class="wrap"><div class="rh"><h2>Descubrir</h2></div><div class="chips">' + [['all', 'Todos']].concat(Object.keys(CATS).map(k => [k, CATS[k][1]])).map(([k, l]) => '<button class="chip ' + (chip === k ? 'on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>' +
@@ -570,7 +591,7 @@ function gameHtml(id) {
   const best = (() => { try { if (g.id === 'obby') return (LS.get('m3d_obby_done', []).length) + ' niveles'; if (g.id === 'isla') { const t = Number(localStorage.getItem('m3d_best_isla')); return t ? fmtT(t) : '—'; } if (g.id === 'meteoros') { const t = Number(localStorage.getItem('m3d_best_meteor')); return t ? t.toFixed(1) + ' s' : '—'; } if (g.id === 'tycoon') return (LS.get('m3d_tycoon', {}).bought || []).length + '/7 mejoras'; } catch (e) { } return '—'; })();
   return '<div class="wrap"><a class="crumb" id="g-back">' + svg('back', 'width:20px;height:20px') + 'Volver</a><div class="gp"><div><img class="hero" src="' + fallbackThumb(g) + '" alt="' + esc(g.name) + '"></div><div><h1>' + esc(g.name) + '</h1><div class="by">Por <b>' + (g.url && !g.builtin ? 'la comunidad' : 'YEFREE Studios') + '</b> · ' + esc(catName(g.cat)) + '</div>' +
     (g.seeded ? '<div class="seed"><label for="seed">Nivel</label><input id="seed" type="number" min="1" max="999999" value="' + LS.get('m3d_seed', 1) + '"><button class="btn" id="dice" title="Nivel aleatorio" aria-label="Nivel aleatorio">' + svg('dice', 'width:20px;height:20px') + '</button><span style="color:var(--tx3);font-size:13px">1 – 999.999</span></div>' : '') +
-    '<button class="playbtn" id="g-play">' + svg('play') + 'Jugar</button><div class="acts"><button class="btn ' + (fav ? 'on' : '') + '" id="g-fav">' + svg(fav ? 'star' : 'starO', 'width:20px;height:20px') + 'Favorito</button><button class="btn ' + (like ? 'on' : '') + '" id="g-like">' + svg('up', 'width:20px;height:20px') + 'Me gusta</button></div></div></div>' +
+    '<button class="playbtn" id="g-play">' + svg('play') + (Amigos.dirige() ? 'Jugar con tu grupo (' + Amigos.grupo() + ')' : 'Jugar') + '</button><div class="acts">' + (Amigos.dirige() ? '<button class="btn" id="g-solo">Entrar sin el grupo</button>' : '') + '<button class="btn ' + (fav ? 'on' : '') + '" id="g-fav">' + svg(fav ? 'star' : 'starO', 'width:20px;height:20px') + 'Favorito</button><button class="btn ' + (like ? 'on' : '') + '" id="g-like">' + svg('up', 'width:20px;height:20px') + 'Me gusta</button></div></div></div>' +
     '<div class="stats"><div><b data-pc="' + esc(g.id) + '">' + presIn(g.id) + '</b><span>Jugando ahora</span></div><div><b>' + plays(g.id) + '</b><span>Tus partidas</span></div><div><b>' + esc(best) + '</b><span>Tu progreso</span></div><div><b>' + esc(g.rw || '—') + '</b><span>Monedas</span></div></div>' +
     '<div class="tabs"><button class="' + (gtab === 'about' ? 'on' : '') + '" data-tab="about">Acerca de</button><button class="' + (gtab === 'ctl' ? 'on' : '') + '" data-tab="ctl">Controles</button></div>' +
     (gtab === 'about' ? '<div class="sec"><h3 style="margin-top:0">Descripción</h3><p>' + esc(g.desc) + '</p><h3>Cómo se juega</h3><p>' + esc(g.how || '') + '</p><h3>Recompensa</h3><p>' + esc(g.reward || 'Sin recompensa') + '. Límite diario de ' + DAILY_CAP + ' monedas en el Mundo 3D (te quedan ' + dailyLeft() + ' hoy).</p></div>'
@@ -580,7 +601,8 @@ const fmtT = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Mat
 function bindGame() {
   const id = nav.slice(5), g = byId(id); if (!g) return;
   $('g-back').onclick = () => go(prevNav && !/^game:/.test(prevNav) ? prevNav : 'home');
-  $('g-play').onclick = () => { let seed = 1; if (g.seeded) { seed = clamp(Math.floor(Number($('seed').value)) || 1, 1, 999999); LS.set('m3d_seed', seed); } launch(id, { seed }); };
+  $('g-play').onclick = e => { let seed = 1; if (g.seeded) { seed = clamp(Math.floor(Number($('seed').value)) || 1, 1, 999999); LS.set('m3d_seed', seed); } if (e.currentTarget.id === 'g-play' && Amigos.dirige()) Amigos.juega(id, seed); else launch(id, { seed }); };
+  if ($('g-solo')) $('g-solo').onclick = $('g-play').onclick;
   $('g-fav').onclick = () => { let f = favs(); f = f.includes(id) ? f.filter(x => x !== id) : f.concat(id); LS.set('m3d_fav', f); renderHub(); };
   $('g-like').onclick = () => { let f = likes(); f = f.includes(id) ? f.filter(x => x !== id) : f.concat(id); LS.set('m3d_like', f); renderHub(); };
   if (g.seeded) $('dice').onclick = () => { $('seed').value = 1 + Math.floor(Math.random() * 999999); };
@@ -676,7 +698,7 @@ function launch(id, opts) {
   const g = byId(id); if (!g) return; curOpts = opts || {};
   if (g.hidden && !user.own && !curOpts.forced) { toast('Este modo solo se abre cuando el administrador lo activa para todos.', 3200); return; }
   window.medirJuego?.('juego_3d', id);
-  if (g.url) { $('frame').classList.remove('ready'); $('f-if').src = g.url; $('frame').classList.remove('hide'); mode.v = 'frame'; pushRecent(id); myGame = id; pubPres(); return; }
+  if (g.url) { $('frame').classList.remove('ready'); $('f-if').src = Amigos.direccion(id, g.url); $('frame').classList.remove('hide'); mode.v = 'frame'; pushRecent(id); myGame = id; pubPres(); return; }
   if (g.id === 'caos') { enterChaos(g); return; }
   finishLaunch(g);
 }
@@ -696,7 +718,7 @@ function exitGame(silent) {
   for (const k in keys) keys[k] = false; input.move.x = input.move.y = 0; input.look.x = input.look.y = 0; input.zoom = 0; input.jumpHit = false; input.jumpHeld = false; look = null; joy.id = null; joy.x = joy.y = 0; JK.style.transform = '';
   $('game').classList.add('hide'); $('frame').classList.add('hide'); $('f-if').src = 'about:blank'; $('pause').classList.add('hide'); $('end').classList.add('hide');
   canvas.style.pointerEvents = 'none'; canvas.style.opacity = ''; canvas.style.clipPath = ''; clearAll();   // importante: limpiar el lienzo, si no el cielo del juego tapa el menú
-  $('hub').style.pointerEvents = ''; $('hub').classList.add('on'); mode.v = 'hub'; paused = false; ended = false; hudLast = ''; myGame = ''; pubPres(); refreshStats(); if (!silent) renderHub(); else presUI();
+  $('hub').style.pointerEvents = ''; $('hub').classList.add('on'); mode.v = 'hub'; paused = false; ended = false; hudLast = ''; myGame = ''; pubPres(); refreshStats(); if (!silent) { Amigos.salio(); renderHub(); } else presUI();
 }
 function showEnd(o) {
   ended = true; $('e-t').textContent = o.title; $('e-x').textContent = o.text || ''; $('e-c').textContent = o.reward > 0 ? '+' + o.reward + ' 🪙' : '';
@@ -888,7 +910,8 @@ requestAnimationFrame(frame);
   if (await Promise.race([nueva, new Promise(r => setTimeout(r, 1500))])) return; // ya se está abriendo la versión nueva
   try { if (window.mqtt) { mq = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'm3d_' + Math.random().toString(16).slice(2), reconnectPeriod: 4000 });
     mq.on('connect', () => { mq.subscribe('yefree/global/admin', { qos: 1 }); mq.subscribe(PRES_TOPIC, { qos: 0 }); mq.subscribe(CHAOS_TOPIC, { qos: 0 }); if (ROOM) { try { mq.subscribe(chaosPosTopicFor(ROOM), { qos: 0 }); } catch (e) { } } pubPres(); });
-    mq.on('message', (t, p) => { try { const d = JSON.parse(p.toString()); if (t === PRES_TOPIC) { if (d.i === PID) return; if (d.bye) delete PRES[d.i]; else PRES[d.i] = { n: String(d.n || '?').slice(0, 24), g: String(d.g || ''), nc: d.nc, ts: Date.now() }; presUI(); return; } if (t === CHAOS_TOPIC) { chaosQueue.push(d); djOnChaosMsg(d); return; } if (ROOM && t === chaosPosTopicFor(ROOM)) { if (d.i === PID) return; if (d.id === 'chat') { djOnChaosMsg(d); return; } chaosPeers[d.i] = d; return; } if (d.t === 'ping') loadCfg(); } catch (e) { } }); } } catch (e) { }
+    mq.on('connect', () => Amigos.conectado());
+    mq.on('message', (t, p) => { try { if (Amigos.llega(t, p)) return; const d = JSON.parse(p.toString()); if (t === PRES_TOPIC) { if (d.i === PID) return; if (d.bye) delete PRES[d.i]; else PRES[d.i] = { n: String(d.n || '?').slice(0, 24), g: String(d.g || ''), nc: d.nc, ac: String(d.ac || ''), ts: Date.now() }; presUI(); return; } if (t === CHAOS_TOPIC) { chaosQueue.push(d); djOnChaosMsg(d); return; } if (ROOM && t === chaosPosTopicFor(ROOM)) { if (d.i === PID) return; if (d.id === 'chat') { djOnChaosMsg(d); return; } chaosPeers[d.i] = d; return; } if (d.t === 'ping') loadCfg(); } catch (e) { } }); Amigos.entra(); } } catch (e) { }
   if (ok) { try { buildThumbs(); } catch (e) { console.warn(e); } }
   $('hub').style.display = 'flex'; loadCfg(); renderHub(); ready = true; mode.v = 'hub'; $('boot').classList.add('hide');
   if (!ok) { document.body.classList.remove('intro'); $('hub').classList.add('on'); toast('No pude cargar el modelo 3D; sigues pudiendo jugar.', 4000); avatar = null; if (goId) setTimeout(() => launch(goId, { seed: Number(qs.get('seed')) || 1, forced: true }), 300); return; }

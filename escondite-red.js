@@ -2,6 +2,7 @@
    Cada persona mueve a su personaje y manda su posición; quien creó la sala mueve a los bots, comprueba los disparos y lleva el
    tiempo. Si se va, otra persona sigue desde el mismo punto. Todo lo que llega se revisa: números con tope, textos recortados y
    nada se inserta como HTML. */
+import { deGrupo, espera } from './grupo-sala.js';
 import { OBJ, CAOS, SILBOS, COLORES, MAXJ, MAPAS } from './escondite-reglas.js';
 import { angDif } from './escondite-mundo.js';
 
@@ -37,8 +38,8 @@ export class Red{
   get topico(){ return BASE+'/s/'+this.sala; } get gente(){ return [...this.P.values()].sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1)); }
   entra(sala,crea,cfg){ this.sala=sala; this.t0=ahora(); this.anf=!!crea; this.jefe=crea?this.yo:''; this.mio={...ficha({...this.X.yo(),id:this.yo}),o:0,v:this.t0}; if(crea){ this.cfg=ajustes(cfg); this.P.set(this.yo,this.mio); } this.fuera=[this.c.oye(this.topico+'/m',d=>this.mensaje(lee(d)),1),this.c.oye(this.topico+'/p',d=>this.posiciones(d))]; this.k=0; this.lat=setInterval(()=>this.latido(),1000); this.latido(); }
   manda(o,qos=1){ o.de=this.yo; this.c.di(this.topico+'/m',o,qos); }
-  latido(){ const t=ahora(); this.k++; if(this.anf){ for(const [id,p] of this.P) if(id!==this.yo&&t-p.v>9) this.seFue(id); if(this.k%2) this.difunde(0); if(this.k%3===1) this.c.di(BASE+'/salas',{s:this.sala,h:this.mio.nombre,c:this.P.size,e:this.estado,m:this.cfg.mapa}); }
-    else { if(this.k%2||!this.jefe) this.manda({t:'hola',j:this.mio},0); if(this.jefe&&t-this.tJefe>5){ const L=this.gente.filter(p=>p.id!==this.jefe&&(p.id===this.yo||t-p.v<7)), i=L.findIndex(p=>p.id===this.yo); if(i>=0&&t-this.tJefe>5+i*1.7) this.asume(); } if(!this.jefe&&t-this.t0>7) this.X.noExiste(); } this.X.pinta(); }
+  latido(){ const t=ahora(); this.k++; if(this.anf){ for(const [id,p] of this.P) if(id!==this.yo&&t-p.v>9) this.seFue(id); if(this.k%2) this.difunde(0); if(this.k%3===1&&!deGrupo(this.sala)) this.c.di(BASE+'/salas',{s:this.sala,h:this.mio.nombre,c:this.P.size,e:this.estado,m:this.cfg.mapa}); }
+    else { if(this.k%2||!this.jefe) this.manda({t:'hola',j:this.mio},0); if(this.jefe&&t-this.tJefe>5){ const L=this.gente.filter(p=>p.id!==this.jefe&&(p.id===this.yo||t-p.v<7)), i=L.findIndex(p=>p.id===this.yo); if(i>=0&&t-this.tJefe>5+i*1.7) this.asume(); } if(!this.jefe&&t-this.t0>espera(this.sala,7)) this.X.noExiste(); } this.X.pinta(); }
   difunde(qos=1){ if(this.anf) this.manda({t:'sala',ep:this.ep,cfg:this.cfg,e:this.estado,P:this.gente.map(({id,nombre,color,pref,o})=>({id,nombre,color,pref,o}))},qos); }
   cambia(o){ Object.assign(this.mio,ficha({...this.mio,...o})); if(this.anf) this.difunde(); else this.manda({t:'hola',j:this.mio}); this.X.pinta(); }
   ajusta(o){ if(!this.anf) return; this.cfg=ajustes({...this.cfg,...o}); this.difunde(); this.X.pinta(); }

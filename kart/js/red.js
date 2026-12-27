@@ -2,6 +2,7 @@
    Cada persona simula su propio kart y avisa 15 veces por segundo dónde va; quien creó la sala simula además a los bots. Quien
    recibe un golpe es quien decide si le dio. Si se va quien creó la sala, otra persona sigue con los bots desde donde estaban.
    Todo lo que llega de afuera se revisa: números con tope, textos recortados y nada se inserta como HTML. */
+import { deGrupo, espera } from '../../grupo-sala.js';
 import { lim, amort, angDif } from './mate.js';
 import { KARTS, RUEDAS, COLORES, BOTS, propio } from './garaje.js';
 import { DEFS } from './pistas.js';
@@ -59,8 +60,8 @@ export class Red {
   manda(o, qos = 1) { o.id = this.yo; this.c.di(this.tp + '/m', o, qos); }
   difunde() { if (this.anf) this.manda({ t: 'sala', ep: this.ep, cfg: this.cfg, e: this.estado, cu: this.cuenta ? Math.max(0, r2(this.cuenta - ahora())) : 0, P: this.gente.map(p => ({ ...p, v: undefined })) }, 0); }
   latido() {
-    const t = ahora(); this.k++; if (this.anf) { this.mio.v = t; for (const [id, p] of this.P) if (id !== this.yo && t - p.v > 9) this.sale(id); if (this.k % 2 === 1) this.difunde(); if (this.k % 3 === 1) this.c.di(BASE + '/salas', { s: this.sala, h: this.mio.nombre, c: this.P.size, e: this.estado, pista: this.cfg.pista, vueltas: this.cfg.vueltas }); if (this.espera && t > this.espera) this.larga(); if (this.cuenta && t > this.cuenta && this.estado === 'sala') this.empieza(); }
-    else { this.manda({ t: 'hola', j: this.mio }, 0); if (this.jefe && t - this.tJefe > 5) { const L = this.gente.filter(p => p.id !== this.jefe && (p.id === this.yo || t - (p.v || 0) < 7)), k = L.findIndex(p => p.id === this.yo); if (k >= 0 && t - this.tJefe > 5 + k * 1.7) this.asume(); } if (!this.jefe && t - this.t0 > 7) { this.X.noExiste(); return; } } this.X.pinta();
+    const t = ahora(); this.k++; if (this.anf) { this.mio.v = t; for (const [id, p] of this.P) if (id !== this.yo && t - p.v > 9) this.sale(id); if (this.k % 2 === 1) this.difunde(); if (this.k % 3 === 1 && !deGrupo(this.sala)) this.c.di(BASE + '/salas', { s: this.sala, h: this.mio.nombre, c: this.P.size, e: this.estado, pista: this.cfg.pista, vueltas: this.cfg.vueltas }); if (this.espera && t > this.espera) this.larga(); if (this.cuenta && t > this.cuenta && this.estado === 'sala') this.empieza(); }
+    else { this.manda({ t: 'hola', j: this.mio }, 0); if (this.jefe && t - this.tJefe > 5) { const L = this.gente.filter(p => p.id !== this.jefe && (p.id === this.yo || t - (p.v || 0) < 7)), k = L.findIndex(p => p.id === this.yo); if (k >= 0 && t - this.tJefe > 5 + k * 1.7) this.asume(); } if (!this.jefe && t - this.t0 > espera(this.sala, 7)) { this.X.noExiste(); return; } } this.X.pinta();
   }
   cambia(o) { Object.assign(this.mio, ficha({ ...this.mio, ...o })); if (this.anf) this.difunde(); else this.manda({ t: 'hola', j: this.mio }); this.X.pinta(); }
   ajusta(o) { if (!this.anf) return; this.cfg = ajustes({ ...this.cfg, ...o }); this.difunde(); this.X.pinta(); }

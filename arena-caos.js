@@ -14,6 +14,7 @@ import { ARMAS, RAREZAS, N_ARMAS, ARMA_INICIAL, PICO, PISTOLA_JUGUETE, sortearAr
 import { modeloArma, modeloConsumible, armaMundo, consumibleMundo } from './arena-modelos.js?v=2026.12.25-e';
 import { soloSombras, compactar, Lote, MAT_LOTE } from './arena-lote.js?v=2026.12.25-e';
 import { crearMundo, HALF, CELL } from './arena-mundo.js?v=2026.12.25-e';
+import { SALA_GRUPO } from './grupo-sala.js';
 import { cargarRobot, robotListo, crearRobot, brazoRobot } from './arena-robot.js?v=2026.12.25-e';
 
 const VERSION = '2026.12.25-e';
@@ -1627,9 +1628,12 @@ function showResults() {
 function hideResults() { $('results').classList.remove('on'); }
 
 // ═══════════════════════ VESTÍBULO / ENTRAR ═══════════════════════
+// las salas de grupo (empiezan con «g») no se muestran ni se eligen solas
+const GRUPO = SALA_GRUPO && 'g' + SALA_GRUPO;
 function lobbyRooms() {
-  const t = nowS(), rooms = [...SCAN.entries()].map(([r, m]) => ({ r, list: [...m.values()].filter(x => t - x.t < 4) })).filter(x => x.list.length);
+  const t = nowS(), rooms = [...SCAN.entries()].filter(([r]) => GRUPO ? r === GRUPO : r[0] !== 'g').map(([r, m]) => ({ r, list: [...m.values()].filter(x => t - x.t < 4) })).filter(x => x.list.length);
   const n = rooms.reduce((a, r) => a + r.list.length, 0);
+  if (GRUPO) { $('lb-friend').classList.add('hide'); $('lb-rooms').innerHTML = '👥 <b>Sala de tu grupo</b>: ' + (rooms.length ? 'ya están ' + rooms[0].list.map(x => esc(x.n)).join(', ') : netOK ? 'todavía no entra nadie. Toca JUGAR y los demás llegan a la misma.' : 'conectando…'); return; }
   $('lb-rooms').innerHTML = rooms.length ? '🟢 <b>' + n + '</b> jugando ahora en ' + rooms.length + ' sala' + (rooms.length > 1 ? 's' : '') + ': ' + rooms.slice(0, 4).map(r => esc(r.list.map(x => x.n).slice(0, 4).join(', ')) + (r.list.length > 4 ? '…' : '')).join(' · ') : (netOK ? '⚪ No hay nadie ahora: crearás una sala nueva con bots.' : (window.mqtt ? 'Conectando…' : '⚠️ Sin conexión: jugarás solo contra bots.'));
 }
 setInterval(() => { if (!started) lobbyRooms(); }, 1000);
@@ -1638,9 +1642,10 @@ function joinGame() {
   if (started) return; audioInit(); const t = nowS(), friend = $('lb-friend').value.trim().toLowerCase();
   const rooms = [...SCAN.entries()].map(([r, m]) => ({ r, list: [...m.values()].filter(x => t - x.t < 4) })).filter(x => x.list.length);
   let pick = null;
-  if (friend) { const f = rooms.find(r => r.list.some(x => x.n.toLowerCase() === friend) || r.list.some(x => x.n.toLowerCase().includes(friend))); if (f && f.list.length < 12) pick = f.r; else if (f) toast('La sala de ' + friend + ' está llena (12)'); else toast('No encontré a "' + friend + '" jugando ahora · te pongo en otra sala', 3000); }
-  if (!pick) { const open = rooms.filter(r => r.list.length < 10).sort((a, b) => b.list.length - a.list.length); if (open[0]) pick = open[0].r; }
-  const existing = !!pick; ROOM = pick || ('a' + (1000 + Math.floor(Math.random() * 9000)));
+  if (GRUPO) { const f = rooms.find(r => r.r === GRUPO); if (f && f.list.length >= 12) { toast('La sala de tu grupo está llena (12)'); return; } pick = GRUPO; }
+  else if (friend) { const f = rooms.find(r => r.list.some(x => x.n.toLowerCase() === friend) || r.list.some(x => x.n.toLowerCase().includes(friend))); if (f && f.list.length < 12) pick = f.r; else if (f) toast('La sala de ' + friend + ' está llena (12)'); else toast('No encontré a "' + friend + '" jugando ahora · te pongo en otra sala', 3000); }
+  if (!pick) { const open = rooms.filter(r => r.r[0] !== 'g' && r.list.length < 10).sort((a, b) => b.list.length - a.list.length); if (open[0]) pick = open[0].r; }
+  const existing = !!pick && (!GRUPO || rooms.some(r => r.r === GRUPO)); ROOM = pick || ('a' + (1000 + Math.floor(Math.random() * 9000)));
   if (mq && netOK) subRoom();
   started = true; $('lobby').classList.add('hide'); $('hud').classList.remove('hide'); document.body.classList.add('playing');
   joinedAt = nowS();

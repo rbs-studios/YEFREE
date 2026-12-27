@@ -2,6 +2,7 @@
    Quien crea la sala simula el partido y manda 15 fotos por segundo más los sucesos; cada persona manda su mando y mueve a su
    jugador al instante, corrigiendo después con lo que dice la sala. Si quien simula se va, otra persona sigue desde ahí.
    Todo lo que llega de afuera se revisa: números con tope, textos recortados y nada se inserta como HTML. */
+import { deGrupo, espera } from './grupo-sala.js';
 import { PI, lim, mez, amort, angDif, hip2 } from './golazo-mate.js';
 import { CLIP, NP } from './golazo-anim.js';
 import { NOMBRES_VOZ } from './golazo-narrador.js';
@@ -45,8 +46,8 @@ export class Red{
   // ── sala
   entra(sala,crea,cfg){ this.sala=sala; const yo=ficha({...this.X.persona(),id:this.yo}); this.anf=!!crea; this.jefe=crea?this.yo:''; if(crea){ this.cfg=ajustesSala(cfg); yo.o=0; yo.v=ahora(); this.P.set(this.yo,yo); } this.mio=yo; this.fuera=[this.c.oye(this.topico+'/m',d=>this.mensaje(lee(d)),1),this.c.oye(this.topico+'/f',d=>this.llegaFoto(d)),this.c.oye(this.topico+'/i',d=>this.llegaMando(d))]; this.lat=setInterval(()=>this.latido(),1000); this.k=0; this.latido(); }
   manda(o,qos=1){ o.id=this.yo; this.c.di(this.topico+'/m',o,qos); }
-  latido(){ const t=ahora(); this.k++; if(this.anf){ for(const [id,p] of this.P) if(id!==this.yo&&t-p.v>9) this.sale(id); if(this.k%2===1) this.difunde(); if(this.k%3===1) this.c.di(BASE+'/salas',{s:this.sala,h:this.mio.nombre,c:this.P.size,m:this.cfg.n*2,e:this.estado,n:this.cfg.n,k:this.cfg.clubs}); }
-    else { if(this.k%2===1||!this.jefe) this.manda({t:'hola',j:this.mio},0); if(this.jefe&&t-this.tJefe>4.6){ const L=this.gente.filter(p=>p.id!==this.jefe&&(p.id===this.yo||t-(p.v||0)<7)), k=L.findIndex(p=>p.id===this.yo); if(k>=0&&t-this.tJefe>4.6+k*1.6) this.asume(); } if(!this.jefe&&t-this.t0>7&&this.X.noExiste) { this.X.noExiste(); } } this.X.pinta&&this.X.pinta(); }
+  latido(){ const t=ahora(); this.k++; if(this.anf){ for(const [id,p] of this.P) if(id!==this.yo&&t-p.v>9) this.sale(id); if(this.k%2===1) this.difunde(); if(this.k%3===1&&!deGrupo(this.sala)) this.c.di(BASE+'/salas',{s:this.sala,h:this.mio.nombre,c:this.P.size,m:this.cfg.n*2,e:this.estado,n:this.cfg.n,k:this.cfg.clubs}); }
+    else { if(this.k%2===1||!this.jefe) this.manda({t:'hola',j:this.mio},0); if(this.jefe&&t-this.tJefe>4.6){ const L=this.gente.filter(p=>p.id!==this.jefe&&(p.id===this.yo||t-(p.v||0)<7)), k=L.findIndex(p=>p.id===this.yo); if(k>=0&&t-this.tJefe>4.6+k*1.6) this.asume(); } if(!this.jefe&&t-this.t0>espera(this.sala,7)&&this.X.noExiste) { this.X.noExiste(); } } this.X.pinta&&this.X.pinta(); }
   /** la lista oficial de la sala: quién está, en qué equipo y con qué ajustes */
   difunde(){ if(this.anf) this.manda({t:'sala',ep:this.ep,cfg:this.cfg,e:this.estado,P:this.gente.map(p=>({...p,v:undefined})),toma:this.toma||[]},this.estado==='juego'?0:1); }
   cambia(o){ Object.assign(this.mio,ficha({...this.mio,...o}),{o:this.mio.o,v:ahora()}); if(this.anf){ this.P.set(this.yo,this.mio); this.difunde(); } else this.manda({t:'hola',j:this.mio}); this.X.pinta&&this.X.pinta(); }
