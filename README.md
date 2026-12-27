@@ -14,7 +14,7 @@ Estos los usa el juego y no vienen en esta carpeta (respeta mayúsculas y minús
 `mundo3d.html` + `m3d-games.js` + `robot.glb` + `yefree-nervious.png` (todo en la misma carpeta que `index.html`). Ver `README-nube.md`, sección «Mundo 3D».
 
 ## Mascotas robot
-`mascotas-dibujo.js` (dibujos, comida y muebles), `mascotas.js` (reglas y panel) y `mascotas.css`. Para añadir una mascota, copia un bloque `nueva(...)` en `mascotas-dibujo.js`: el refugio, la cabaña y el multijugador la toman de ahí.
+Son Yefito, Bit y Data. `mascotas-dibujo.js` (hojas de animación, comida y muebles), `mascotas.js` (reglas y panel) y `mascotas.css`. Las hojas son `yefito-sprite.png`, `bit-quieto.png`, `bit-camina.png`, `data-quieta.png` y `data-corre.png`: para cambiar una animación, reemplaza el archivo con la misma cuadrícula.
 
 ## Página para crear la cuenta
 `welcome/index.html` se abre en `/YEFREE/welcome/`. Crea cuentas o entra con una existente, y abre el juego ya dentro. Usa las mismas cuentas que la entrada del juego, que sigue igual. La dirección y la clave pública de Supabase están también ahí: si las cambias en `index.html`, cámbialas en los dos sitios.
