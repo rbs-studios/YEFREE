@@ -571,6 +571,7 @@ Es un juego nuevo del Mundo 3D (categoría **Fiesta**). Cuatro robots recorren u
 - En línea usa la misma red pública y sin contraseña que los demás juegos: alguien que sepa programar podría hacer trampa. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
 - En línea no hay pausa.
 
+---
 
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
