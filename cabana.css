@@ -1,6 +1,6 @@
 /* Cabaña del mundo 2D: cajón para decorar y tienda de muebles */
 #iglooCanvas { image-rendering: auto; }
-body.cab-editando #dock, body.cab-editando #joy { display: none !important; }
+body.cab-editando #dock, body.cab-editando #joy, body:has(#furniture-shop-modal:not(.hidden)) :is(#dock, #joy, #music-btn) { display: none !important; }
 #cab-cajon { background: #3b2415; border-top: 4px solid #1d120a; color: #fff3dc; flex-shrink: 0; font-family: 'Baloo 2', sans-serif; }
 #cab-pest, #cab-cats { display: flex; gap: .35rem; overflow-x: auto; padding: .5rem .6rem .3rem; }
 #cab-cats { flex-wrap: wrap; overflow: visible; padding: 0; }
