@@ -203,5 +203,5 @@ const CabanaMuebles = (function () {
     const aEmoji = id => Object.keys(VIEJOS).find(e => VIEJOS[e] === id) || '🎁';
 
     const CATS = [['sala', 'Sala'], ['dormitorio', 'Dormitorio'], ['cocina', 'Cocina'], ['bano', 'Baño'], ['juegos', 'Juegos y música'], ['plantas', 'Plantas'], ['alfombras', 'Alfombras'], ['pared', 'Para la pared'], ['techo', 'Techo'], ['cositas', 'Para las mesas'], ['premios', 'Premios']];
-    return { ANCHO, ALTO, PISO, M, PAREDES, SUELOS, FORMAS, CATS, puerta, paisaje, halo, deEmoji, aEmoji };
+    return { ANCHO, ALTO, PISO, M, PAREDES, SUELOS, FORMAS, CATS, pinceles: { R, E, P, L, V, tono, estrella, azar, LIN }, puerta, paisaje, halo, deEmoji, aEmoji };
 })();

@@ -284,8 +284,8 @@ const Cabana = (function () {
         } else h = capas(ed.tab, r);
         tira.innerHTML = h; tira.dataset.t = ed.tab; if (tab0 !== ed.tab) tira.scrollLeft = tira.scrollTop = 0; else tira.scrollLeft = x0;
     }
-    function capas(k, r) { const [cat, pre] = CAPAS[k]; return Object.values(cat).map(o => { const mio = !o.p || compro(pre + ':' + o.id), on = ed.prev && ed.prev.k === k ? ed.prev.id === o.id : r[k] === o.id; return ficha('capa', k + ':' + o.id, miniCapa(k, o.id), o.n, r[k] === o.id ? 'Puesta' : mio ? 'Tuya' : o.p + ' 🪙', on ? 'on' : ''); }).join(''); }
-    function eligeCapa(k, id) { const r = actual(), [cat, pre] = CAPAS[k]; if (!r || !tiene(cat, id)) return; ed.sel = -1; if (r[k] === id) ed.prev = null; else if (!cat[id].p || compro(pre + ':' + id)) { ed.prev = null; r[k] = id; sfx('coin'); guarda(); } else ed.prev = { k, id }; pinta(); }
+    function capas(k, r) { const [cat, pre] = CAPAS[k]; return Object.values(cat).map(o => { const mio = !o.p || compro(pre + ':' + o.id), on = ed.prev && ed.prev.k === k ? ed.prev.id === o.id : r[k] === o.id; return ficha('capa', k + ':' + o.id, miniCapa(k, o.id), o.n, r[k] === o.id ? 'Puesta' : mio ? 'Tuya' : o.como ? '🔒 ' + o.como : o.p + ' 🪙', on ? 'on' : ''); }).join(''); }
+    function eligeCapa(k, id) { const r = actual(), [cat, pre] = CAPAS[k]; if (!r || !tiene(cat, id)) return; ed.sel = -1; if (r[k] === id) ed.prev = null; else if (!cat[id].p || compro(pre + ':' + id)) { ed.prev = null; r[k] = id; sfx('coin'); guarda(); } else if (cat[id].como) cust.toast('🔒 ' + cat[id].n + ': ' + cat[id].como); else ed.prev = { k, id }; pinta(); }
 
     // ---- Tienda ----
     function abreTienda(cat) { if (CATS.some(k => k[0] === cat)) ed.cat = cat; $('furniture-shop-modal').classList.remove('hidden'); tienda(); }

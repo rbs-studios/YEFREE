@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="pase-datos.js?v=2026.12.27-a"></script>
 <style>
 :root{--bg:#121316;--panel:#232527;--panel2:#1a1c1e;--line:#393b3d;--hover:#2e3032;--tx:#f7f7f8;--tx2:#bdbebe;--tx3:#8a8c8e;--blue:#335fff;--green:#00b06f;--green2:#00cc82;--red:#d4312f;--r:8px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -52,6 +53,7 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 .sbar input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:15px;user-select:text}
 .right{margin-left:auto;display:flex;align-items:center;gap:4px}
 .coins{display:flex;align-items:center;gap:6px;padding:0 12px;height:34px;border-radius:var(--r);font-weight:700;color:var(--tx)}.coins svg{width:22px;height:22px}
+.pase3d{height:34px;padding:0 12px;border-radius:99px;font-weight:700;color:#5ff2c0;background:#1b2a66;white-space:nowrap}
 .me{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 4px;border-radius:99px;font-weight:600}.me:hover{background:var(--hover)}
 .me img{width:30px;height:30px;border-radius:50%;background:#3b4a63;object-fit:cover}
 .btn{height:34px;padding:0 14px;border-radius:var(--r);background:#393b3d;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.btn:hover{background:#4a4c4f}
@@ -198,6 +200,7 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
     <form class="sbar" id="sform" role="search"><svg viewBox="0 0 24 24"><path d="M15.500 14h-.790l-.280-.270A6.471 6.471 0 0 0 16 9.500 6.500 6.500 0 1 0 9.500 16c1.610 0 3.090-.590 4.230-1.570l.270.280v.790l5 4.990L20.490 19l-4.990-5zm-6 0C7.010 14 5 11.990 5 9.500S7.010 5 9.500 5 14 7.010 14 9.500 11.990 14 9.500 14z"/></svg><input id="q" placeholder="Buscar" autocomplete="off" aria-label="Buscar juegos"></form>
     <div class="right">
       <div class="coins" title="Tus monedas de YEFREE"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5b400"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a86f00" stroke-width="1.6"/><path d="M12 7.5v9M9.8 10c0-1 1-1.6 2.200-1.600S14.200 9 14.200 10s-1 1.300-2.200 1.700-2.200.7-2.200 1.800 1 1.600 2.200 1.600 2.200-.6 2.200-1.600" fill="none" stroke="#a86f00" stroke-width="1.3"/></svg><span id="coins">0</span></div>
+      <button class="pase3d hide" id="pase3d"></button>
       <button class="me" id="me-chip" data-n="avatar" aria-label="Tu avatar"><img id="head" alt=""><span id="who-name"></span></button>
       <button class="btn exit-l" id="back">Volver a YEFREE</button>
     </div>
@@ -281,7 +284,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.26-a';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.26-a';
+const M3D_VERSION = '2026.12.27-a';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -305,7 +308,17 @@ async function cloudPush(keep) {
 addEventListener('pagehide', () => { if (pushT) cloudPush(true); });
 const DAILY_CAP = 500, dayKey = () => 'm3d_daily_' + new Date().toISOString().slice(0, 10);
 const dailyLeft = () => Math.max(0, DAILY_CAP - LS.get(dayKey(), 0));
-function reward(n) { n = Math.max(0, Math.floor(n)); const g = Math.min(n, dailyLeft()); if (g > 0) { LS.set(dayKey(), LS.get(dayKey(), 0) + g); addCoins(g); } refreshStats(); return g; }
+function reward(n) { n = Math.max(0, Math.floor(n)); const g = Math.min(n, dailyLeft()); if (g > 0) { LS.set(dayKey(), LS.get(dayKey(), 0) + g); addCoins(g); if (mode.v === 'game') pasePartida += sumaPase(Math.min(60, g), myGame); } refreshStats(); return g; }
+let pasePartida = 0, inicioPartida = 0; // puntos del pase en esta partida y cuándo empezó
+// ───────── pase de temporada (pase-datos.js; los premios se cobran en el mundo 2D) ─────────
+function sumaPase(n, juego) {
+  const s = readSave(); if (!s) return 0; const p = PaseDatos.lee(s.pase), r = PaseDatos.suma(p, n, juego ? '3d:' + juego : ''); if (!r.gan) return 0;
+  s.pase = p; s.savedAt = Date.now(); try { localStorage.setItem(user.key, JSON.stringify(s)); } catch (e) { return 0; } queuePush(); refreshStats();
+  if (r.sube) setTimeout(() => toast('¡Nivel ' + r.sube + ' del pase! Cobra tu premio en el mundo 2D', 4200), 2700); return r.gan;
+}
+function pintaPase() { const s = readSave(), b = $('pase3d'); if (!b) return; b.classList.toggle('hide', !s); if (s) b.textContent = 'Pase ' + PaseDatos.nivel(PaseDatos.lee(s.pase).xp); }
+// Por jugar, aunque la partida no dé monedas: 5 puntos por minuto con el juego a la vista. El bono por juego distinto llega al segundo minuto.
+let minJuego = 0, minId = ''; setInterval(() => { if (document.hidden || paused || (mode.v !== 'game' && mode.v !== 'frame') || !myGame) return; if (minId !== myGame) { minId = myGame; minJuego = 0; } minJuego++; if (minJuego % 6 === 0) sumaPase(5, minJuego >= 12 ? myGame : ''); }, 10000);
 function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); }
 
 // ───────── sonido ─────────
@@ -540,7 +553,7 @@ function sideHtml() {
   return SIDE.map(([k, ic, l]) => k === '_' ? '<hr><h6>' + ic + '</h6>' : '<a class="it ' + (nav === k ? 'on' : '') + '" data-n="' + k + '" title="' + esc(l) + '">' + svg(ic) + '<span>' + l + '</span></a>').join('') + '<hr><a class="it" id="side-back" title="Volver a YEFREE">' + svg('back') + '<span>Volver a YEFREE</span></a>';
 }
 function tabbarHtml() { return [['home', 'home'], ['discover', 'compass'], ['fav', 'starO'], ['avatar', 'user']].map(([k, ic]) => '<a data-n="' + k + '" class="' + (nav === k ? 'on' : '') + '" aria-label="' + k + '">' + svg(ic) + '</a>').join(''); }
-function refreshStats() { const b = $('coins'); if (b) b.textContent = getCoins(); }
+function refreshStats() { const b = $('coins'); if (b) b.textContent = getCoins(); pintaPase(); }
 function renderHub() {
   const A = allGames().filter(g => !g.hidden), P = $('page'), q = query.trim().toLowerCase(); let h = '';
   $('side').innerHTML = sideHtml(); $('side').classList.toggle('slim', slim); $('tabbar').innerHTML = tabbarHtml();
@@ -683,7 +696,7 @@ function launch(id, opts) {
 function finishLaunch(g) {
   if (cur) exitGame(true); curGame = g; env.seed = curOpts.seed || 1; ended = false; paused = false; hudLast = '';
   $('game').classList.remove('hide'); $('hub').classList.remove('on'); $('hub').style.pointerEvents = 'none'; $('pause').classList.add('hide'); $('end').classList.add('hide');
-  mode.v = 'game'; if (!g.hidden) { pushRecent(g.id); const pl = LS.get('m3d_plays', {}); pl[g.id] = (pl[g.id] || 0) + 1; LS.set('m3d_plays', pl); } else { LS.set('m3d_chaos_joined', LS.get('m3d_chaos_joined', 0) + 1); }
+  mode.v = 'game'; pasePartida = 0; inicioPartida = Date.now(); if (!g.hidden) { pushRecent(g.id); const pl = LS.get('m3d_plays', {}); pl[g.id] = (pl[g.id] || 0) + 1; LS.set('m3d_plays', pl); } else { LS.set('m3d_chaos_joined', LS.get('m3d_chaos_joined', 0) + 1); }
   myGame = g.id; pubPres(); canvas.style.clipPath = ''; canvas.style.pointerEvents = 'auto';
   try { cur = g.create(env); } catch (e) { console.error(e); toast('No pude iniciar el juego: ' + e.message, 4000); exitGame(true); return; }
   djSetVisible(g.id === 'caos' && user.own);
@@ -699,8 +712,8 @@ function exitGame(silent) {
   $('hub').style.pointerEvents = ''; $('hub').classList.add('on'); mode.v = 'hub'; paused = false; ended = false; hudLast = ''; myGame = ''; pubPres(); refreshStats(); if (!silent) renderHub(); else presUI();
 }
 function showEnd(o) {
-  ended = true; $('e-t').textContent = o.title; $('e-x').textContent = o.text || ''; $('e-c').textContent = o.reward > 0 ? '+' + o.reward + ' 🪙' : '';
-  $('e-h').textContent = o.reward > 0 ? 'Monedas sumadas a tu cuenta (te quedan ' + dailyLeft() + ' hoy).' : (dailyLeft() <= 0 ? 'Hoy ya llegaste al límite diario de ' + DAILY_CAP + ' monedas 3D.' : 'Sin monedas esta vez.');
+  ended = true; if (o.reward > 0 || Date.now() - inicioPartida > 20000) pasePartida += sumaPase(20, myGame); const pp = pasePartida ? ' +' + pasePartida + ' puntos para tu pase.' : ''; pasePartida = 0; inicioPartida = Date.now(); $('e-t').textContent = o.title; $('e-x').textContent = o.text || ''; $('e-c').textContent = o.reward > 0 ? '+' + o.reward + ' 🪙' : '';
+  $('e-h').textContent = (o.reward > 0 ? 'Monedas sumadas a tu cuenta (te quedan ' + dailyLeft() + ' hoy).' : (dailyLeft() <= 0 ? 'Hoy ya llegaste al límite diario de ' + DAILY_CAP + ' monedas 3D.' : 'Sin monedas esta vez.')) + pp;
   $('e-again').classList.toggle('hide', !o.again); $('e-again').textContent = o.nextSeed ? 'Siguiente nivel (#' + o.nextSeed + ')' : 'Jugar otra vez'; $('e-cont').classList.toggle('hide', !o.cont); $('end').classList.remove('hide');
   $('e-again').onclick = () => { const id = curGame.id, opts = Object.assign({}, curOpts); if (o.nextSeed) { opts.seed = o.nextSeed; LS.set('m3d_seed', o.nextSeed); } launch(id, opts); };
   $('e-cont').onclick = () => { $('end').classList.add('hide'); ended = false; };
@@ -722,8 +735,9 @@ addEventListener('message', e => {
   if (d.t === 'm3d_ready') $('frame').classList.add('ready');
   else if (d.t === 'm3d_cuenta?' || d.t === 'm3d_buy') { const item = typeof d.item === 'string' ? d.item : '', ok = d.t === 'm3d_buy' ? compraMarco(item) : undefined; e.source.postMessage({ t: 'm3d_cuenta', coins: getCoins(), left: dailyLeft(), owned: comprados().filter(x => /^(kart|rueda):/.test(x)), item, ok }, location.origin); }
   else if (d.t === 'm3d_exit') exitGame();
-  else if (d.t === 'm3d_reward') { const g = reward(Math.min(60, Number(d.n) || 0)); toast(g > 0 ? '+' + g + ({ golazo: ' 🪙 por tu partido en Golazo', perihelio: ' 🪙 por tu misión en Perihelio', torre: ' 🪙 por tu torre en Torre de Robots', escondite: ' 🪙 por tu ronda en Escondite Caótico', impostor: ' 🪙 por tu partida en El Impostor', kart: ' 🪙 por tu carrera en YEFREE Kart' }[d.src] || ' 🪙 por tu ronda en Rivals') : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D', 2600); }
+  else if (d.t === 'm3d_reward') { const n = Math.max(0, Math.min(60, Number(d.n) || 0)), g = reward(n), pp = n > 0 ? sumaPase(20 + n, myGame) : 0; toast((g > 0 ? '+' + g + ({ golazo: ' 🪙 por tu partido en Golazo', perihelio: ' 🪙 por tu misión en Perihelio', torre: ' 🪙 por tu torre en Torre de Robots', escondite: ' 🪙 por tu ronda en Escondite Caótico', impostor: ' 🪙 por tu partida en El Impostor', kart: ' 🪙 por tu carrera en YEFREE Kart' }[d.src] || ' 🪙 por tu ronda en Rivals') : 'Hoy ya llegaste al límite diario de monedas del Mundo 3D') + (pp ? ' · +' + pp + ' para tu pase' : ''), 2600); }
 });
+$('pase3d').onclick = () => { const s = readSave(), p = PaseDatos.lee(s && s.pase), n = PaseDatos.nivel(p.xp); toast(PaseDatos.nombre(p.t) + ', nivel ' + n + (n < PaseDatos.NIVELES ? '. Faltan ' + (PaseDatos.hasta(n + 1) - p.xp) + ' puntos para el siguiente.' : ', completo.') + ' Los premios se cobran en el mundo 2D.', 4200); };
 $('p-res').onclick = () => setPause(false); $('p-rst').onclick = () => { setPause(false); launch(curGame.id, curOpts); };
 $('pausebtn').onclick = () => setPause(true);
 $('p-mute').onclick = () => { muted = !muted; LS.set('m3d_muted', muted); $('p-mute').textContent = 'Sonido: ' + (muted ? 'no' : 'sí'); };
