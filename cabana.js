@@ -12,7 +12,7 @@ const Cabana = (function () {
     const TIPOS = { sala: 'Sala', dormitorio: 'Dormitorio', cocina: 'Cocina', bano: 'Baño', juegos: 'Sala de juegos', estudio: 'Estudio', musica: 'Sala de música', jardin: 'Jardín de invierno', fiesta: 'Sala de fiestas', secreta: 'Habitación secreta' };
     const CAPAS = { w: [PAREDES, 'pared', 'troncos'], f: [SUELOS, 'suelo', 'tablas'], s: [FORMAS, 'forma', 'clasica'] };
     // Insignia → mueble de premio
-    const PREMIOS = { pescador: 'pez_trofeo', trineo: 'trineo_deco', pizzero: 'horno_pizza', guerrero: 'muneco', bailarin: 'cabina_dj', melomano: 'gramola', explorador: 'globo', explorador3d: 'telescopio', polifacetico: 'copa', decorador: 'arana', racha7: 'estatua', halloween: 'calabaza' };
+    const PREMIOS = { pescador: 'pez_trofeo', trineo: 'trineo_deco', pizzero: 'horno_pizza', guerrero: 'muneco', bailarin: 'cabina_dj', melomano: 'gramola', explorador: 'globo', explorador3d: 'telescopio', polifacetico: 'copa', decorador: 'arana', racha7: 'estatua', halloween: 'calabaza', leyenda: 'tablero_pistas' };
     const INICIO = [['alfombra_redonda', 480, 430, 0, 1], ['ventana', 480, 118, 0, 0], ['sillon', 480, 372, 0, 0], ['mesita', 610, 330, 0, 0], ['planta', 800, 318, 0, 0]];
 
     const tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };

@@ -51,10 +51,11 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.27-a">
-    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-a">
-    <link rel="stylesheet" href="pase.css?v=2026.12.27-a">
-    <link rel="stylesheet" href="pesca.css?v=2026.12.27-a">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="pase.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="pesca.css?v=2026.12.27-f">
+    <link rel="stylesheet" href="misiones.css?v=2026.12.27-f">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -635,11 +636,11 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.27-a"></script>
-    <script src="mascotas-dibujo.js?v=2026.12.27-a"></script>
-    <script src="mascotas.js?v=2026.12.27-a"></script>
-    <script src="pesca-peces.js?v=2026.12.27-a"></script>
-    <script src="cabana.js?v=2026.12.27-a"></script>
+    <script src="cabana-muebles.js?v=2026.12.27-f"></script>
+    <script src="mascotas-dibujo.js?v=2026.12.27-f"></script>
+    <script src="mascotas.js?v=2026.12.27-f"></script>
+    <script src="pesca-peces.js?v=2026.12.27-f"></script>
+    <script src="cabana.js?v=2026.12.27-f"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -1912,7 +1913,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.27-a'; // cámbiala también en version.json y en los ?v= de cabana* y fiestas.js
+        const GAME_VERSION = '2026.12.27-f'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2200,14 +2201,6 @@
             if(p.speech) {
                 renderSpeechBubble(context, p.x, p.y, p.speech);
             }
-        }
-
-        function drawHatAccessory(ctx, hatType, x, y) {
-            ctx.fillStyle = '#ff2244';
-            if(hatType === 'cap') { ctx.beginPath(); ctx.arc(x, y, 14, Math.PI, 0, false); ctx.fill(); ctx.fillRect(x, y - 2, 18, 4); }
-            else if(hatType === 'tophat') { ctx.fillStyle = '#111'; ctx.fillRect(x - 10, y - 16, 20, 16); ctx.fillRect(x - 14, y, 28, 4); }
-            else if(hatType === 'headphones') { ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 8, 16, Math.PI, 0, false); ctx.stroke(); }
-            else if(hatType === 'glasses') { ctx.fillStyle = '#000'; ctx.fillRect(x - 12, y + 14, 24, 6); }
         }
 
         function renderPreview() {
@@ -2610,28 +2603,17 @@
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ],
-            '2026.12.27-a': [
-                '🎉 NUEVO: Fiestas de temporada — cada mes el mundo cambia de decoración: Navidad, Carnaval, Primavera, Playa, Piratas, Halloween y más.',
-                '🎁 Cada fiesta esconde un regalo gratis en la Plaza Nevada. Es de esa edición: cuando termina el mes, no vuelve.',
-                '📖 Toca el botón de la fiesta, junto al Mapa, para ver cuántos días quedan y tu álbum de regalos.',
-                '🐾 NUEVO: mascotas robot. Adopta un perrito, una gata, un pingüino, un dragón y más: hay 9 nuevas, y Yefito sigue contigo.',
-                '🍕 Aliméntalas con tus monedas, lánzales la pelota y acarícialas tocándolas en el mapa. Cada una tiene su comida favorita.',
-                '⭐ Suben de nivel con cariño y aprenden trucos que ven todos: giro, voltereta, baile y fuegos artificiales.',
-                '😴 Cuando se cansan duermen en tu cabaña. Ponles una camita y recuperan energía el doble de rápido.',
-                '🎁 Una mascota bien cuidada te trae monedas cada día. Si tiene hambre se pone triste, pero nunca se va.'
+            '2026.12.27-f': [
+                '🎉 NUEVO: Fiestas de temporada. Cada mes cambia la decoración y hay un regalo gratis en la Plaza Nevada. ¡La Navidad termina el 31 de diciembre!',
+                '🐾 NUEVO: mascotas robot. Yefito sigue contigo y hay 9 más para adoptar. Aliméntalas, juega con ellas y enséñales trucos.',
+                '🌌 NUEVO: Pase Aurora. Subes de nivel jugando a lo que quieras, en 2D o en 3D, y es gratis: 30 niveles con premios hasta el 31 de marzo.',
+                '🎣 NUEVO: Laguna Helada, en el 🗺️ Mapa. Pesca 24 especies, llena tu álbum y pon un acuario en tu cabaña.',
+                '🕵️ NUEVO: misiones secretas. Busca la caja que dice «¡Psst!» en la Plaza Nevada: hay 6 casos y uno exprés cada día.',
+                '👑 Arreglado: la corona, el gorro de mago, las orejas, la aureola, el moño y el gorro de fiesta no se veían puestos. Ahora sí.'
             ],
             '2026.12.26-c': [
                 '🎁 Los regalos para todos ya no se cobran de nuevo con cada cuenta o invitado que entra. Nadie pierde monedas.',
                 '🏡 También es nuevo: tu iglú ahora es una CABAÑA con habitaciones, 67 muebles y visitas.'
-            ],
-            '2026.12.27-a': [
-                '🌌 NUEVO: Pase Aurora. Subes de nivel jugando a lo que quieras, en 2D o en 3D, y es gratis.',
-                '🎁 30 niveles con premios: 730 monedas, muebles, accesorios, una pared y un suelo para tu cabaña y una estela de luz.',
-                '⭕ Toca el círculo con tu nivel, junto a tus monedas, para ver el pase y cobrar. Termina el 31 de marzo.',
-                '🎣 NUEVO: Laguna Helada, un rincón tranquilo para pescar. Está en el 🗺️ Mapa y en 🎮 Juegos.',
-                '📖 24 especies para completar tu álbum: algunas solo salen de noche o en lo más hondo.',
-                '🐠 Atrapa 3 especies y ganas un acuario para tu cabaña. Tú eliges qué peces nadan dentro y tus visitas los ven.',
-                '🐉 Hay 3 peces legendarios y una insignia para quien complete el álbum.'
             ]
         };
         function whatsnewCheck() {
@@ -2659,12 +2641,15 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
-    <script src="fiestas-dibujos.js?v=2026.12.27-a"></script>
-    <script src="fiestas.js?v=2026.12.27-a"></script>
+    <script src="fiestas-dibujos.js?v=2026.12.27-f"></script>
+    <script src="fiestas.js?v=2026.12.27-f"></script>
     <!-- Pase de temporada: cambia el ?v= junto con GAME_VERSION -->
-    <script src="pase-datos.js?v=2026.12.27-a"></script>
-    <script src="pase-premios.js?v=2026.12.27-a"></script>
-    <script src="pase.js?v=2026.12.27-a"></script>
-    <script src="pesca.js?v=2026.12.27-a"></script>
+    <script src="pase-datos.js?v=2026.12.27-f"></script>
+    <script src="pase-premios.js?v=2026.12.27-f"></script>
+    <script src="pase.js?v=2026.12.27-f"></script>
+    <script src="pesca.js?v=2026.12.27-f"></script>
+    <!-- Misiones secretas: van al final porque se enganchan a las funciones de arriba -->
+    <script src="misiones-casos.js?v=2026.12.27-f"></script>
+    <script src="misiones.js?v=2026.12.27-f"></script>
 </body>
 </html>
