@@ -537,6 +537,41 @@ Botón 👥 en la isla y en el Mundo 3D. No hay que crear tablas ni cambiar nada
 
 Archivos: `amigos-red.js` (cifrado, solicitudes y grupos), `amigos.js` y `amigos.css` (pantalla), `amigos-isla.js` (unión con la isla) y `grupo-sala.js` (los juegos la usan para abrir la sala del grupo con `?sala=CÓDIGO&grupo=1`, más `&crea=1` para quien dirige). Un juego nuevo con salas se añade en `CON_SALA` de `amigos-red.js`.
 
+---
+
+## 🎲 YEFREE Party — tablero, dados y minijuegos (nuevo)
+
+Es un juego nuevo del Mundo 3D (categoría **Fiesta**). Cuatro robots recorren una isla con dados, juntan tuercas y compran coronas. Al final de cada ronda juegan un minijuego. Gana quien tenga más coronas; si hay empate, deciden las tuercas.
+
+**Archivos**
+- `party.html` y `party-mini.jpg`, en la misma carpeta que `mundo3d.html`.
+- La carpeta `party/`, con sus archivos dentro de `party/js/`.
+- También usa archivos que ya estaban: `arena-robot.js`, `robot-lite.glb` y la música `FancyDay.mp3`, `PixelatedMorning.mp3` y `PhsychoDumb.mp3`.
+- No hay que ejecutar SQL nuevo.
+
+**Cómo se entra**
+- Desde el Mundo 3D, con la tarjeta *YEFREE Party*. En línea se entra con código, con enlace o con *Partida rápida*.
+- Son 4 lugares y los bots ocupan los libres. Si alguien se va, un bot toma su lugar. Quien llega tarde toma el lugar de un bot. Si se va quien creó la sala, la fiesta sigue.
+
+**Reglas**
+- Se juegan 4, 6 o 10 rondas: unos 6, 9 o 14 minutos.
+- La corona cuesta 20 tuercas. Cuando alguien la compra, aparece en otro lugar.
+- Casillas: tuercas (+3), roja (−3), suerte, objeto, falla y portal. En las dos últimas rondas las de tuercas y las rojas valen el doble.
+- Objetos (caben dos): dado doble, elegir el número, imán, trampa y cohete.
+- Minijuegos: Barra Loca, Color Traidor, Hielo Sumo, Lluvia de Tuercas, Bomba Caliente, Pintura Fresca, Infonito Te Ve, ¿Cuántos Eran?, Baile Robot, e Infla y Revienta. Dan 10, 6, 3 y 1 tuercas según el puesto.
+- Al final hay dos coronas sorpresa.
+
+**Controles**: barra espaciadora o clic para tirar el dado. En los minijuegos, WASD o flechas y barra espaciadora. En el celular, palanca y botón en pantalla. También funciona con mando.
+
+**Monedas**: 60, 45, 32 o 22 por fiesta según tu puesto; en las de 4 rondas, el 65 %. Cuentan para el límite diario del Mundo 3D. Practicar un minijuego no da monedas.
+
+**Al cambiar algo del juego**: sube el número `PV` de `party.html` y el `?v=` de su tarjeta en `m3d-games.js`.
+
+**Limitaciones honestas**
+- En línea usa la misma red pública y sin contraseña que los demás juegos: alguien que sepa programar podría hacer trampa. Lo que llega de otras personas se revisa y nunca se ejecuta como código.
+- En línea no hay pausa.
+
+
 ## 🏆 Logros, Racha diaria, Ajustes y Pizzería (nuevo)
 
 Todo esto ya viene en `index.html`, no hay archivos nuevos ni tablas nuevas que crear (salvo subir `version.json`).

@@ -2061,7 +2061,7 @@
         }
         verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
         // ================= MUNDO 3D =================
-        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial'], ['kart', '🏎️ YEFREE Kart'], ['torre', '🗼 Torre de Robots'], ['escondite', '🫥 Escondite Caótico'], ['impostor', '🕵️ El Impostor de la Pizzería']];
+        const M3D_FILE = 'mundo3d.html', M3D_BUILTIN = [['obby', '🌈 Obby Arcoíris'], ['tycoon', '🏭 Fábrica de Robots Tycoon'], ['isla', '🏝️ Isla Cristal'], ['meteoros', '☄️ Lluvia de Meteoritos'], ['caos', '🎉 Fiesta del Admin (Modo Caos)'], ['rivals', '🔫 Rivals: Caos Total (shooter)'], ['golazo', '⚽ Golazo: Fútbol Ragdoll'], ['perihelio', '🚀 Perihelio: Simulador Espacial'], ['kart', '🏎️ YEFREE Kart'], ['torre', '🗼 Torre de Robots'], ['escondite', '🫥 Escondite Caótico'], ['impostor', '🕵️ El Impostor de la Pizzería'], ['party', '🎲 YEFREE Party']];
         const m3dName = id => { const b = M3D_BUILTIN.find(x => x[0] === id); if (b) return b[1]; const c = ((G.cfg || {}).games3d || []).find(x => 'c_' + String(x.id).replace(/[^\w-]/g, '') === id); return c ? (c.emoji || '🎮') + ' ' + c.name : ''; };
         function goMundo3D(id, ts, seed) {
             if (!currentUserKey) { alert('Entra a tu cuenta (o como invitado) primero.'); return; }
@@ -2606,6 +2606,7 @@
                 '🌌 NUEVO: Pase Aurora. Subes de nivel jugando a lo que quieras, en 2D o en 3D, y es gratis: 30 niveles con premios hasta el 31 de marzo.',
                 '🎣 NUEVO: Laguna Helada, en el 🗺️ Mapa. Pesca 24 especies, llena tu álbum y pon un acuario en tu cabaña.',
                 '🕵️ NUEVO: misiones secretas. Busca la caja que dice «¡Psst!» en la Plaza Nevada: hay 6 casos y uno exprés cada día.',
+                '🎲 NUEVO: YEFREE Party, en el Mundo 3D. Un tablero con dados y 10 minijuegos para 4 amigos. Los bots ocupan los lugares libres.',
                 '👥 NUEVO: amigos y grupos. Agrega amigos, mira a qué juegan y entren juntos a la misma sala.',
                 '👑 Arreglado: la corona, el gorro de mago, las orejas, la aureola, el moño y el gorro de fiesta no se veían puestos. Ahora sí.'
             ],
