@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script src="pase-datos.js?v=2026.12.27-g"></script>
+<script src="pase-datos.js?v=2026.12.31-a"></script>
 <style>
 :root{--bg:#121316;--panel:#232527;--panel2:#1a1c1e;--line:#393b3d;--hover:#2e3032;--tx:#f7f7f8;--tx2:#bdbebe;--tx3:#8a8c8e;--blue:#335fff;--green:#00b06f;--green2:#00cc82;--red:#d4312f;--r:8px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -276,9 +276,9 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 <div id="fail"><h2>No pude cargar el motor 3D</h2><p style="max-width:420px;color:var(--tx2)">Hace falta conexión a internet (Three.js se descarga de jsDelivr) y un navegador con WebGL.</p><button class="btn pri" onclick="location.href='index.html?back=1'">Volver a YEFREE</button></div>
 
 <!-- Amigos y grupos: cambia el ?v= junto con M3D_VERSION -->
-<link rel="stylesheet" href="amigos.css?v=2026.12.27-g">
-<script src="amigos-red.js?v=2026.12.27-g"></script>
-<script src="amigos.js?v=2026.12.27-g"></script>
+<link rel="stylesheet" href="amigos.css?v=2026.12.31-a">
+<script src="amigos-red.js?v=2026.12.31-a"></script>
+<script src="amigos.js?v=2026.12.31-a"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -286,10 +286,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.27-g';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.31-a';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.27-g';
+const M3D_VERSION = '2026.12.31-a';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -307,7 +307,10 @@ async function cloudPush(keep) {
   const ss = H.cs.sess, d = localStorage.getItem(H.key); if (!d) return;
   try {
     if (Date.now() > ss.exp) { const r = await fetch(CLOUD.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: ss.rt }) }); const j = await r.json(); if (r.ok && j.access_token) { ss.at = j.access_token; ss.rt = j.refresh_token; ss.exp = Date.now() + (j.expires_in || 3600) * 1000 - 60000; try { sessionStorage.setItem('yefree_handoff', JSON.stringify(H)); } catch (e) { } } }
-    await fetch(CLOUD.url + '/rest/v1/yefree_saves', { method: 'POST', keepalive: !!keep, headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + ss.at, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: ss.uid, data: JSON.parse(d), updated_at: new Date().toISOString() }) });
+    // Si otro equipo guardó después, no se le escribe encima: lo ganado queda en este navegador y se une al volver al mundo 2D
+    const mio = JSON.parse(d); if (mio.dev && !keep) { const r = await fetch(CLOUD.url + '/rest/v1/yefree_saves?select=dev:data-%3E%3Edev&user_id=eq.' + ss.uid, { headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + ss.at }, cache: 'no-store' }), j = await r.json(); if (!r.ok || j[0] && j[0].dev !== mio.dev) return; }
+    const cond = keep && mio.dev ? '?user_id=eq.' + ss.uid + '&data-%3E%3Edev=eq.' + mio.dev : '';
+    await fetch(CLOUD.url + '/rest/v1/yefree_saves' + cond, { method: cond ? 'PATCH' : 'POST', keepalive: !!keep, headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + ss.at, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: ss.uid, data: JSON.parse(d), updated_at: new Date().toISOString() }) });
   } catch (e) { }
 }
 addEventListener('pagehide', () => { if (pushT) cloudPush(true); });

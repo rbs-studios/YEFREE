@@ -3,6 +3,7 @@
 //
 // Guardado (campo "cab" de la cuenta):
 //   own  = cuántos tienes de cada mueble (colocados + en el baúl)   pd = monedas pagadas por cada mueble
+//   at = cuándo cambiaste la decoración   ant = { at, rooms }: la decoración que quedó fuera al unir dos guardados (se recupera en Habitaciones)
 //   rooms = [{ t: tipo, w: pared, f: suelo, s: forma, it: [[mueble, x, y, girado, color], …] }, …]   pub = se puede visitar
 // Paredes, suelos, formas y habitaciones extra son compras únicas: van en cust.owned ("pared:x", "suelo:x", "forma:x", "cuarto:n").
 // Los muebles regalados quedan anotados en cust.tx como listas, para que unir dos guardados no los duplique ni los pierda.
@@ -19,7 +20,7 @@ const Cabana = (function () {
     const $ = id => document.getElementById(id), norm = n => cust.norm(n), lim = (v, a, b) => Math.max(a, Math.min(b, v));
     const vacia = () => ({ t: 'sala', w: 'troncos', f: 'tablas', s: 'clasica', it: [] });
 
-    let S = { pub: true, own: {}, pd: {}, rooms: [vacia()] };
+    let S = { pub: true, own: {}, pd: {}, rooms: [vacia()], at: 0, ant: null }, foto = '';
     let cuarto = 0, armada = false;                  // habitación que se ve; armada = ya salió de la zona de la puerta
     const ed = { on: false, sel: -1, tab: 'baul', prev: null, cat: 'sala' };
     const visitas = {};                              // cabañas de otros: nombre → { rooms, pub, t }
@@ -48,7 +49,8 @@ const Cabana = (function () {
     const regalados = tx => { const r = {}; Object.keys(tx || {}).forEach(k => { if (Array.isArray(tx[k])) tx[k].forEach(id => { if (tiene(M, id)) suma(r, id, 1); }); }); return r; };
     // Lee un guardado, nuevo o antiguo (los muebles-emoji del iglú, en "furn", pasan a muebles dibujados)
     function lee(d) {
-        const c = d && d.cab && typeof d.cab === 'object' ? d.cab : {}, r = { pub: c.pub !== false, own: cuentas(c.own, 999), pd: cuentas(c.pd, 1e7), rooms: (Array.isArray(c.rooms) ? c.rooms : []).slice(0, MAX_CUARTOS).map(sala) };
+        const c = d && d.cab && typeof d.cab === 'object' ? d.cab : {}, r = { pub: c.pub !== false, own: cuentas(c.own, 999), pd: cuentas(c.pd, 1e7), rooms: (Array.isArray(c.rooms) ? c.rooms : []).slice(0, MAX_CUARTOS).map(sala), at: num(c.at, 0, 1e15, 0), ant: null };
+        if (c.ant && Array.isArray(c.ant.rooms) && c.ant.rooms.length) r.ant = { at: num(c.ant.at, 0, 1e15, 0), rooms: c.ant.rooms.slice(0, MAX_CUARTOS).map(sala) };
         if (!r.rooms.length) r.rooms.push(vacia());
         (Array.isArray(d && d.furn) ? d.furn : []).slice(0, 40).forEach(f => { if (!f || typeof f !== 'object') return; const id = CabanaMuebles.deEmoji(f.e); suma(r.own, id, 1); if (r.rooms[0].it.length < MAX_SALA) r.rooms[0].it.push(mueble([id, num(f.x, 0, 1, .5) * ANCHO, PISO + num(f.y, 0, 1, .5) * (ALTO - PISO), 0, 0])); });
         return r;
@@ -60,9 +62,14 @@ const Cabana = (function () {
         e.rooms.forEach(r => { r.it = r.it.filter(i => { if (!(tiene(n, i[0]) && n[i[0]] > 0)) return false; n[i[0]]--; return true; }); Object.keys(CAPAS).forEach(k => { const [cat, pre, base] = CAPAS[k]; if (cat[r[k]].p && !L.includes(pre + ':' + r[k])) r[k] = base; }); });
         return e;
     }
-    function reinicia() { S = { pub: true, own: {}, pd: {}, rooms: [vacia()] }; cuarto = 0; ed.on = false; ed.sel = -1; ed.prev = null; inicio(); }
-    function carga(d) { S = cuadra(lee(d), d.owned); cuarto = 0; ed.sel = -1; ed.prev = null; inicio(); premios(true); }
-    const datos = () => ({ v: 1, pub: S.pub, own: S.own, pd: S.pd, rooms: S.rooms });
+    const huella = () => JSON.stringify([S.pub, S.rooms]);
+    function reinicia() { S = { pub: true, own: {}, pd: {}, rooms: [vacia()], at: 0, ant: null }; cuarto = 0; ed.on = false; ed.sel = -1; ed.prev = null; inicio(); foto = huella(); }
+    // También se usa al traer cambios de otra pestaña o equipo: si la decoración es la misma, no te mueve de lo que estabas haciendo
+    function carga(d) { const era = foto; S = cuadra(lee(d), d.owned); inicio(); foto = huella(); if (foto !== era) { cuarto = Math.min(cuarto, S.rooms.length - 1); ed.sel = -1; ed.prev = null; } premios(true); }
+    const datos = () => { const h = huella(); if (h !== foto) { foto = h; S.at = Date.now(); } const r = { v: 1, pub: S.pub, own: S.own, pd: S.pd, rooms: S.rooms, at: S.at }; if (S.ant) r.ant = S.ant; return r; };
+    // Sin tocar: vacía o con los cinco muebles del principio
+    const intacta = R => R.length === 1 && Object.keys(CAPAS).every(k => R[0][k] === CAPAS[k][2]) && (!R[0].it.length || JSON.stringify(R[0].it) === JSON.stringify(INICIO));
+    function recupera() { if (!S.ant) return; const a = S.ant; S.ant = { at: S.at, rooms: S.rooms }; S.rooms = a.rooms; cuadra(S, cust.owned); cuarto = 0; ed.sel = -1; ed.prev = null; sfx('coin'); guarda(); titulo(); pinta(); cust.toast('Volvió tu otra decoración. Con el mismo botón puedes cambiar de nuevo.'); }
     function inicio() { if (regala('m:inicio', INICIO.map(i => i[0]))) INICIO.forEach(i => S.rooms[0].it.length < MAX_SALA && S.rooms[0].it.push(i.slice())); }
     // Une dos guardados. r es el resultado que va armando mergeSaves; devuelve las monedas que hay que sumar (o restar) a las de base.
     function une(r, base, other, forzado) {
@@ -72,9 +79,11 @@ const Cabana = (function () {
             const n = Math.max((A.own[id] || 0) - (ga[id] || 0), (B.own[id] || 0) - (gb[id] || 0), 0) + (gr[id] || 0); if (n) own[id] = n;
             const p = Math.max(A.pd[id] || 0, B.pd[id] || 0); if (p) pd[id] = p; dif -= p - (A.pd[id] || 0);
         });
-        // la decoración es la última que se guardó (al importar una copia, la de la copia)
-        const nuevo = base.cab && other.cab && !forzado ? (other.savedAt || 0) > (base.savedAt || 0) : !base.cab && !!other.cab, L = nuevo ? B : A;
-        r.cab = { v: 1, pub: L.pub, own, pd, rooms: L.rooms }; r.furn = []; return dif;
+        // Vale la decoración que se cambió más tarde, no el guardado más nuevo: una pestaña vieja también guarda. Al importar una copia, la de la copia.
+        // Los guardados de antes no tienen fecha: una cabaña sin tocar no le gana a una decorada y, si no, decide savedAt.
+        const ia = intacta(A.rooms), ib = intacta(B.rooms), nuevo = !base.cab || !other.cab ? !base.cab && !!other.cab : forzado ? false : A.at !== B.at ? B.at > A.at : ia !== ib ? ia : (other.savedAt || 0) > (base.savedAt || 0);
+        const L = nuevo ? B : A, V = nuevo ? A : B, q = x => JSON.stringify(x), ant = q(V.rooms) !== q(L.rooms) && !intacta(V.rooms) ? { at: V.at, rooms: V.rooms } : [L.ant, V.ant].find(x => x && q(x.rooms) !== q(L.rooms));
+        r.cab = { v: 1, pub: L.pub, own, pd, rooms: L.rooms, at: forzado ? Date.now() : L.at }; if (ant) r.cab.ant = ant; r.furn = []; return dif;
     }
     const enUso = id => S.rooms.reduce((s, r) => s + r.it.filter(i => i[0] === id).length, 0), libres = id => (S.own[id] || 0) - enUso(id), puestos = () => S.rooms.reduce((s, r) => s + r.it.length, 0);
     const compro = k => cust.owned.includes(k), nombreMueble = id => tiene(M, id) ? M[id].n : 'Mueble';
@@ -280,7 +289,7 @@ const Cabana = (function () {
         if (ed.tab === 'baul') { const L = Object.keys(M).filter(id => libres(id) > 0); h = ficha('tienda', '', miniMueble('regalo', 1), 'Tienda', 'Más muebles', 'oro') + L.map(id => ficha('coloca', id, miniMueble(id), M[id].n, 'Tienes ' + libres(id))).join('') + (L.length ? '' : '<p>Tu baúl está vacío. Compra muebles en la tienda o gánalos con insignias, misiones y tu racha.</p>'); }
         else if (ed.tab === 'cuartos') {
             const n = S.rooms.length, L = CUARTOS.map((q, j) => j + 2).filter(j => !compro('cuarto:' + j)), pr = CUARTOS[n - 1];
-            h = `<div class="cab-col"><small>Habitación</small><div class="cab-num">${S.rooms.map((x, j) => `<button data-cab="cuarto" data-v="${j}" class="${j === cuarto ? 'on' : ''}">${j + 1}</button>`).join('')}${L.length ? `<button data-cab="nuevo-cuarto" class="mas">+ Nueva · ${pr} 🪙</button>` : ''}</div><select id="cab-tipo" aria-label="Tipo de habitación">${Object.keys(TIPOS).map(t => `<option value="${t}" ${r.t === t ? 'selected' : ''}>${TIPOS[t]}</option>`).join('')}</select></div>` + capas('s', r);
+            h = `<div class="cab-col"><small>Habitación</small><div class="cab-num">${S.rooms.map((x, j) => `<button data-cab="cuarto" data-v="${j}" class="${j === cuarto ? 'on' : ''}">${j + 1}</button>`).join('')}${L.length ? `<button data-cab="nuevo-cuarto" class="mas">+ Nueva · ${pr} 🪙</button>` : ''}</div><select id="cab-tipo" aria-label="Tipo de habitación">${Object.keys(TIPOS).map(t => `<option value="${t}" ${r.t === t ? 'selected' : ''}>${TIPOS[t]}</option>`).join('')}</select>${S.ant ? '<button data-cab="recupera" class="cab-g">↩ Recuperar la otra decoración</button>' : ''}</div>` + capas('s', r);
         } else h = capas(ed.tab, r);
         tira.innerHTML = h; tira.dataset.t = ed.tab; if (tab0 !== ed.tab) tira.scrollLeft = tira.scrollTop = 0; else tira.scrollLeft = x0;
     }
@@ -297,7 +306,7 @@ const Cabana = (function () {
     const cierraTienda = () => $('furniture-shop-modal').classList.add('hidden');
 
     const ACC = {
-        visita: v => teleportToIgloo(v), tab: v => { ed.tab = v; ed.prev = null; pinta(); }, cat: v => { ed.cat = v; tienda(); $('cab-tienda').scrollTop = 0; }, tienda: abreTienda, compra: compraMueble, coloca,
+        visita: v => teleportToIgloo(v), tab: v => { ed.tab = v; ed.prev = null; pinta(); }, cat: v => { ed.cat = v; tienda(); $('cab-tienda').scrollTop = 0; }, tienda: abreTienda, compra: compraMueble, coloca, recupera,
         capa: v => eligeCapa(...v.split(':')), 'sin-previa': () => { ed.prev = null; pinta(); }, quita, cuarto: v => vaCuarto(Number(v)),
         'comprar-capa'() { const p = ed.prev; if (!p) return; const [cat, pre] = CAPAS[p.k]; if (!compraUnico(pre + ':' + p.id, cat[p.id].p)) return; ed.prev = null; actual()[p.k] = p.id; guarda(); pinta(); },
         'nuevo-cuarto'() { const n = S.rooms.length, j = CUARTOS.map((q, k) => k + 2).find(k => !compro('cuarto:' + k)); if (!j || !compraUnico('cuarto:' + j, CUARTOS[n - 1])) return; S.rooms.push(Object.assign(vacia(), { t: Object.keys(TIPOS)[n] })); guarda(); vaCuarto(n, 130); cust.toast('🚪 ¡Habitación nueva! Entra y sale por las puertas.'); },
