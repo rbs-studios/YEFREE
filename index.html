@@ -51,12 +51,12 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.27-g">
-    <link rel="stylesheet" href="mascotas.css?v=2026.12.27-g">
-    <link rel="stylesheet" href="pase.css?v=2026.12.27-g">
-    <link rel="stylesheet" href="pesca.css?v=2026.12.27-g">
-    <link rel="stylesheet" href="misiones.css?v=2026.12.27-g">
-    <link rel="stylesheet" href="amigos.css?v=2026.12.27-g">
+    <link rel="stylesheet" href="cabana.css?v=2026.12.31-a">
+    <link rel="stylesheet" href="mascotas.css?v=2026.12.31-a">
+    <link rel="stylesheet" href="pase.css?v=2026.12.31-a">
+    <link rel="stylesheet" href="pesca.css?v=2026.12.31-a">
+    <link rel="stylesheet" href="misiones.css?v=2026.12.31-a">
+    <link rel="stylesheet" href="amigos.css?v=2026.12.31-a">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -637,14 +637,14 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.27-g"></script>
-    <script src="mascotas-dibujo.js?v=2026.12.27-g"></script>
-    <script src="mascotas.js?v=2026.12.27-g"></script>
-    <script src="pesca-peces.js?v=2026.12.27-g"></script>
-    <script src="cabana.js?v=2026.12.27-g"></script>
+    <script src="cabana-muebles.js?v=2026.12.31-a"></script>
+    <script src="mascotas-dibujo.js?v=2026.12.31-a"></script>
+    <script src="mascotas.js?v=2026.12.31-a"></script>
+    <script src="pesca-peces.js?v=2026.12.31-a"></script>
+    <script src="cabana.js?v=2026.12.31-a"></script>
     <!-- Amigos y grupos: amigos-red.js (cifrado y estado), amigos.js (pantalla) y, al final de la página, amigos-isla.js -->
-    <script src="amigos-red.js?v=2026.12.27-g"></script>
-    <script src="amigos.js?v=2026.12.27-g"></script>
+    <script src="amigos-red.js?v=2026.12.31-a"></script>
+    <script src="amigos.js?v=2026.12.31-a"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -1796,19 +1796,63 @@
             if (s.ok) return { ok: false, err: 'Tu proyecto de Supabase pide confirmar el correo. Desactiva "Confirm email" (Authentication → Providers → Email).' };
             return { ok: false, err: (msg || 'No se pudo iniciar sesión en la nube.') + (cHint(s.status, JSON.stringify(s.j || {})) ? '\n' + cHint(s.status, JSON.stringify(s.j || {})) : '') };
         }
+        // Cada navegador tiene su marca (dev) y la deja en lo que guarda. Si la nube tiene la marca de otro, alguien guardó después: primero se une y luego se sube.
+        // Así una pestaña o un equipo con datos viejos no borra lo que hiciste en otro.
+        const DEV = (() => { const n = 'd' + Math.random().toString(36).slice(2, 12); try { const v = localStorage.getItem('yefree_dev'); if (/^d[a-z0-9]+$/.test(v || '')) return v; localStorage.setItem('yefree_dev', n); } catch (e) { } return n; })();
         async function cPull(ss) {
-            try { const r = await cReq('/rest/v1/' + CLOUD.table + '?select=data&user_id=eq.' + ss.uid, { headers: cHead(await cTok(ss)) }); return r.ok ? { ok: true, data: Array.isArray(r.j) && r.j[0] ? r.j[0].data : null } : { ok: false, err: cErr(r) }; }
+            try { const r = await cReq('/rest/v1/' + CLOUD.table + '?select=data,updated_at&user_id=eq.' + ss.uid, { headers: cHead(await cTok(ss)), cache: 'no-store' }), f = r.ok && Array.isArray(r.j) && r.j[0]; return r.ok ? { ok: true, data: f ? f.data : null, ver: f ? f.updated_at : '' } : { ok: false, err: cErr(r) }; }
             catch (e) { return { ok: false, err: 'Sin conexión con Supabase.' }; }
         }
+        // Huella de un guardado sin lo que cambia solo (la hora y el hambre de las mascotas): dice si aquí se hizo algo desde la última vez que se subió
+        const cSig = d => { const ord = v => Array.isArray(v) ? v.map(ord) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, ord(v[k])]) : v, l = (d.masc || {}).l || {}; return JSON.stringify(ord(Object.assign({}, d, { savedAt: 0, dev: 0, masc: [(d.masc || {}).con, Object.keys(l).map(id => [id, l[id].n, l[id].x])] }))); };
+        // Lo que hay en este navegador + lo de la nube. Si lo último de la nube salió de aquí, lo de aquí ya lo incluye.
+        function cJoin(local, remote) {
+            const m = !remote ? local : !local ? remote : remote.dev === DEV && (local.savedAt || 0) >= (remote.savedAt || 0) ? local
+                : remote.dev && CS.sig && cSig(local) === CS.sig ? remote : mergeSaves(local, remote); // sin cambios aquí desde la última vez: vale lo de la nube
+            return m && Object.assign({}, m, { dev: DEV });
+        }
+        // Pone en el juego lo que otra pestaña o equipo guardó, sin sacarte de donde estás
+        function reloadSave() { const h = currentIglooHost; loadUserData(); currentIglooHost = h; try { cust.render(); Cabana.titulo(); } catch (e) { } }
+        // Sube el guardado solo si la fila de la nube cumple el filtro. Devuelve si se escribió.
+        async function cWrite(ss, d, filter, keep) {
+            const body = { user_id: ss.uid, data: d, updated_at: new Date().toISOString() }, tok = keep ? ss.at : await cTok(ss), url = cBase() + '/rest/v1/' + CLOUD.table;
+            const r = await fetch(filter ? url + '?user_id=eq.' + ss.uid + '&' + filter + '&select=user_id' : url, { method: filter ? 'PATCH' : 'POST', keepalive: !!keep, headers: Object.assign(cHead(tok), { Prefer: filter ? 'return=representation' : 'resolution=ignore-duplicates,return=representation' }), body: JSON.stringify(body) });
+            let j = null; try { j = await r.json(); } catch (e) { } if (!r.ok) throw { api: cErr({ status: r.status, j }) };
+            const ok = Array.isArray(j) && j.length > 0; if (ok) CS.sig = cSig(d); return ok;
+        }
+        async function cSync(ss, key, keep) {
+            const read = () => JSON.parse(localStorage.getItem(key)), mine = Object.assign(read(), { dev: DEV });
+            if (await cWrite(ss, mine, 'data-%3E%3Edev=eq.' + DEV, keep)) return;
+            for (let i = 0; i < 4; i++) {
+                const p = await cPull(ss); if (!p.ok) throw { api: p.err }; const l = read(); let m = cJoin(l, p.data);
+                if (JSON.stringify(m) !== JSON.stringify(l)) { localStorage.setItem(key, JSON.stringify(m)); if (currentUserKey === key) { reloadSave(); saveUserData(); m = read(); } }
+                if (await cWrite(ss, m, p.data ? 'updated_at=eq.' + encodeURIComponent(p.ver) : '')) return;
+            }
+            throw { api: 'Otro equipo está guardando al mismo tiempo.' };
+        }
         async function cPush(keep) {
-            const ss = CS.sess, key = currentUserKey, d = key && localStorage.getItem(key); if (!ss || !d || !key.startsWith('yefree_account_')) return;
+            keep = keep === true; const ss = CS.sess, key = currentUserKey; if (!ss || !key || !key.startsWith('yefree_account_') || !localStorage.getItem(key)) return;
+            if (CS.fly && CS.fly.ss === ss && !keep) { CS.fly.again = true; return CS.fly.run; }
             CS.state = 'sync'; cUI();
-            try {
-                const tok = keep ? ss.at : await cTok(ss), r = await fetch(cBase() + '/rest/v1/' + CLOUD.table, { method: 'POST', keepalive: !!keep, headers: Object.assign(cHead(tok), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify({ user_id: ss.uid, data: JSON.parse(d), updated_at: new Date().toISOString() }) });
-                if (r.ok) { CS.state = 'ok'; CS.err = ''; } else { let j = null; try { j = await r.json(); } catch (e) { } CS.state = 'err'; CS.err = cErr({ status: r.status, j }); }
-            } catch (e) { CS.state = 'err'; CS.err = 'Sin conexión con Supabase.'; }
+            const f = { ss, again: false }; f.run = (async () => { do { f.again = false; await cSync(ss, key, keep); } while (f.again); })(); if (!keep) CS.fly = f;
+            try { await f.run; CS.state = 'ok'; CS.err = ''; } catch (e) { CS.state = 'err'; CS.err = e && e.api || 'Sin conexión con Supabase.'; } finally { if (CS.fly === f) CS.fly = null; }
+            if (CS.sess !== ss) { CS.state = CS.sess ? 'ok' : 'off'; cUI(); return; }
             if (CS.state === 'err') { if (!CS.warned) { CS.warned = true; cust.toast('⚠️ No se está guardando en la nube. Mira Perfil → 🔍 Probar la nube'); } clearTimeout(CS.timer); CS.timer = setTimeout(cPush, 15000); } cUI();
         }
+        // Otra pestaña de este navegador guardó la misma cuenta: se toma lo nuevo. Si era una versión anterior del juego (sin marca), se une, porque pudo borrar datos.
+        let tTab = 0; window.addEventListener('storage', e => {
+            if (!currentUserKey || e.key !== currentUserKey || !e.newValue) return; clearTimeout(tTab);
+            tTab = setTimeout(() => {
+                if (!currentUserKey || e.key !== currentUserKey) return; let d = null; try { d = JSON.parse(localStorage.getItem(currentUserKey)); } catch (x) { } if (!d) return;
+                if (!d.dev) { saveUserData(); const mine = JSON.parse(localStorage.getItem(currentUserKey)); localStorage.setItem(currentUserKey, JSON.stringify(Object.assign(mergeSaves(mine, d), { dev: DEV, savedAt: Date.now() }))); reloadSave(); if (CS.sess) cQueue(); } else reloadSave();
+            }, 200);
+        });
+        // Al volver a esta pestaña se mira si otro equipo guardó algo
+        async function cCheck() {
+            const ss = CS.sess, key = currentUserKey; if (!ss || !key || CS.fly) return;
+            try { const r = await cReq('/rest/v1/' + CLOUD.table + '?select=dev:data-%3E%3Edev&user_id=eq.' + ss.uid, { headers: cHead(await cTok(ss)), cache: 'no-store' }); if (r.ok && Array.isArray(r.j) && r.j[0] && r.j[0].dev !== DEV && CS.sess === ss && currentUserKey === key) cPush(); } catch (e) { }
+        }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cCheck(); });
         const cQueue = () => { clearTimeout(CS.timer); CS.timer = setTimeout(cPush, 4000); };
         function cUI() {
             const e = document.getElementById('cloud-status'); if (!e) return; e.style.whiteSpace = 'pre-line';
@@ -1849,7 +1893,7 @@
             r.am = Amigos.une(a.am, b.am, forceB);
             return r;
         }
-        const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
+        const _sud = saveUserData; saveUserData = function () { _sud.apply(this, arguments); try { if (!currentUserKey) return; const d = JSON.parse(localStorage.getItem(currentUserKey)); d.savedAt = Date.now(); d.dev = DEV; localStorage.setItem(currentUserKey, JSON.stringify(d)); } catch (e) { } if (CS.sess) cQueue(); };
         const _hl = handleLogin;
         handleLogin = async function () {
             if (!cloudOn()) return _hl.apply(this, arguments);
@@ -1863,9 +1907,9 @@
                 const key = cKey(raw); let local = null; try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { }
                 const pull = await cPull(CS.sess);
                 if (!pull.ok) { CS.state = 'err'; CS.err = pull.err; _hl.apply(self, args); alert('Iniciaste sesión, pero NO pude leer tus datos de la nube:\n' + pull.err + '\n\nTu progreso no se sincronizará hasta arreglarlo. En Perfil → 🔍 Probar la nube verás el detalle.'); cUI(); return; }
-                const m = mergeSaves(local, pull.data); if (m) localStorage.setItem(key, JSON.stringify(m));
+                CS.sig = ''; const m = cJoin(local, pull.data); if (m) localStorage.setItem(key, JSON.stringify(m));
                 _hl.apply(self, args); CS.state = 'ok';
-                if (!pull.data) { saveUserData(); cPush(); } else if (m && JSON.stringify(m) !== JSON.stringify(pull.data)) cPush(); cUI();
+                saveUserData(); cPush(); cUI();
             } finally { CS.busy = false; document.querySelectorAll('[onclick="handleLogin()"]').forEach(b => b.disabled = false); }
         };
         const _lo = handleLogout; handleLogout = function () { saveUserData(); clearTimeout(CS.timer); cPush(); _lo.apply(this, arguments); CS.sess = null; CS.state = 'off'; CS.email = ''; sesClear(); cUI(); };
@@ -1909,7 +1953,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.27-g'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
+        const GAME_VERSION = '2026.12.31-a'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2102,7 +2146,7 @@
             sesWrite(s); // si se renovó, la llave anterior ya no sirve
             const pull = await cPull(ss); if (!pull.ok) return /^\[401\]/.test(pull.err) ? 'login' : 'offline';
             let local = null; try { local = JSON.parse(localStorage.getItem(s.key) || 'null'); } catch (e) { }
-            const m = mergeSaves(local, pull.data); if (m && !currentUserKey) localStorage.setItem(s.key, JSON.stringify(m));
+            const m = cJoin(local, pull.data); if (m && !currentUserKey) localStorage.setItem(s.key, JSON.stringify(m));
             return 'ok';
         }
         async function sesResume() {
@@ -2599,6 +2643,11 @@
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ],
+            '2026.12.31-a': [
+                '🏠 Tu cabaña y tu progreso ya no se borran al jugar en dos pestañas o en dos equipos.',
+                '🐾 El nombre de tu mascota se guarda mientras lo escribes.',
+                '↩ Si tenías otra decoración en otro equipo, búscala en Decorar → Habitaciones.'
+            ],
             '2026.12.27-g': [
                 '🐶 Bit estrena sus propias animaciones: respira, mueve la cola y camina a tu lado.',
                 '🐱 Data también: se queda atenta cuando paras y corre para alcanzarte.',
@@ -2644,16 +2693,16 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
-    <script src="fiestas-dibujos.js?v=2026.12.27-g"></script>
-    <script src="fiestas.js?v=2026.12.27-g"></script>
+    <script src="fiestas-dibujos.js?v=2026.12.31-a"></script>
+    <script src="fiestas.js?v=2026.12.31-a"></script>
     <!-- Pase de temporada: cambia el ?v= junto con GAME_VERSION -->
-    <script src="pase-datos.js?v=2026.12.27-g"></script>
-    <script src="pase-premios.js?v=2026.12.27-g"></script>
-    <script src="pase.js?v=2026.12.27-g"></script>
-    <script src="pesca.js?v=2026.12.27-g"></script>
+    <script src="pase-datos.js?v=2026.12.31-a"></script>
+    <script src="pase-premios.js?v=2026.12.31-a"></script>
+    <script src="pase.js?v=2026.12.31-a"></script>
+    <script src="pesca.js?v=2026.12.31-a"></script>
     <!-- Misiones secretas: van al final porque se enganchan a las funciones de arriba -->
-    <script src="misiones-casos.js?v=2026.12.27-g"></script>
-    <script src="misiones.js?v=2026.12.27-g"></script>
-    <script src="amigos-isla.js?v=2026.12.27-g"></script>
+    <script src="misiones-casos.js?v=2026.12.31-a"></script>
+    <script src="misiones.js?v=2026.12.31-a"></script>
+    <script src="amigos-isla.js?v=2026.12.31-a"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // index.html y cabana.js llaman a estas funciones; los dibujos están en mascotas-dibujo.js.
 //
 // Guardado (campo "masc" de la cuenta):
-//   l = { id: { n: nombre, h: comida, m: ánimo, e: energía, x: cariño } }   con = la que te acompaña ('' = ninguna; las demás están en casa)
+//   l = { id: { t: cuándo le pusiste el nombre, n: nombre, h: comida, m: ánimo, e: energía, x: cariño } }   con = la que te acompaña ('' = ninguna; las demás están en casa)
 //   at = cuándo se calculó el estado   dia = último día en que una mascota te trajo monedas
 // Adoptar es una compra única: va en cust.owned como "pet:id", con su precio en cust.tx, igual que el resto de la tienda.
 // Las siete mascotas de la primera versión ya no existen (SE_FUERON): al cargar la cuenta se deshace su compra y se devuelven las monedas.
@@ -16,7 +16,7 @@ const Mascotas = (function () {
     const $ = id => document.getElementById(id), tiene = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), lim = (v, a, b) => Math.max(a, Math.min(b, v));
     const num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? lim(v, a, b) : d; };
     const limpiaN = (n, id) => String(typeof n === 'string' ? n : '').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 12) || X[id].n;
-    const nace = id => ({ n: X[id].n, h: 80, m: 80, e: 100, x: 0 });
+    const nace = id => ({ t: 0, n: X[id].n, h: 80, m: 80, e: 100, x: 0 });
     const vacio = () => ({ con: 'yefito', at: Date.now(), dia: '', l: { yefito: nace('yefito') } });
 
     let S = vacio(), sel = 'yefito', bola = null, truco = null, nTruco = 0, vel = 0, avisada = '', tCaricia = 0, tJuego = 0, regaloA = 0;
@@ -24,7 +24,7 @@ const Mascotas = (function () {
 
     // ===================== DATOS =====================
     const minimo = n => 25 * n * (n - 1) / 2, nivel = x => { let n = 1; while (n < NIVEL_MAX && x >= minimo(n + 1)) n++; return n; };
-    function una(id, d) { const a = nace(id); if (!d || typeof d !== 'object') return a; a.n = limpiaN(d.n, id); a.x = Math.floor(num(d.x, 0, 1e6, 0)); ['h', 'm', 'e'].forEach(k => a[k] = num(d[k], 0, 100, 80)); return a; }
+    function una(id, d) { const a = nace(id); if (!d || typeof d !== 'object') return a; a.n = limpiaN(d.n, id); a.t = num(d.t, 0, 1e15, 0); a.x = Math.floor(num(d.x, 0, 1e6, 0)); ['h', 'm', 'e'].forEach(k => a[k] = num(d[k], 0, 100, 80)); return a; }
     // Lee un guardado: solo valen las mascotas que están en owned (y Yefito, que es de todos)
     function lee(d, owned) {
         const c = d && d.masc && typeof d.masc === 'object' ? d.masc : {}, r = vacio(), L = Array.isArray(owned) ? owned : []; r.l = {};
@@ -44,12 +44,14 @@ const Mascotas = (function () {
         L.forEach(k => { const t = 'o:' + k; n += tiene(cust.tx, t) ? Math.max(0, -Number(cust.tx[t]) || 0) : SE_FUERON[k.slice(4)]; delete cust.tx[t]; }); cust.owned = cust.owned.filter(k => !L.includes(k)); coins += n;
         const key = currentUserKey; setTimeout(() => { if (currentUserKey !== key) return; updateDisplays(); saveUserData(); setTimeout(() => cust.toast(`🐾 Ahora las mascotas son Yefito, Bit y Data.${n ? ` Te devolvimos ${n} monedas por las que adoptaste.` : ''}`, 7000), 3500); }, 0);
     }
-    function carga(d) { reinicia(); despide(); S = lee(d, cust.owned); avanza(true); sel = S.con || 'yefito'; }
-    const datos = () => { avanza(); const r = { con: S.con, at: S.at, dia: S.dia, l: {} }; Object.keys(S.l).forEach(id => { const a = S.l[id]; r.l[id] = { n: a.n, x: a.x, h: Math.round(a.h * 10) / 10, m: Math.round(a.m * 10) / 10, e: Math.round(a.e * 10) / 10 }; }); return r; };
+    function carga(d) { const ve = abierto() && sel; reinicia(); despide(); S = lee(d, cust.owned); avanza(true); sel = ve || S.con || 'yefito'; panel(); }
+    const datos = () => { avanza(); const r = { con: S.con, at: S.at, dia: S.dia, l: {} }; Object.keys(S.l).forEach(id => { const a = S.l[id]; r.l[id] = { n: a.n, t: a.t, x: a.x, h: Math.round(a.h * 10) / 10, m: Math.round(a.m * 10) / 10, e: Math.round(a.e * 10) / 10 }; }); return r; };
+    // El nombre que vale es el último que se puso; en guardados sin fecha, uno puesto a mano le gana al de fábrica
+    const nombre = (id, a, b) => a.t !== b.t ? (a.t > b.t ? a : b) : a.n === X[id].n ? b : a;
     // Une dos guardados: el estado es el más reciente y el cariño, el mayor. Los precios ya los ajusta settleMerge con owned y tx.
     function une(r, base, other) {
         const A = lee(base, r.owned), B = lee(other, r.owned), ta = Number(base.masc && base.masc.at) || 0, tb = Number(other.masc && other.masc.at) || 0, N = tb > ta ? B : A, V = N === A ? B : A, cn = (N === A ? base : other).masc || {};
-        const l = {}; Object.keys(N.l).forEach(id => { l[id] = Object.assign({}, tiene(cn.l, id) ? N.l[id] : V.l[id], { x: Math.max(N.l[id].x, V.l[id].x) }); }); r.masc = { con: N.con, at: Math.max(ta, tb) || Date.now(), dia: A.dia > B.dia ? A.dia : B.dia, l };
+        const l = {}; Object.keys(N.l).forEach(id => { l[id] = Object.assign({}, tiene(cn.l, id) ? N.l[id] : V.l[id], { x: Math.max(N.l[id].x, V.l[id].x) }); const q = nombre(id, N.l[id], V.l[id]); l[id].n = q.n; l[id].t = q.t; }); r.masc = { con: N.con, at: Math.max(ta, tb) || Date.now(), dia: A.dia > B.dia ? A.dia : B.dia, l };
     }
     const guarda = () => { saveUserData(); Cabana.avisaRed(); panel(); }, mia = () => S.l[S.con] || null, triste = a => a.h < 25 || a.m < 20;
 
@@ -82,7 +84,7 @@ const Mascotas = (function () {
     function adopta() {
         const id = sel, m = X[id]; if (!m || S.l[id]) return; const e = $('masc-nombre'), n = filterText(limpiaN(e && e.value, id));
         if (coins < m.p) { cust.toast('🪙 Te faltan ' + (m.p - coins) + ' monedas'); return; }
-        coins -= m.p; cust.owned.push('pet:' + id); cust.tx['o:pet:' + id] = -m.p; S.l[id] = Object.assign(nace(id), { n }); if (e) e.value = n; updateDisplays(); confettiTrigger(); sfx('badge');
+        coins -= m.p; cust.owned.push('pet:' + id); cust.tx['o:pet:' + id] = -m.p; S.l[id] = Object.assign(nace(id), { n, t: Date.now() }); if (e) e.value = e.dataset.n = n; updateDisplays(); confettiTrigger(); sfx('badge');
         const cama = Cabana.regala('m:masc', ['masc_cama']); acompana(id); cust.toast(`🎉 ¡Adoptaste a ${n}!` + (cama ? ' Te regalamos una camita: está en el baúl de tu cabaña.' : ''), 5500);
     }
     const hoy = () => ymd(new Date()), hayRegalo = () => { const a = mia(); return !!a && currentUserKey && S.dia !== hoy() && Date.now() > regaloA && a.h >= 50 && a.m >= 50; };
@@ -168,7 +170,8 @@ const Mascotas = (function () {
     function abre(id) { crea(); elige(id && tiene(X, id) ? id : S.con || sel); $('masc-modal').classList.remove('hidden'); $('emote-pop').classList.add('hidden'); $('badge-toast').style.opacity = 0; panel(); cancelAnimationFrame(tl); anima(); const b = document.querySelector('#masc-tira .on'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     function cierra() { if (!abierto()) return; renombra(); $('masc-modal').classList.add('hidden'); cancelAnimationFrame(tl); }
     function elige(id) { renombra(); sel = id; escena.length = 0; }
-    function renombra() { const e = $('masc-nombre'), a = S.l[sel]; if (!e || !a || e.dataset.id !== sel) return; const n = filterText(limpiaN(e.value, sel)); if (n !== a.n) { a.n = n; saveUserData(); Cabana.avisaRed(); } }
+    // Se guarda mientras escribes. data-n es lo último que se guardó o se cargó: si no lo tocaste, no se vuelve a escribir (el nombre pudo cambiar en otra pestaña)
+    function renombra() { const e = $('masc-nombre'), a = S.l[sel]; if (!e || !a || e.dataset.id !== sel || e.value === e.dataset.n) return; e.dataset.n = e.value; const n = filterText(limpiaN(e.value, sel)); if (n !== a.n) { a.n = n; a.t = Date.now(); saveUserData(); Cabana.avisaRed(); } }
     function anima() {
         tl = requestAnimationFrame(anima); const c = $('masc-lienzo').getContext('2d'), a = S.l[sel], t = SETT.lowfx ? 60 : animFrameCounter, d = !!a && sel !== S.con, n = d || noche();
         c.setTransform(2, 0, 0, 2, 0, 0); const g = c.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, n ? '#101c4c' : '#4fb4f5'); g.addColorStop(1, n ? '#3b5aa8' : '#d3f0ff'); c.fillStyle = g; c.fillRect(0, 0, 320, 220);
@@ -176,14 +179,15 @@ const Mascotas = (function () {
         c.fillStyle = n ? '#5f7fc4' : '#a9d8f2'; c.beginPath(); c.moveTo(0, 165); [[50, 105], [95, 150], [150, 88], [215, 150], [262, 112], [320, 160], [320, 220], [0, 220]].forEach(p => c.lineTo(...p)); c.fill(); c.fillStyle = n ? '#c4d5f5' : '#f6fbff'; c.beginPath(); c.ellipse(160, 210, 230, 56, 0, 0, 7); c.fill();
         pinta(c, sel, 156, 192, estilo({ t, d, aura: a && !d ? activePet.aura : 'none', gorro: a && !d ? activePet.hat : 'none', truco: pasoTruco(a && !d ? truco : null), esc: 2.1 })); if (a) dibujaEfectos(c, escena, 156, 85, 2);
     }
-    let huella = '';
+    let huella = '', pintando = false;
     // suave = refresco periódico: no toca nada si no hay cambios visibles ni mientras escribes el nombre
     function panel(suave) {
-        if (!abierto()) return; if (!S.l[sel] && !tiene(X, sel)) sel = 'yefito'; const a = S.l[sel], m = X[sel], h = JSON.stringify([sel, S.con, coins, cargadas(), Object.keys(S.l), a && [a.x, Math.round(a.h), Math.round(a.m), Math.round(a.e)]]); if (suave && (h === huella || document.activeElement === $('masc-nombre'))) return; huella = h;
+        if (!abierto() || pintando) return; if (!S.l[sel] && !tiene(X, sel)) sel = 'yefito'; const a = S.l[sel], m = X[sel], h = JSON.stringify([sel, S.con, coins, cargadas(), Object.keys(S.l), a && [a.x, Math.round(a.h), Math.round(a.m), Math.round(a.e)]]); if (suave && (h === huella || document.activeElement === $('masc-nombre'))) return; huella = h;
         $('masc-saldo').textContent = coins + ' 🪙'; const tira = $('masc-tira'), sx = tira.scrollLeft, orden = Object.keys(X).filter(id => S.l[id]).concat(Object.keys(X).filter(id => !S.l[id]));
         tira.innerHTML = orden.map(id => { const s = S.l[id], q = X[id]; return `<button data-masc="ver" data-v="${id}" class="${id === sel ? 'on' : ''} ${s ? 'mia' : ''}"><img src="${miniMasc(id)}" alt=""><b>${esc(s ? s.n : q.n)}</b><small>${s ? (id === S.con ? 'Contigo' : 'En casa') : q.p + ' 🪙'}</small></button>`; }).join(''); tira.scrollLeft = sx;
-        const nv = a ? nivel(a.x) : 1, viejo = $('masc-nombre'), escrito = viejo && viejo.dataset.id === sel ? viejo.value : a ? a.n : m.n, foco = viejo && document.activeElement === viejo;
-        $('masc-ficha').innerHTML = `<label class="masc-nom"><span>Nombre</span><input id="masc-nombre" data-id="${sel}" maxlength="12" autocomplete="off" value="${esc(escrito)}"></label>`; if (foco) $('masc-nombre').focus();
+        const nv = a ? nivel(a.x) : 1, viejo = $('masc-nombre'), guardado = a ? a.n : m.n, escrito = viejo && viejo.dataset.id === sel && (viejo.value !== viejo.dataset.n || document.activeElement === viejo) ? viejo.value : guardado, foco = viejo && document.activeElement === viejo;
+        pintando = true; // quitar el campo con el cursor dentro avisa de un cambio y volvería a entrar aquí
+        try { $('masc-ficha').innerHTML = `<label class="masc-nom"><span>Nombre</span><input id="masc-nombre" data-id="${sel}" data-n="${esc(escrito)}" maxlength="12" autocomplete="off" value="${esc(escrito)}"></label>`; } finally { pintando = false; } if (foco) $('masc-nombre').focus();
         const der = $('masc-der'), sy = der.scrollTop;
         if (!a) {
             const puede = coins >= m.p;
@@ -200,7 +204,8 @@ const Mascotas = (function () {
         cabana() { cierra(); teleportToMyIgloo(); }, muebles() { cierra(); Cabana.abreTienda('mascotas'); }
     };
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-masc]'); if (b && !b.disabled && tiene(ACC, b.dataset.masc)) ACC[b.dataset.masc](b.dataset.v); });
-    document.addEventListener('change', e => { if (e.target.id === 'masc-nombre' && S.l[sel]) { renombra(); panel(); } });
+    document.addEventListener('input', e => { if (e.target.id === 'masc-nombre') renombra(); });
+    document.addEventListener('change', e => { if (e.target.id === 'masc-nombre' && S.l[sel] && !pintando) { renombra(); panel(); } });
     document.addEventListener('keydown', e => { if (!abierto()) return; if (e.key === 'Escape') cierra(); else if (e.key === 'Enter' && e.target.id === 'masc-nombre') e.target.blur(); });
 
     return { reinicia, carga, datos, une, sigue, propia, previa, remota, toca, tocaEnCasa, dibujaEnCasa, enCasa, limpia, red, abre, nombre: () => (mia() || S.l.yefito).n, cuantas: () => Object.keys(S.l).length - 1, mejorNivel: () => Math.max(...Object.values(S.l).map(a => nivel(a.x))) };
