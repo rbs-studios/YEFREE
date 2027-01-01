@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script src="pase-datos.js?v=2026.12.31-a"></script>
+<script src="pase-datos.js?v=2027.01.01-a"></script>
 <style>
 :root{--bg:#121316;--panel:#232527;--panel2:#1a1c1e;--line:#393b3d;--hover:#2e3032;--tx:#f7f7f8;--tx2:#bdbebe;--tx3:#8a8c8e;--blue:#335fff;--green:#00b06f;--green2:#00cc82;--red:#d4312f;--r:8px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -276,9 +276,9 @@ body.intro{background:radial-gradient(1200px 700px at 70% -10%,#1d2a55 0,#0b1020
 <div id="fail"><h2>No pude cargar el motor 3D</h2><p style="max-width:420px;color:var(--tx2)">Hace falta conexión a internet (Three.js se descarga de jsDelivr) y un navegador con WebGL.</p><button class="btn pri" onclick="location.href='index.html?back=1'">Volver a YEFREE</button></div>
 
 <!-- Amigos y grupos: cambia el ?v= junto con M3D_VERSION -->
-<link rel="stylesheet" href="amigos.css?v=2026.12.31-a">
-<script src="amigos-red.js?v=2026.12.31-a"></script>
-<script src="amigos.js?v=2026.12.31-a"></script>
+<link rel="stylesheet" href="amigos.css?v=2027.01.01-a">
+<script src="amigos-red.js?v=2027.01.01-a"></script>
+<script src="amigos.js?v=2027.01.01-a"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -286,10 +286,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2026.12.31-a';
+import { GAMES, CATS, toon, grad, clamp, rng, SIMON_STEPS } from './m3d-games.js?v=2027.01.01-a';
 window.__m3d_ok = 1;
 
-const M3D_VERSION = '2026.12.31-a';
+const M3D_VERSION = '2027.01.01-a';
 const CLOUD = { url: 'https://pcllhvfmqyeiuonubbqh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjbGxodmZtcXllaXVvbnViYnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzA1MjksImV4cCI6MjExMTU0NjUyOX0.uwkxKLizfdChaP-rUH6ET7v6HAQ8cluUwlOteovyuFA' };
 const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

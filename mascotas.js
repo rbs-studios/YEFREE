@@ -97,7 +97,7 @@ const Mascotas = (function () {
     }, 5000);
 
     // ===================== SEGUIRTE POR EL MAPA =====================
-    const zona = () => currentTab === 'casa' ? [40, CabanaMuebles.PISO + 14, CabanaMuebles.ANCHO - 40, CabanaMuebles.ALTO - 8] : [35, canvas.height * .3 + 26, canvas.width - 35, canvas.height - 8];
+    const zona = () => currentTab === 'casa' ? [40, CabanaMuebles.PISO + 14, CabanaMuebles.ANCHO - 40, CabanaMuebles.ALTO - 8] : [35, MUNDO.H * .3 + 26, MUNDO.W - 35, MUNDO.H - 8];
     function sigue() {
         const p = activePet; let gx = player.x + (player.facingLeft ? 42 : -42), gy = player.y + 26, k = .1, max = 9;
         if (bola) {
@@ -115,7 +115,7 @@ const Mascotas = (function () {
     function globo(c, x, y, fn) { c.save(); y += Math.sin(animFrameCounter * .08) * 2; c.fillStyle = '#fff'; c.strokeStyle = LIN; c.lineWidth = 2; [[x - 6, y + 17, 2.2], [x - 3, y + 12.5, 3]].forEach(([a, b, r]) => { c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); c.stroke(); }); c.beginPath(); c.arc(x + 2, y, 12, 0, 7); c.fill(); c.stroke(); c.translate(x + 2, y); c.scale(.52, .52); fn(c); c.restore(); }
     const paquete = c => { c.lineWidth = 3; c.strokeStyle = LIN; c.fillStyle = '#ff5fa8'; c.beginPath(); c.roundRect(-13, -7, 26, 20, 3); c.fill(); c.stroke(); c.fillStyle = '#ffe14a'; c.fillRect(-3, -6, 6, 18); c.beginPath(); c.ellipse(-6, -11, 6, 4, .5, 0, 7); c.ellipse(6, -11, 6, 4, -.5, 0, 7); c.fill(); c.stroke(); };
     const alto = id => 46 + X[id].sube * .8;
-    function dibujaEfectos(c, L, x, y, s) { for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (++e.n > 70) { L.splice(i, 1); continue; } const p = e.n / 70; c.save(); c.globalAlpha = 1 - p * p; c.translate(x + e.x * s, y - p * 34 * s); if (e.t === 'amor') { corazon(c, 0, 0, s * .9, '#ff4f7e'); } else { c.scale(.6 * s, .6 * s); if (e.t === 'moneda') { c.fillStyle = '#ffd23f'; c.strokeStyle = LIN; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#b97a00'; c.fillRect(-2, -6, 4, 12); } else COMIDA[e.t].d(c); } c.restore(); } }
+    function dibujaEfectos(c, L, x, y, s) { for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if ((e.n += PASOS) > 70) { L.splice(i, 1); continue; } const p = e.n / 70; c.save(); c.globalAlpha = 1 - p * p; c.translate(x + e.x * s, y - p * 34 * s); if (e.t === 'amor') { corazon(c, 0, 0, s * .9, '#ff4f7e'); } else { c.scale(.6 * s, .6 * s); if (e.t === 'moneda') { c.fillStyle = '#ffd23f'; c.strokeStyle = LIN; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#b97a00'; c.fillRect(-2, -6, 4, 12); } else COMIDA[e.t].d(c); } c.restore(); } }
     // La mascota que te acompaña
     function propia(c, x, y) {
         const a = mia(); if (!a) return; const id = S.con; truco = truco && Date.now() - truco.t0 < truco.ms ? truco : null;

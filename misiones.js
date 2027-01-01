@@ -107,12 +107,12 @@ const Misiones = (() => {
     function empiezaCaza(p) { if (caza && caza.p === p) return; caza = { p, g: GENTE[p.quien], i: 0, x: 0, y: 0, listo: false, dash: 0, espera: 90, humo: [], dx: 1, dy: 0 }; pintaAviso(); }
     function humo(x, y) { for (let i = 0; i < 12; i++) caza.humo.push({ x, y, a: i * .52, t: 0 }); }
     function mueveCaza(c, w, h, t) {
-        const z = caza; z.humo = z.humo.filter(f => ++f.t < 26); z.humo.forEach(f => { c.globalAlpha = 1 - f.t / 26; dot(c, f.x + Math.cos(f.a) * f.t * 2, f.y + Math.sin(f.a) * f.t * 1.4, 5 + f.t * .5, '#d7dbe8', '#7c84a0', 1.5); c.globalAlpha = 1; });
+        const z = caza; z.humo = z.humo.filter(f => (f.t += PASOS) < 26); z.humo.forEach(f => { c.globalAlpha = 1 - f.t / 26; dot(c, f.x + Math.cos(f.a) * f.t * 2, f.y + Math.sin(f.a) * f.t * 1.4, 5 + f.t * .5, '#d7dbe8', '#7c84a0', 1.5); c.globalAlpha = 1; });
         if (z.p.ruta[z.i] !== currentRoom) { z.listo = false; return; }
-        const x0 = 40, x1 = w - 40, y0 = Math.max(h * .36, 90), y1 = h - (w < 1024 ? 90 : 40);
+        const x0 = 40, x1 = w - 40, y0 = Math.max(h * .36, 90), y1 = h - 40;
         if (!z.listo) { z.listo = true; z.x = player.x < w / 2 ? w * .8 : w * .2; z.y = h * .6; z.espera = 40; humo(z.x, z.y); }
-        const dx = z.x - player.x, dy = z.y - player.y, d = Math.hypot(dx, dy) || 1; let corre = false;
-        if (z.espera > 0) z.espera--;
+        let dx, dy, d, corre = false; const mide = () => { dx = z.x - player.x; dy = z.y - player.y; d = Math.hypot(dx, dy) || 1; }; mide();
+        for (let paso = 0; paso < PASOS; paso++) if (z.espera > 0) z.espera--;
         else if (!abierto) {
             if (d < 230) {
                 // huye del jugador, resbala por los bordes y a veces da un acelerón
@@ -121,7 +121,7 @@ const Misiones = (() => {
                 const m = Math.hypot(ux, uy) || 1; z.dx += (ux / m - z.dx) * .25; z.dy += (uy / m - z.dy) * .25; if (d < 95 && z.dash <= -110) z.dash = 14; z.dash--;
                 const v = z.p.v * (z.dash > 0 ? 1.7 : 1); z.x += z.dx * v; z.y += z.dy * v; corre = true;
             }
-            z.x = Math.max(x0, Math.min(x1, z.x)); z.y = Math.max(y0, Math.min(y1, z.y));
+            z.x = Math.max(x0, Math.min(x1, z.x)); z.y = Math.max(y0, Math.min(y1, z.y)); mide();
         }
         c.save(); ell(c, z.x, z.y + 34, 20, 6, 'rgba(0,0,0,.3)', 'rgba(0,0,0,0)', 1); if (z.p.quien === 'sombra') { c.shadowColor = '#b18cff'; c.shadowBlur = glow(14); } robot(c, z.g, z.x, z.y, 78, corre ? z.dx < 0 : z.x > player.x, corre); c.restore();
         if (z.p.quien === 'sombra') [-1, 1].forEach(k => dot(c, z.x + (corre ? z.dx < 0 : z.x > player.x ? 1 : 0) * -14 + 7 + k * 4, z.y - 12, 2.6, '#fff', '#b18cff', 1));

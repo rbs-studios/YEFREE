@@ -51,12 +51,12 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="cabana.css?v=2026.12.31-a">
-    <link rel="stylesheet" href="mascotas.css?v=2026.12.31-a">
-    <link rel="stylesheet" href="pase.css?v=2026.12.31-a">
-    <link rel="stylesheet" href="pesca.css?v=2026.12.31-a">
-    <link rel="stylesheet" href="misiones.css?v=2026.12.31-a">
-    <link rel="stylesheet" href="amigos.css?v=2026.12.31-a">
+    <link rel="stylesheet" href="cabana.css?v=2027.01.01-a">
+    <link rel="stylesheet" href="mascotas.css?v=2027.01.01-a">
+    <link rel="stylesheet" href="pase.css?v=2027.01.01-a">
+    <link rel="stylesheet" href="pesca.css?v=2027.01.01-a">
+    <link rel="stylesheet" href="misiones.css?v=2027.01.01-a">
+    <link rel="stylesheet" href="amigos.css?v=2027.01.01-a">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #002244; color: #f8fafc; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .font-display { font-family: 'Baloo 2', cursive; }
@@ -86,6 +86,7 @@
             box-shadow: inset 0 3px 0 rgba(255,255,255,0.3), 0 6px 12px rgba(0,0,0,0.5);
         }
         canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+        #gameCanvas { image-rendering: auto; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: #0055a5; border-radius: 9999px; border: 2px solid #002244; }
 
@@ -310,6 +311,7 @@
         <div id="view-mundo" class="absolute inset-0 flex flex-col md:flex-row">
             <div class="flex-1 relative overflow-hidden bg-[#aee5ff]">
                 <canvas id="gameCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+                <button id="btn-vista" onclick="Vista.cambia()" style="display:none" class="absolute right-3 bottom-16 z-20 w-11 h-11 rounded-full cp-button text-xl items-center justify-center">🔭</button>
 
                 <div class="absolute top-2 left-2 right-2 flex justify-between items-center pointer-events-none">
                     <div class="flex gap-1.5 pointer-events-auto">
@@ -637,14 +639,14 @@
 
     <!-- SCRIPT COMPLETO CON SALAS REDISEÑADAS Y MULTIJUGADOR -->
     <!-- Cabaña: cambia el ?v= junto con GAME_VERSION para que nadie se quede con una copia vieja -->
-    <script src="cabana-muebles.js?v=2026.12.31-a"></script>
-    <script src="mascotas-dibujo.js?v=2026.12.31-a"></script>
-    <script src="mascotas.js?v=2026.12.31-a"></script>
-    <script src="pesca-peces.js?v=2026.12.31-a"></script>
-    <script src="cabana.js?v=2026.12.31-a"></script>
+    <script src="cabana-muebles.js?v=2027.01.01-a"></script>
+    <script src="mascotas-dibujo.js?v=2027.01.01-a"></script>
+    <script src="mascotas.js?v=2027.01.01-a"></script>
+    <script src="pesca-peces.js?v=2027.01.01-a"></script>
+    <script src="cabana.js?v=2027.01.01-a"></script>
     <!-- Amigos y grupos: amigos-red.js (cifrado y estado), amigos.js (pantalla) y, al final de la página, amigos-isla.js -->
-    <script src="amigos-red.js?v=2026.12.31-a"></script>
-    <script src="amigos.js?v=2026.12.31-a"></script>
+    <script src="amigos-red.js?v=2027.01.01-a"></script>
+    <script src="amigos.js?v=2027.01.01-a"></script>
     <script>
         let currentUserKey = null;
         let mqttClient = null;
@@ -671,13 +673,13 @@
         };
 
         let worldCoins = [
-            { x: 150, y: 180 }, { x: 350, y: 220 }, { x: 250, y: 320 }, { x: 450, y: 280 }, { x: 300, y: 150 }
+            { x: 180, y: 320 }, { x: 390, y: 250 }, { x: 300, y: 480 }, { x: 760, y: 300 }, { x: 930, y: 440 }
         ];
 
         const player = {
             x: 200, y: 200,
             targetX: 200, targetY: 200,
-            speed: 4,
+            speed: 4, // por paso del reloj del juego (60 pasos por segundo en todos los equipos)
             name: 'Invitado',
             color: '#ffcc00',
             hat: 'none',
@@ -742,12 +744,59 @@
         function resizeCanvases() {
             [canvas, iglooCanvas].forEach(c => {
                 if(c === iglooCanvas) Cabana.talla();
-                else if(c && c.parentElement) {
-                    c.width = c.parentElement.clientWidth || window.innerWidth;
-                    c.height = c.parentElement.clientHeight || window.innerHeight;
-                }
+                else if(c && c.parentElement) Vista.talla();
             });
         }
+
+        // ===================== EL MUNDO MIDE LO MISMO EN TODOS LOS EQUIPOS =====================
+        // Las salas del mundo 2D miden siempre MUNDO.W x MUNDO.H. Las posiciones de los jugadores, las monedas y los dibujos van en esas
+        // medidas, nunca en píxeles de la pantalla. Vista decide qué parte se ve y a qué tamaño.
+        const MUNDO = { W: 1120, H: 630 };
+        let PASOS = 1; // pasos de 1/60 s que avanzó el juego en este cuadro: lo que se mueve al dibujarse debe avanzar PASOS veces
+        const Vista = {
+            s: 1, x: 0, y: 0, q: 1, cw: 0, ch: 0, pie: 0, chica: false, sala: '',
+            todo: (() => { try { return localStorage.getItem('yefree_vista_todo') === '1'; } catch (e) { return false; } })(),
+            talla() {
+                const p = canvas.parentElement; if (!p.clientWidth || !p.clientHeight) return; this.cw = p.clientWidth; this.ch = p.clientHeight;
+                this.q = Math.min(SETT.lowfx ? 1 : 1.5, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(2.8e6 / (this.cw * this.ch))));
+                const w = Math.round(this.cw * this.q), h = Math.round(this.ch * this.q); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+                const chat = document.getElementById('mobile-chat-input').parentElement; this.pie = chat.offsetHeight ? chat.offsetHeight + 16 : 0; // la barra del chat del teléfono no tapa el mapa
+                this.sala = '';
+            },
+            // Si la sala entera se ve bien, se muestra entera. En pantallas chicas se acerca y la cámara sigue al jugador (o se ve entera con el botón 🔭).
+            encuadra() {
+                const { W, H } = MUNDO, alto = Math.max(60, this.ch - this.pie), lleno = Math.min(this.cw / W, alto / H); this.chica = lleno < .6;
+                this.s = this.chica && !this.todo ? Math.max(this.cw / W, alto / H, .55) : Math.max(this.cw / W, alto / H) < lleno * 1.04 ? Math.max(this.cw / W, alto / H) : lleno; // casi justo: se llena la pantalla en vez de dejar una rayita
+                const vw = this.cw / this.s, vh = alto / this.s, eje = (v, m, p, a) => v >= m ? (m - v) / 2 : Math.max(a, Math.min(m - v, p - v / 2)), x = eje(vw, W, player.x, this.cw < 640 ? -62 / this.s : 0), y = eje(vh, H, player.y, 0); // 62: los botones de la izquierda no tapan la orilla
+                const k = this.sala === currentRoom ? 1 - Math.pow(.85, PASOS) : 1; this.sala = currentRoom; this.x += (x - this.x) * k; this.y += (y - this.y) * k;
+            },
+            // Prepara el lienzo para dibujar en medidas del mundo
+            abre(c) { this.encuadra(); const e = this.s * this.q; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); c.setTransform(e, 0, 0, e, -this.x * e, -this.y * e); },
+            aMundo(px, py) { const b = canvas.getBoundingClientRect(); return [(px - b.left) / this.s + this.x, (py - b.top) / this.s + this.y]; },
+            // Lo que queda fuera de la sala se rellena estirando la orilla del fondo, más oscura
+            bordes(c) {
+                const { W, H } = MUNDO, x1 = this.x + this.cw / this.s, y1 = this.y + this.ch / this.s; if (this.x > -.5 && this.y > -.5 && x1 < W + .5 && y1 < H + .5) return;
+                c.save(); c.beginPath(); c.rect(this.x, this.y, x1 - this.x, y1 - this.y); c.rect(0, 0, W, H); c.clip('evenodd');
+                const f = _bg[currentRoom], x0 = this.x, y0 = this.y;
+                if (f) { const fw = f.width, fh = f.height; [[x0, 0, 0, 2], [0, W, 0, fw], [W, x1, fw - 2, 2]].forEach(([ax, bx, sx, sw]) => [[y0, 0, 0, 2], [0, H, 0, fh], [H, y1, fh - 3, 2]].forEach(([ay, by, sy, sh]) => { if (bx > ax && by > ay && (sw === 2 || sh === 2)) c.drawImage(f, sx, sy, sw, sh, ax, ay, bx - ax, by - ay); })); }
+                c.fillStyle = 'rgba(0,24,51,.4)'; c.fillRect(this.x, this.y, x1 - this.x, y1 - this.y); c.restore();
+            },
+            // Quien está en la sala pero fuera de la pantalla se señala en el borde, con su nombre
+            flechas(c) {
+                c.setTransform(this.q, 0, 0, this.q, 0, 0); if (!this.chica || this.todo) return; const puestas = [];
+                Object.values(remotePlayers).filter(p => p.currentTab === 'mundo' && (p.currentRoom || 'plaza') === currentRoom).map(p => ({ p, x: (p.x - this.x) * this.s, y: (p.y - this.y) * this.s, d: Math.hypot(p.x - player.x, p.y - player.y) }))
+                    .filter(o => o.x < -12 || o.x > this.cw + 12 || o.y < -12 || o.y > this.ch - this.pie + 12).sort((a, b) => a.d - b.d).slice(0, 6).forEach(({ p, x, y }) => {
+                        c.save(); c.font = '800 12px "Baloo 2",sans-serif'; let n = String(p.name || ''); if (n.length > 12) n = n.slice(0, 11) + '…';
+                        const a = c.measureText(n).width + 34, izq = x < 0, der = x > this.cw, ix = izq && this.cw > 0 ? 66 : 6, X = Math.max(ix, Math.min(this.cw - a - 6, izq ? ix : der ? this.cw : x - a / 2)); let Y = Math.max(56, Math.min(this.ch - this.pie - 30, y - 12));
+                        for (let k = 0; k < 6 && puestas.some(o => Math.abs(o[1] - Y) < 27 && X < o[0] + o[2] && o[0] < X + a); k++) Y = Y + 27 > this.ch - this.pie - 30 ? 56 : Y + 27; puestas.push([X, Y, a]);
+                        c.beginPath(); c.roundRect(X, Y, a, 24, 12); c.fillStyle = 'rgba(0,34,68,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = /^#[0-9a-f]{3,8}$/i.test(p.color) ? p.color : '#ffcc00'; c.stroke();
+                        c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(n, X + (der ? 10 : 24), Y + 13);
+                        c.translate(der ? X + a - 13 : X + 13, Y + 12); c.rotate(izq ? Math.PI : der ? 0 : y < 0 ? -Math.PI / 2 : Math.PI / 2); c.beginPath(); c.moveTo(7, 0); c.lineTo(-4, -6); c.lineTo(-4, 6); c.closePath(); c.fillStyle = '#ffcc00'; c.fill(); c.restore();
+                    });
+            },
+            cambia() { this.todo = !this.todo; this.sala = ''; try { localStorage.setItem('yefree_vista_todo', this.todo ? '1' : '0'); } catch (e) { } this.boton(); },
+            boton() { const b = document.getElementById('btn-vista'); if (!b) return; b.style.display = this.chica && currentTab === 'mundo' ? 'flex' : 'none'; b.textContent = this.todo ? '🔍' : '🔭'; b.title = this.todo ? 'Acercar' : 'Ver toda la sala'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', this.todo); }
+        };
         window.addEventListener('resize', resizeCanvases);
 
         const keys = {};
@@ -760,15 +809,15 @@
         });
         window.addEventListener('keyup', e => { keys[(e.key || '').toLowerCase()] = false; });
 
+        // Por dónde se puede caminar en las salas del mundo
+        const enSala = (x, y) => [Math.max(30, Math.min(MUNDO.W - 30, x)), Math.max(Math.round(MUNDO.H * .3), Math.min(MUNDO.H - 30, y))];
+
         function setupControls(targetCanvas) {
             const handleMoveInput = (clientX, clientY) => {
-                const rect = targetCanvas.getBoundingClientRect();
-                const clickX = clientX - rect.left;
-                const clickY = clientY - rect.top;
+                const [clickX, clickY] = Vista.aMundo(clientX, clientY);
                 if (Mascotas.toca(clickX, clickY)) return;
 
-                player.targetX = clickX;
-                player.targetY = clickY;
+                [player.targetX, player.targetY] = enSala(clickX, clickY);
             };
 
             targetCanvas.addEventListener('click', e => handleMoveInput(e.clientX, e.clientY));
@@ -826,7 +875,7 @@
 
         // Estado de los otros jugadores: la posición recibida es el DESTINO; p.x/p.y se suavizan cada frame.
         function netUpdate(d) {
-            const n = d.player; if (!n) return; const id = d.id; let p = remotePlayers[id];
+            const n = d.player; if (!n) return; if (n.currentTab === 'mundo') [n.x, n.y] = enSala(Number(n.x) || 0, Number(n.y) || 0); const id = d.id; let p = remotePlayers[id];
             const loc = n.currentTab + '|' + n.currentRoom + '|' + n.currentIglooHost + '|' + (n.cr || 0);
             if (!p) { p = remotePlayers[id] = { x: n.x, y: n.y, petx: n.x - 42, pety: n.y + 26 }; }
             const kx = p.x, ky = p.y, snap = p.loc !== loc; Object.assign(p, n); p.loc = loc; p.tx = n.x; p.ty = n.y;
@@ -1068,9 +1117,14 @@
             } else { feedback.className = "text-xs font-bold text-red-400"; feedback.innerText = "Código inválido."; }
         }
 
-        function gameLoop() {
-            animFrameCounter++;
-            updatePlayerMovement();
+        // El juego avanza siempre a 60 pasos por segundo, aunque la pantalla vaya a 30, 90 o 144 cuadros: así todos caminan a la misma velocidad.
+        const PASO = 1000 / 60; let _antes = 0, _resto = 0;
+        function gameLoop(ahora) {
+            requestAnimationFrame(gameLoop);
+            const dt = Math.min(250, Math.max(0, ahora - _antes)); _antes = ahora;
+            if (Math.abs(dt - PASO) < 1.5) PASOS = 1; // pantalla de 60: un paso por cuadro, sin tirones
+            else { _resto += dt; PASOS = Math.floor(_resto / PASO + .02); _resto = Math.max(0, _resto - PASOS * PASO); if (!PASOS) return; }
+            for (let i = 0; i < PASOS; i++) { animFrameCounter++; updatePlayerMovement(); }
             broadcastPlayerState();
 
             if(currentTab === 'mundo') renderWorld();
@@ -1081,7 +1135,6 @@
             if(seen(previewCanvas)) renderPreview();
             if(seen(homePreviewCanvas)) renderHomePreview();
             if(seen(infonitoCanvas)) renderInfonitoPreview();
-            requestAnimationFrame(gameLoop);
         }
 
         // ---- Infonito: personaje de respaldo (se usa si falta infonito-sprite.png) ----
@@ -1145,10 +1198,7 @@
             }
 
             if(currentTab === 'casa') Cabana.mueve();
-            else {
-                player.x = Math.max(30, Math.min(canvas.width - 30, player.x));
-                player.y = Math.max(Math.round(canvas.height * 0.3), Math.min(canvas.height - 30, player.y));
-            }
+            else [player.x, player.y] = enSala(player.x, player.y);
 
             player.currentFrame = Math.floor(animFrameCounter / 5) % TOTAL_FRAMES;
             Mascotas.sigue();
@@ -1157,8 +1207,8 @@
                 worldCoins.forEach((coin) => {
                     if(Math.hypot(player.x - coin.x, player.y - coin.y) < 30) {
                         coins += 10; updateDisplays(); saveUserData();
-                        coin.x = Math.random() * (canvas.width - 80) + 40;
-                        coin.y = Math.random() * (canvas.height * 0.5) + (canvas.height * 0.3);
+                        coin.x = Math.random() * (MUNDO.W - 80) + 40;
+                        coin.y = Math.random() * (MUNDO.H * 0.5) + (MUNDO.H * 0.32);
                     }
                 });
             }
@@ -1166,7 +1216,8 @@
 
         // ===================== SALAS YEFREE v2 =====================
         const _bg = {};
-        function cachedBG(k, w, h, fn) { let o = _bg[k]; if (!o || o.width !== w || o.height !== h) { o = document.createElement('canvas'); o.width = w; o.height = h; fn(o.getContext('2d')); _bg[k] = o; } return o; }
+        // El fondo se dibuja una vez, con la nitidez de esta pantalla. Al copiarlo hay que dar la medida del mundo: drawImage(fondo, 0, 0, w, h)
+        function cachedBG(k, w, h, fn) { const e = Vista.s * Vista.q, W = Math.ceil(w * e), H = Math.ceil(h * e); let o = _bg[k]; if (!o || o.width !== W || o.height !== H) { o = document.createElement('canvas'); o.width = W; o.height = H; const c = o.getContext('2d'); c.scale(W / w, H / h); fn(c); _bg[k] = o; } return o; }
         let OUT = '#16335e';
         const _o = (c, f, s, lw) => { c.lineJoin = 'round'; if (s) { c.strokeStyle = s; c.lineWidth = lw || 3; c.stroke(); } else if (typeof f === 'string' && !/^(rgba|hsla)/.test(f)) { c.strokeStyle = OUT; c.lineWidth = 3; c.stroke(); } };
         const rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -1229,7 +1280,7 @@
                         box(b, sx - sw * .32, FT - 52, sw * .64, 38, gr(b, 0, FT - 52, 0, FT - 14, ['#2b2b44', '#171726']), '#ff2fb3', 2);
                         [-1, 1].forEach(k => { dot(b, sx + k * sw * .17, FT - 36, 12, '#111', '#99a', 2); dot(b, sx + k * sw * .17, FT - 36, 3, '#ff2fb3'); });
                         box(b, sx - 7, FT - 46, 14, 20, '#222', '#00f0ff', 1);
-                    }), 0, 0);
+                    }), 0, 0, w, h);
                     const calm = SETT.lowfx, tt = calm ? 0 : t; // con "reducir efectos" la pista no parpadea y no hay focos ni destellos
                     tiles(c, w, h, FT, 12, (i, r, x, y, tw, th) => { const on = ((i * 5 + r * 3 + Math.floor(tt / 12)) % 4) !== 0; c.fillStyle = on ? `hsla(${(tt * 2 + i * 30 + r * 22) % 360},100%,${46 + 8 * Math.sin(tt * .1 + i + r)}%,.38)` : 'rgba(10,4,25,.85)'; c.fillRect(x + 1, y + 1, tw - 2, th - 2); });
                     c.save(); c.globalCompositeOperation = 'lighter';
@@ -1318,7 +1369,7 @@
         function drawRoomScene(c, room, w, h, t) {
             const sc = SCENES[room] || SCENES.plaza, FT = Math.round(h * .32); OUT = room === 'discoteca' ? '#07010f' : room === 'cafeteria' ? '#2a1608' : '#16335e';
             c.save();
-            c.drawImage(cachedBG(room, w, h, b => sc.s(b, w, h, FT)), 0, 0);
+            c.drawImage(cachedBG(room, w, h, b => sc.s(b, w, h, FT)), 0, 0, w, h);
             sc.d(c, w, h, FT, t);
             if (HALLO()) drawHalloween(c, room, w, h, t);
             c.restore();
@@ -1660,13 +1711,13 @@
             draw(c, tab, W, H) {
                 const here = b => b.tab === currentTab && (currentTab === 'mundo' ? b.room === currentRoom : b.host === currentIglooHost && (b.cr || 0) === Cabana.cuarto());
                 this.balls = this.balls.filter(b => here(b) && b.life > 0 && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20);
-                this.balls.forEach(b => {
-                    b.x += b.vx; b.y += b.vy; b.life--;
+                for (let paso = 0; paso < PASOS; paso++) this.balls.forEach(b => {
+                    if (b.life <= 0) return; b.x += b.vx; b.y += b.vy; b.life--;
                     if (b.id !== playerId) { if (Math.hypot(b.x - player.x, b.y - player.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); player.hitUntil = Date.now() + 400; sfx('splat'); appendChatMessageUI('Sistema', `❄️ ${b.name} te dio con una bola de nieve`); } }
                     else Object.values(remotePlayers).forEach(p => { if (b.life > 0 && p.currentTab === currentTab && (currentTab === 'mundo' || Cabana.visible(p)) && Math.hypot(b.x - p.x, b.y - p.y) < 30) { b.life = 0; this.fx.push({ x: b.x, y: b.y, t: 0 }); sfx('splat'); cust.stats.hits = (cust.stats.hits || 0) + 1; if (cust.stats.hits >= 10) cust.award('guerrero'); saveUserData(); } });
-                    dot(c, b.x, b.y, 6, '#ffffff');
                 });
-                this.fx.forEach(f => { f.t++; for (let i = 0; i < 6; i++) { const a = i * 1.05; dot(c, f.x + Math.cos(a) * f.t * 2.2, f.y + Math.sin(a) * f.t * 2.2, Math.max(.5, 4 - f.t / 4), 'rgba(255,255,255,.9)'); } }); this.fx = this.fx.filter(f => f.t < 14);
+                this.balls.forEach(b => dot(c, b.x, b.y, 6, '#ffffff'));
+                this.fx.forEach(f => { f.t += PASOS; for (let i = 0; i < 6; i++) { const a = i * 1.05; dot(c, f.x + Math.cos(a) * f.t * 2.2, f.y + Math.sin(a) * f.t * 2.2, Math.max(.5, 4 - f.t / 4), 'rgba(255,255,255,.9)'); } }); this.fx = this.fx.filter(f => f.t < 14);
             }
         };
         function throwBall() {
@@ -1679,7 +1730,7 @@
             if (mqttClient && mqttClient.connected) mqttClient.publish(MQTT_TOPIC_POS, JSON.stringify({ id: playerId, snow: b }));
         }
         window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'q' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) throwBall(); });
-        const _rw = renderWorld; renderWorld = function () { _rw.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(ctx, 'mundo', canvas.width, canvas.height); };
+        const _rw = renderWorld; renderWorld = function () { _rw.apply(this, arguments); OUT = '#16335e'; SNOWF.draw(ctx, 'mundo', MUNDO.W, MUNDO.H); Vista.flechas(ctx); };
         // ---- Chat: colores, comandos, filtro y mensajes privados ----
         const BAD = ['puta', 'puto', 'mierda', 'pendejo', 'pendeja', 'idiota', 'imbecil', 'imbécil', 'estupido', 'estúpido', 'cabron', 'cabrón', 'verga', 'carajo', 'maricon', 'maricón', 'zorra', 'culiao', 'conchetumare'];
         function filterText(t) { return BAD.reduce((s, w) => s.replace(new RegExp('\\b' + w + '\\b', 'gi'), m => '*'.repeat(m.length)), String(t)); }
@@ -1737,7 +1788,7 @@
             const mv = e => { if (!on) return; const r = joy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), L = Math.min(40, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); knob.style.transform = `translate(${Math.cos(a) * L}px,${Math.sin(a) * L}px)`; keys['a'] = dx < -14; keys['d'] = dx > 14; keys['w'] = dy < -14; keys['s'] = dy > 14; };
             const end = () => { on = false; knob.style.transform = ''; keys['a'] = keys['d'] = keys['w'] = keys['s'] = false; };
             joy.addEventListener('pointerdown', e => { on = true; joy.setPointerCapture(e.pointerId); mv(e); e.preventDefault(); }); joy.addEventListener('pointermove', mv); joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
-            setInterval(() => { const inGame = document.getElementById('auth-overlay').classList.contains('hidden') && document.getElementById('main-home-menu').classList.contains('hidden'); document.getElementById('dock').style.display = inGame ? 'flex' : 'none'; joy.style.display = inGame && matchMedia('(pointer:coarse)').matches ? 'block' : 'none'; }, 500);
+            setInterval(() => { const inGame = document.getElementById('auth-overlay').classList.contains('hidden') && document.getElementById('main-home-menu').classList.contains('hidden'); document.getElementById('dock').style.display = inGame ? 'flex' : 'none'; joy.style.display = inGame && matchMedia('(pointer:coarse)').matches ? 'block' : 'none'; Vista.boton(); }, 500);
         })();
         // ===========================================================
 
@@ -1953,7 +2004,7 @@
         // Lo que publica el admin se guarda en Supabase (tabla yefree_global). Solo las cuentas de yefree_admins pueden escribir ahí
         // (lo comprueba el SERVIDOR, no el navegador); todos los jugadores pueden leerla.
         const G = { cfg: { rev: 0, events: {}, gifts: [], songs: [], badges: [], song: '', announce: null }, lastSong: null };
-        const GAME_VERSION = '2026.12.31-a'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
+        const GAME_VERSION = '2027.01.01-a'; // cámbiala también en version.json, en M3D_VERSION (mundo3d.html) y en todos los ?v= de este archivo y de mundo3d.html
         const GT = 'yefree_global', AT = 'yefree_admins', ADM = { ok: false, tab: 'regalos', draft: null, acks: Object.create(null), live: true, lt: 0, busy: false, again: false };
         const tk = s => String(s || '').normalize('NFC').toLowerCase().trim();
         const gMult = () => { const e = (G.cfg.events || {}).xcoins; return e && e.on && (!e.until || e.until > Date.now()) ? (e.mult || 2) : 1; };
@@ -2180,10 +2231,11 @@
         window.addEventListener('load', () => setTimeout(() => { m3dResume(); sesResume(); }, 0));
         // --- SALAS VISUALMENTE MEJORADAS ESTILO CLUB PENGUIN ---
         function renderWorld() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const w = canvas.width; const h = canvas.height;
-
+            const w = MUNDO.W, h = MUNDO.H;
+            Vista.abre(ctx);
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
             drawRoomScene(ctx, currentRoom, w, h, animFrameCounter);
+            ctx.restore(); Vista.bordes(ctx);
 
             // Jugadores remotos sincronizados
             Object.values(remotePlayers).forEach(p => {
@@ -2338,7 +2390,7 @@
         function openMapModal() { document.getElementById('map-modal').classList.remove('hidden'); }
         function closeMapModal() { document.getElementById('map-modal').classList.add('hidden'); }
 
-        window.addEventListener('load', () => { resizeCanvases(); requestAnimationFrame(gameLoop); });
+        window.addEventListener('load', () => { resizeCanvases(); if (window.ResizeObserver) new ResizeObserver(() => Vista.talla()).observe(canvas.parentElement); requestAnimationFrame(gameLoop); });
 
         // ===================== REFINAMIENTO PROFESIONAL (v2026.12.20) =====================
         // Pizzería, Logros, Racha diaria, Ranking global, Ajustes y Novedades.
@@ -2643,6 +2695,12 @@
                 '🛍️ Si importas una copia anterior conservas tus compras, y su precio se descuenta.',
                 '🎮 Nuevos en el Mundo 3D: YEFREE Kart, Escondite Caótico, El Impostor de la Pizzería y Torre de Robots.'
             ],
+            '2027.01.01-a': [
+                '📱 El mundo 2D mide lo mismo en teléfono y en compu: todos ven a cada jugador en el mismo lugar y las cosas ya no cambian de tamaño.',
+                '🏃 Todos caminan a la misma velocidad, sin importar el equipo.',
+                '🧭 En el teléfono la cámara te sigue, y una flecha con el nombre señala a quien está fuera de tu pantalla.',
+                '🔭 NUEVO: un botón para ver toda la sala en el teléfono.'
+            ],
             '2026.12.31-a': [
                 '🏠 Tu cabaña y tu progreso ya no se borran al jugar en dos pestañas o en dos equipos.',
                 '🐾 El nombre de tu mascota se guarda mientras lo escribes.',
@@ -2693,16 +2751,16 @@
         window.addEventListener('load', () => setTimeout(welcomeResume, 0));
         // ===========================================================
     </script>
-    <script src="fiestas-dibujos.js?v=2026.12.31-a"></script>
-    <script src="fiestas.js?v=2026.12.31-a"></script>
+    <script src="fiestas-dibujos.js?v=2027.01.01-a"></script>
+    <script src="fiestas.js?v=2027.01.01-a"></script>
     <!-- Pase de temporada: cambia el ?v= junto con GAME_VERSION -->
-    <script src="pase-datos.js?v=2026.12.31-a"></script>
-    <script src="pase-premios.js?v=2026.12.31-a"></script>
-    <script src="pase.js?v=2026.12.31-a"></script>
-    <script src="pesca.js?v=2026.12.31-a"></script>
+    <script src="pase-datos.js?v=2027.01.01-a"></script>
+    <script src="pase-premios.js?v=2027.01.01-a"></script>
+    <script src="pase.js?v=2027.01.01-a"></script>
+    <script src="pesca.js?v=2027.01.01-a"></script>
     <!-- Misiones secretas: van al final porque se enganchan a las funciones de arriba -->
-    <script src="misiones-casos.js?v=2026.12.31-a"></script>
-    <script src="misiones.js?v=2026.12.31-a"></script>
-    <script src="amigos-isla.js?v=2026.12.31-a"></script>
+    <script src="misiones-casos.js?v=2027.01.01-a"></script>
+    <script src="misiones.js?v=2027.01.01-a"></script>
+    <script src="amigos-isla.js?v=2027.01.01-a"></script>
 </body>
 </html>

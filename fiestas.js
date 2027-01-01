@@ -72,7 +72,7 @@ const Fiestas = (function () {
         if (clave !== puesta) { puesta = clave; TEMA = m ? D[m].tema : {}; ['plaza', 'centro'].forEach(r => delete _bg[r]); Object.keys(_bg).forEach(k => { if (k.startsWith('fiesta_')) delete _bg[k]; }); boton(); }
         _sala(c, room, w, h, t); if (!m) { cerca = false; return; }
         const FT = Math.round(h * .32), S = sitios(w, h, FT, room), quieto = SETT.lowfx, o = OUT; OUT = '#16335e'; c.save();
-        c.drawImage(cachedBG('fiesta_' + room, w, h, b => fijo(b, room, w, h, FT, m)), 0, 0);
+        c.drawImage(cachedBG('fiesta_' + room, w, h, b => fijo(b, room, w, h, FT, m)), 0, 0, w, h);
         if (!quieto && (room === 'plaza' || room === 'centro')) D[m].vivo(c, w, h, FT, t, S.izq, S.der, room);
         if (m === 10 && !HALLO()) drawHalloween(c, room, w, h, t);
         if (room === 'plaza' && currentUserKey && hayRegalo()) {
@@ -83,7 +83,7 @@ const Fiestas = (function () {
     };
     function irAlRegalo() {
         cierra(); $('main-home-menu').classList.add('hidden'); if (currentTab !== 'mundo' || currentRoom !== 'plaza') switchRoom('plaza');
-        const w = canvas.width, h = canvas.height, p = sitios(w, h, Math.round(h * .32)).regalo; player.targetX = p.x; player.targetY = p.y - 14;
+        const w = MUNDO.W, h = MUNDO.H, p = sitios(w, h, Math.round(h * .32)).regalo; player.targetX = p.x; player.targetY = p.y - 14;
     }
 
     // ---- Botón y panel ----
